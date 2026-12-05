@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J & C FOOD TRUCK - Menú Digital, Control y Delivery GPS</title>
+  <title>J & C FOOD TRUCK - Menú Digital, Control Contable y Delivery GPS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -15,9 +15,7 @@
       color: #f3f4f6;
       overflow-x: hidden;
     }
-    .font-brand {
-      font-family: 'Oswald', sans-serif;
-    }
+    .font-brand { font-family: 'Oswald', sans-serif; }
     .wood-bg {
       background-color: #090909;
       background-image: repeating-linear-gradient(
@@ -37,10 +35,9 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col wood-bg">
-  <!-- Toast -->
   <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Header -->
+  <!-- HEADER -->
   <header class="sticky top-0 z-40 bg-black/95 backdrop-blur-md border-b border-yellow-500/30 shadow-2xl">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
@@ -53,7 +50,7 @@
           <h1 class="font-brand font-bold text-lg sm:text-xl tracking-wide text-white leading-none">
             J & C <span class="text-yellow-400">FOOD TRUCK</span>
           </h1>
-          <p class="text-[11px] text-neutral-400 mt-0.5">Menú Digital • Cocina • Delivery GPS</p>
+          <p class="text-[11px] text-neutral-400 mt-0.5">Menú Digital • Control Contable • Delivery GPS</p>
         </div>
       </div>
 
@@ -66,13 +63,11 @@
           <i class="fa-solid fa-lock text-[11px] text-yellow-400/80" id="lock-icon-truck"></i>
           <i class="fa-solid fa-fire-burner"></i>
           <span>Panel Truck</span>
-          <span id="badge-truck-pending" class="hidden bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
         </button>
         <button onclick="requestRoleAccess('delivery')" id="btn-role-delivery" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:text-white transition-all relative">
           <i class="fa-solid fa-lock text-[11px] text-yellow-400/80" id="lock-icon-delivery"></i>
           <i class="fa-solid fa-motorcycle"></i>
           <span>App Delivery</span>
-          <span id="badge-delivery-active" class="hidden bg-yellow-500 text-black text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
         </button>
       </nav>
     </div>
@@ -80,7 +75,14 @@
 
   <!-- VISTA CLIENTE -->
   <main id="view-client" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
-    <!-- Cabecera -->
+    <div id="promo-banner" class="hidden mb-4 bg-gradient-to-r from-yellow-500/20 via-amber-500/15 to-yellow-500/20 border border-yellow-400/50 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-yellow-300">
+        <i class="fa-solid fa-bolt text-yellow-400"></i>
+        <span id="promo-banner-text"></span>
+      </div>
+      <span id="promo-discount-pill" class="bg-yellow-500 text-black text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0"></span>
+    </div>
+
     <div class="bg-neutral-950/90 border border-yellow-500/35 rounded-2xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-xl bg-black border border-yellow-500 flex flex-col items-center justify-center shrink-0">
@@ -92,7 +94,7 @@
             MENÚ DIGITAL
           </h2>
           <p class="text-xs sm:text-sm text-neutral-300 mt-1">
-            Pizzas (mitad y mitad opcional), hamburguesas, lomitos, papas fritas, pollo al spiedo.
+            Pizzas (mitad y mitad opcional), hamburguesas, lomitos, papas fritas, pollo al spiedo y bebidas.
           </p>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-xs text-neutral-300">
             <span class="inline-flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 px-2.5 py-1 rounded-lg">
@@ -119,7 +121,6 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Catálogo -->
       <div class="lg:col-span-8">
         <div class="flex flex-col sm:flex-row gap-3 mb-4">
           <div class="relative flex-1">
@@ -136,7 +137,7 @@
         <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- Carrito -->
+      <!-- CARRITO -->
       <div class="lg:col-span-4 bg-neutral-950 border border-yellow-500/35 rounded-2xl p-4 sm:p-5 sticky top-20 shadow-2xl">
         <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
           <h3 class="font-brand text-lg font-bold text-white flex items-center gap-2 uppercase tracking-wide">
@@ -169,7 +170,11 @@
               <span>Subtotal productos:</span>
               <span id="cart-subtotal">$0</span>
             </div>
-            <div class="flex justify-between text-neutral-400" id="cart-shipping-row">
+            <div id="cart-discount-row" class="hidden flex justify-between text-emerald-400 font-semibold">
+              <span id="cart-discount-label">Descuento:</span>
+              <span id="cart-discount">-$0</span>
+            </div>
+            <div class="flex justify-between text-neutral-400">
               <span>Costo de envío:</span>
               <span id="cart-shipping" class="text-yellow-400 font-semibold">$4.000</span>
             </div>
@@ -241,14 +246,14 @@
     </div>
   </main>
 
-  <!-- VISTA PANEL TRUCK -->
-  <section id="view-truck" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
-    <div class="bg-neutral-950 border border-yellow-500/35 rounded-2xl p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-4">
+  <!-- PANEL TRUCK -->
+  <section id="view-truck" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <div class="bg-neutral-950 border border-yellow-500/35 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
       <div>
         <h2 class="font-brand text-2xl font-bold text-white uppercase">Panel Truck <span class="text-yellow-400">J & C</span></h2>
-        <p class="text-xs text-neutral-400">Gestión de carta, demora estimada y QR del mostrador.</p>
+        <p class="text-xs text-neutral-400">Precios, descuentos y ofertas, qué se vende y qué no, y libro contable de ventas y pérdidas.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
         <div class="flex items-center gap-2 bg-neutral-900 border border-yellow-500/30 px-3 py-2 rounded-xl text-xs">
           <span>Demora:</span>
           <select id="truck-eta-select" onchange="updateEta(this.value)" class="bg-black border border-neutral-700 text-yellow-400 font-bold rounded-lg px-2 py-1">
@@ -264,18 +269,100 @@
       </div>
     </div>
 
+    <div class="bg-neutral-950 border border-yellow-500/30 rounded-2xl p-4 sm:p-5">
+      <h3 class="font-brand text-lg font-bold text-yellow-400 uppercase mb-3"><i class="fa-solid fa-tags mr-1.5"></i>Descuentos y Ofertas</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 mb-1">Descuento global (%)</label>
+          <input type="number" id="cfg-discount-pct" min="0" max="90" value="0" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-neutral-300 mb-1">Texto de Oferta / Promo en Menú</label>
+          <input type="text" id="cfg-promo-text" placeholder="Ej: 15% OFF llevando 2 pizzas o promo del día..." class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+        </div>
+      </div>
+      <button onclick="savePromoConfig()" class="mt-3 bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold px-4 py-2 rounded-xl text-xs">
+        Guardar Oferta y Descuento
+      </button>
+    </div>
+
     <div class="bg-neutral-950 border border-neutral-800 rounded-2xl p-4 sm:p-5">
-      <h3 class="font-bold text-white mb-4">Productos cargados en la carta (<span id="truck-product-count">0</span>)</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h3 class="font-bold text-white">Precios y Disponibilidad (Qué se vende y qué no)</h3>
+        <div id="sales-performance-summary" class="text-xs text-neutral-300"></div>
+      </div>
       <div id="truck-product-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+
+    <div class="bg-neutral-950 border border-yellow-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-brand text-lg font-bold text-yellow-400 uppercase"><i class="fa-solid fa-book mr-1.5"></i>Libro Contable (Ventas y Pérdidas)</h3>
+        <div class="flex flex-wrap gap-3 text-xs font-extrabold">
+          <span class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-lg">Ventas: <span id="ledger-sales-total">$0</span></span>
+          <span class="bg-red-500/15 text-red-300 border border-red-500/30 px-3 py-1 rounded-lg">Pérdidas / Gastos: <span id="ledger-loss-total">$0</span></span>
+          <span class="bg-yellow-500/15 text-yellow-300 border border-yellow-500/30 px-3 py-1 rounded-lg">Balance Neto: <span id="ledger-net-total">$0</span></span>
+        </div>
+      </div>
+
+      <form onsubmit="addLedgerEntry(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <select id="ledger-type" class="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+          <option value="sale">Venta (+)</option>
+          <option value="loss">Pérdida / Gasto (-)</option>
+        </select>
+        <input type="text" id="ledger-desc" required placeholder="Concepto (Ej: Venta mostrador o Merma/Insumos)" class="sm:col-span-2 bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        <div class="flex gap-2">
+          <input type="number" id="ledger-amount" required min="1" placeholder="Monto $" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+          <button type="submit" class="bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold px-3 py-2 rounded-xl text-xs shrink-0">Cargar</button>
+        </div>
+      </form>
+
+      <div id="ledger-entries-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
     </div>
   </section>
 
-  <!-- VISTA APP DELIVERY -->
-  <section id="view-delivery" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5">
-    <div class="bg-neutral-950 border border-yellow-500/35 rounded-2xl p-5">
-      <h2 class="font-brand text-2xl font-bold text-white uppercase mb-1">App <span class="text-yellow-400">Delivery</span></h2>
-      <p class="text-xs text-neutral-400 mb-4">Teléfono de contacto del local: <strong class="text-yellow-400">2996358652</strong> • Costo de envío vigente: <strong class="text-yellow-400">$4.000</strong>.</p>
-      <p class="text-sm text-neutral-300">Los pedidos enviados desde el menú abren directamente por WhatsApp al <strong class="text-white">2996358652</strong> con el detalle completo de productos, mitad y mitad, dirección y forma de pago.</p>
+  <!-- APP DELIVERY CON SEGUIMIENTO GPS -->
+  <section id="view-delivery" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4">
+    <div class="bg-neutral-950 border border-yellow-500/35 rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-brand text-2xl font-bold text-white uppercase">App <span class="text-yellow-400">Delivery GPS</span></h2>
+          <p class="text-xs text-neutral-400">Seguimiento de ubicación en tiempo real para repartos de J & C Food Truck.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="startRealGps()" class="bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold px-3.5 py-2 rounded-xl text-xs">
+            <i class="fa-solid fa-location-crosshairs mr-1"></i> Activar GPS Real
+          </button>
+          <button onclick="toggleSimulatedGps()" id="btn-sim-gps" class="bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold px-3.5 py-2 rounded-xl text-xs">
+            <i class="fa-solid fa-route mr-1"></i> Simular Ruta
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-3">
+          <span class="text-neutral-400 block">Estado GPS</span>
+          <strong id="gps-status-text" class="text-yellow-400 text-sm">En espera</strong>
+        </div>
+        <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-3">
+          <span class="text-neutral-400 block">Coordenadas actuales</span>
+          <strong id="gps-coords-text" class="text-white font-mono">Sin señal aún</strong>
+        </div>
+        <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-3">
+          <span class="text-neutral-400 block">Última actualización</span>
+          <strong id="gps-time-text" class="text-emerald-400">—</strong>
+        </div>
+      </div>
+
+      <div id="gps-map-box" class="bg-neutral-900 border border-yellow-500/25 rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs text-neutral-300 mb-2">
+          <span><i class="fa-solid fa-motorcycle text-yellow-400 mr-1.5"></i>Radar de Reparto</span>
+          <a id="gps-maps-link" href="#" target="_blank" class="hidden text-yellow-400 underline font-bold">Abrir en Google Maps</a>
+        </div>
+        <div class="h-44 rounded-xl bg-black border border-neutral-800 flex flex-col items-center justify-center text-center p-4">
+          <i class="fa-solid fa-map-location-dot text-3xl text-yellow-400 mb-2"></i>
+          <p id="gps-radar-desc" class="text-xs text-neutral-400">Activá el GPS Real del dispositivo o iniciá Simular Ruta para seguir el movimiento del reparto.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -289,15 +376,29 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-neutral-300 mb-1">Primera mitad</label>
-          <select id="half-pizza-1" onchange="updateHalfPizzaPrice()" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+          <select id="half-pizza-1" onchange="updateHalfPizzaModal()" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-sm text-white"></select>
         </div>
         <div>
           <label class="block text-xs font-bold text-neutral-300 mb-1">Segunda mitad</label>
-          <select id="half-pizza-2" onchange="updateHalfPizzaPrice()" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+          <select id="half-pizza-2" onchange="updateHalfPizzaModal()" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-sm text-white"></select>
         </div>
-        <div class="bg-neutral-900 border border-yellow-500/30 rounded-xl p-3 flex justify-between items-center">
-          <span class="text-xs text-neutral-300">Precio final (mitad más cara):</span>
-          <span id="half-pizza-price" class="text-base font-extrabold text-yellow-400">$0</span>
+
+        <div id="half-pizza-garlic-box" class="hidden bg-neutral-900 border border-yellow-500/30 rounded-xl p-3">
+          <label class="flex items-center gap-2 text-xs font-bold text-yellow-300 cursor-pointer">
+            <input type="checkbox" id="half-pizza-garlic" class="rounded accent-yellow-500" />
+            <span>Agregar ajo opcional (solo Napolitana Tomate / Calabresa Napolitana)</span>
+          </label>
+        </div>
+
+        <div class="bg-neutral-900 border border-yellow-500/30 rounded-xl p-3 space-y-1 text-xs">
+          <div class="flex justify-between text-neutral-400">
+            <span>Promedio de ambas mitades:</span>
+            <span id="half-pizza-raw-avg">$0</span>
+          </div>
+          <div class="flex justify-between text-sm font-extrabold text-yellow-400 pt-1 border-t border-neutral-800">
+            <span>Precio final redondeado:</span>
+            <span id="half-pizza-price">$0</span>
+          </div>
         </div>
       </div>
       <button onclick="addHalfPizzaToCart()" class="w-full gold-gradient text-black font-extrabold py-2.5 rounded-xl text-sm">
@@ -343,68 +444,96 @@
   <script>
     const WHATSAPP_NUMBER = "5492996358652";
     const SHIPPING_COST = 4000;
+    const STORAGE_KEY = "jc_foodtruck_state_v3";
     const CREDENTIALS = {
       truck: { user: "jc", pass: "2996", title: "Acceso Panel Truck" },
       delivery: { user: "delivery", pass: "1234", title: "Acceso App Delivery" }
     };
 
+    // Solo Pizza Napolitana Tomate (p3) y Pizza Calabresa Napolitana (p8) tienen ajo opcional
+    const GARLIC_ELIGIBLE_IDS = ["p3", "p8"];
+
     const INITIAL_PRODUCTS = [
-      // Pizzas
-      { id: "p1", name: "Pizza Mozzarella", category: "Pizzas", price: 19000, desc: "Salsa de Tomate, Mozzarella, Orégano y Aceitunas" },
-      { id: "p2", name: "Pizza Fugazzetta", category: "Pizzas", price: 19500, desc: "Salsa de Tomate, Mozzarella, Cebolla, Orégano y Aceitunas" },
-      { id: "p3", name: "Pizza Napolitana Tomate", category: "Pizzas", price: 20000, desc: "Salsa de Tomate, Mozzarella, Rodajas de tomate, Orégano y Aceitunas" },
-      { id: "p4", name: "Pizza Prosciutto", category: "Pizzas", price: 20500, desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Orégano y aceitunas" },
-      { id: "p5", name: "Pizza Especial", category: "Pizzas", price: 21000, desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Morrón, Orégano y aceitunas" },
-      { id: "p6", name: "Pizza Calabresa", category: "Pizzas", price: 21000, desc: "Salsa de Tomate, Calabresa, Mozzarella, Orégano y Aceitunas" },
-      { id: "p7", name: "Pizza Bacón", category: "Pizzas", price: 21500, desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Orégano y Aceitunas" },
-      { id: "p8", name: "Pizza Calabresa Napolitana", category: "Pizzas", price: 22000, desc: "Salsa de Tomate, Calabresa, Mozzarella, Rodajas de Tomate, Orégano y Aceitunas" },
-      { id: "p9", name: "Pizza Roquefort", category: "Pizzas", price: 22500, desc: "Salsa de tomate, Mozzarella, Roquefort, Orégano y Aceitunas" },
-      { id: "p10", name: "Pizza Bacón con Fritos", category: "Pizzas", price: 22500, desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Huevos fritos, Orégano y Aceitunas" },
-      { id: "p11", name: "Pizza Especial de Fritos", category: "Pizzas", price: 24000, desc: "Salsa de Tomate, Mozzarella, Papas Fritas, Huevos fritos y Orégano" },
+      { id: "p1", name: "Pizza Mozzarella", category: "Pizzas", price: 19000, available: true, soldCount: 0, desc: "Salsa de Tomate, Mozzarella, Orégano y Aceitunas" },
+      { id: "p2", name: "Pizza Fugazzetta", category: "Pizzas", price: 19500, available: true, soldCount: 0, desc: "Salsa de Tomate, Mozzarella, Cebolla, Orégano y Aceitunas" },
+      { id: "p3", name: "Pizza Napolitana Tomate", category: "Pizzas", price: 20000, available: true, soldCount: 0, desc: "Salsa de Tomate, Mozzarella, Rodajas de tomate, Orégano y Aceitunas" },
+      { id: "p4", name: "Pizza Prosciutto", category: "Pizzas", price: 20500, available: true, soldCount: 0, desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Orégano y aceitunas" },
+      { id: "p5", name: "Pizza Especial", category: "Pizzas", price: 21000, available: true, soldCount: 0, desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Morrón, Orégano y aceitunas" },
+      { id: "p6", name: "Pizza Calabresa", category: "Pizzas", price: 21000, available: true, soldCount: 0, desc: "Salsa de Tomate, Calabresa, Mozzarella, Orégano y Aceitunas" },
+      { id: "p7", name: "Pizza Bacón", category: "Pizzas", price: 21500, available: true, soldCount: 0, desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Orégano y Aceitunas" },
+      { id: "p8", name: "Pizza Calabresa Napolitana", category: "Pizzas", price: 22000, available: true, soldCount: 0, desc: "Salsa de Tomate, Calabresa, Mozzarella, Rodajas de Tomate, Orégano y Aceitunas" },
+      { id: "p9", name: "Pizza Roquefort", category: "Pizzas", price: 22500, available: true, soldCount: 0, desc: "Salsa de tomate, Mozzarella, Roquefort, Orégano y Aceitunas" },
+      { id: "p10", name: "Pizza Bacón con Fritos", category: "Pizzas", price: 22500, available: true, soldCount: 0, desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Huevos fritos, Orégano y Aceitunas" },
+      { id: "p11", name: "Pizza Especial de Fritos", category: "Pizzas", price: 24000, available: true, soldCount: 0, desc: "Salsa de Tomate, Mozzarella, Papas Fritas, Huevos fritos y Orégano" },
 
-      // Hamburguesas
-      { id: "h1", name: "Hamburguesa Completa + Papas (1 Persona)", category: "Hamburguesas", price: 15000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y huevo frito + Papas" },
-      { id: "h2", name: "Hamburguesa Cheddar y Bacón (1 Persona)", category: "Hamburguesas", price: 15000, desc: "Pan, Hamburguesa, Cheddar, Panceta Ahumada, Cebolla, huevo frito + Papas" },
-      { id: "h3", name: "Doble Hamburguesa + Papas", category: "Hamburguesas", price: 17000, desc: "Doble hamburguesa con papas fritas" },
-      { id: "h4", name: "Hamburguesa Familiar", category: "Hamburguesas", price: 42000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos" },
-      { id: "h5", name: "Hamburpizza", category: "Hamburguesas", price: 47000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos (calabresa, napolitana, morron o muzza)" },
+      { id: "h1", name: "Hamburguesa Completa + Papas (1 Persona)", category: "Hamburguesas", price: 15000, available: true, soldCount: 0, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y huevo frito + Papas" },
+      { id: "h2", name: "Hamburguesa Cheddar y Bacón (1 Persona)", category: "Hamburguesas", price: 15000, available: true, soldCount: 0, desc: "Pan, Hamburguesa, Cheddar, Panceta Ahumada, Cebolla, huevo frito + Papas" },
+      { id: "h3", name: "Doble Hamburguesa + Papas", category: "Hamburguesas", price: 17000, available: true, soldCount: 0, desc: "Doble hamburguesa con papas fritas" },
+      { id: "h4", name: "Hamburguesa Familiar", category: "Hamburguesas", price: 42000, available: true, soldCount: 0, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos" },
+      { id: "h5", name: "Hamburpizza", category: "Hamburguesas", price: 47000, available: true, soldCount: 0, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos (calabresa, napolitana, morron o muzza)" },
 
-      // Lomitos
-      { id: "l1", name: "Lomito Bacón y Cheddar + Papas", category: "Lomitos", price: 19000, desc: "Pan, Lomito, Cheddar, Panceta Ahumada, cebolla y huevo frito + papas fritas" },
-      { id: "l2", name: "Lomito Completo + Papas", category: "Lomitos", price: 19000, desc: "Pan, Lechuga, Tomate, Lomito, Jamón Cocido, Mozzarella y Huevo Frito + papas fritas" },
-      { id: "l3", name: "Lomito Bacón y Cheddar XL + Papas (2 Personas)", category: "Lomitos", price: 32000, desc: "Pan, Lomito, Panceta Ahumada, Cheddar, Cebolla y 2 Huevos Frito + papas fritas" },
-      { id: "l4", name: "Lomito Completo XL + Papas (2 Personas)", category: "Lomitos", price: 32000, desc: "Pan, Lechuga, Tomate, Lomito, Jamón Cocido, Mozzarella y 2 Huevos Frito + papas fritas" },
+      { id: "l1", name: "Lomito Bacón y Cheddar + Papas", category: "Lomitos", price: 19000, available: true, soldCount: 0, desc: "Pan, Lomito, Cheddar, Panceta Ahumada, cebolla y huevo frito + papas fritas" },
+      { id: "l2", name: "Lomito Completo + Papas", category: "Lomitos", price: 19000, available: true, soldCount: 0, desc: "Pan, Lechuga, Tomate, Lomito, Jamón Cocido, Mozzarella y Huevo Frito + papas fritas" },
+      { id: "l3", name: "Lomito Bacón y Cheddar XL + Papas (2 Personas)", category: "Lomitos", price: 32000, available: true, soldCount: 0, desc: "Pan, Lomito, Panceta Ahumada, Cheddar, Cebolla y 2 Huevos Frito + papas fritas" },
+      { id: "l4", name: "Lomito Completo XL + Papas (2 Personas)", category: "Lomitos", price: 32000, available: true, soldCount: 0, desc: "Pan, Lechuga, Tomate, Lomito, Jamón Cocido, Mozzarella y 2 Huevos Frito + papas fritas" },
 
-      // Papas y Acompañamientos
-      { id: "pa1", name: "Bandeja de Papas", category: "Papas y Acompañamientos", price: 14000, desc: "Bandeja de papas fritas" },
-      { id: "pa2", name: "Bandeja de Papas con Huevos Fritos", category: "Papas y Acompañamientos", price: 15000, desc: "Bandeja de papas fritas con huevos fritos" },
-      { id: "pa3", name: "Bandeja de Papas con Cheddar", category: "Papas y Acompañamientos", price: 16000, desc: "Bandeja de papas fritas con cheddar" },
-      { id: "pa4", name: "Bandeja de Papas Huevos y Muzza", category: "Papas y Acompañamientos", price: 17000, desc: "Bandeja de papas fritas con huevos y mozzarella" },
-      { id: "pa5", name: "Bandeja de Papas Bacón y Cheddar", category: "Papas y Acompañamientos", price: 17500, desc: "Bandeja de papas fritas con bacón y cheddar" },
+      { id: "pa1", name: "Bandeja de Papas", category: "Papas y Acompañamientos", price: 14000, available: true, soldCount: 0, desc: "Bandeja de papas fritas" },
+      { id: "pa2", name: "Bandeja de Papas con Huevos Fritos", category: "Papas y Acompañamientos", price: 15000, available: true, soldCount: 0, desc: "Bandeja de papas fritas con huevos fritos" },
+      { id: "pa3", name: "Bandeja de Papas con Cheddar", category: "Papas y Acompañamientos", price: 16000, available: true, soldCount: 0, desc: "Bandeja de papas fritas con cheddar" },
+      { id: "pa4", name: "Bandeja de Papas Huevos y Muzza", category: "Papas y Acompañamientos", price: 17000, available: true, soldCount: 0, desc: "Bandeja de papas fritas con huevos y mozzarella" },
+      { id: "pa5", name: "Bandeja de Papas Bacón y Cheddar", category: "Papas y Acompañamientos", price: 17500, available: true, soldCount: 0, desc: "Bandeja de papas fritas con bacón y cheddar" },
 
-      // Pollo al Spiedo
-      { id: "po1", name: "Pollo al Spiedo con Ensalada", category: "Pollo al Spiedo", price: 32000, desc: "Pollo al spiedo acompañado con ensalada" },
-      { id: "po2", name: "Pollo al Spiedo con Papas", category: "Pollo al Spiedo", price: 35000, desc: "Pollo al spiedo acompañado con papas" },
+      { id: "po1", name: "Pollo al Spiedo con Ensalada", category: "Pollo al Spiedo", price: 32000, available: true, soldCount: 0, desc: "Pollo al spiedo acompañado con ensalada" },
+      { id: "po2", name: "Pollo al Spiedo con Papas", category: "Pollo al Spiedo", price: 35000, available: true, soldCount: 0, desc: "Pollo al spiedo acompañado con papas" },
 
-      // Bebidas
-      { id: "b1", name: "Coca Cola o Sprite 500 ml", category: "Bebidas", price: 3500, desc: "Bebida 500 ml a elección" },
-      { id: "b2", name: "Heineken 710 cm³", category: "Bebidas", price: 8000, desc: "Cerveza Heineken 710 cm³" },
-      { id: "b3", name: "Sprite 1.5 L", category: "Bebidas", price: 8000, desc: "Gaseosa Sprite 1.5 litros" },
-      { id: "b4", name: "Coca Cola 1.5 L", category: "Bebidas", price: 8000, desc: "Gaseosa Coca Cola 1.5 litros" },
-      { id: "b5", name: "Corona 710 cm³", category: "Bebidas", price: 9000, desc: "Cerveza Corona 710 cm³" },
-      { id: "b6", name: "Patagonia 730 cm³ Amber Lager o 24/7", category: "Bebidas", price: 9000, desc: "Cerveza Patagonia 730 cm³ a elección" }
+      { id: "b1", name: "Coca Cola o Sprite 500 ml", category: "Bebidas", price: 3500, available: true, soldCount: 0, desc: "Bebida 500 ml a elección" },
+      { id: "b2", name: "Heineken 710 cm³", category: "Bebidas", price: 8000, available: true, soldCount: 0, desc: "Cerveza Heineken 710 cm³" },
+      { id: "b3", name: "Sprite 1.5 L", category: "Bebidas", price: 8000, available: true, soldCount: 0, desc: "Gaseosa Sprite 1.5 litros" },
+      { id: "b4", name: "Coca Cola 1.5 L", category: "Bebidas", price: 8000, available: true, soldCount: 0, desc: "Gaseosa Coca Cola 1.5 litros" },
+      { id: "b5", name: "Corona 710 cm³", category: "Bebidas", price: 9000, available: true, soldCount: 0, desc: "Cerveza Corona 710 cm³" },
+      { id: "b6", name: "Patagonia 730 cm³ Amber Lager o 24/7", category: "Bebidas", price: 9000, available: true, soldCount: 0, desc: "Cerveza Patagonia 730 cm³ a elección" }
     ];
 
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    const saved = loadSavedState();
     let state = {
-      products: [...INITIAL_PRODUCTS],
+      products: saved?.products?.length ? saved.products : JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
       selectedCategory: "Todas",
       cart: [],
       deliveryMode: "delivery",
       paymentMethod: "cash",
       pendingRole: null,
       unlockedRoles: { truck: false, delivery: false },
-      eta: 30
+      eta: saved?.eta || 30,
+      discountPct: saved?.discountPct || 0,
+      promoText: saved?.promoText || "",
+      ledger: saved?.ledger || []
     };
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        products: state.products,
+        eta: state.eta,
+        discountPct: state.discountPct,
+        promoText: state.promoText,
+        ledger: state.ledger
+      }));
+    }
+
+    // Redondeo hacia arriba al siguiente múltiplo de $100 (150 -> 200, 250 -> 300, 750 -> 800)
+    function roundUpTo100(amount) {
+      const n = Number(amount || 0);
+      if (n <= 0) return 0;
+      return Math.ceil(n / 100) * 100;
+    }
 
     function formatPrice(n) {
       return "$" + Number(n || 0).toLocaleString("es-AR");
@@ -418,6 +547,25 @@
       el.textContent = msg;
       box.appendChild(el);
       setTimeout(() => el.remove(), 2600);
+    }
+
+    function renderPromoBanner() {
+      const banner = document.getElementById("promo-banner");
+      const pct = Number(state.discountPct || 0);
+      const txt = (state.promoText || "").trim();
+      if (!pct && !txt) {
+        banner.classList.add("hidden");
+        return;
+      }
+      banner.classList.remove("hidden");
+      document.getElementById("promo-banner-text").textContent = txt || "Promoción activa en J & C Food Truck";
+      const pill = document.getElementById("promo-discount-pill");
+      if (pct > 0) {
+        pill.classList.remove("hidden");
+        pill.textContent = `${pct}% OFF`;
+      } else {
+        pill.classList.add("hidden");
+      }
     }
 
     function renderCategories() {
@@ -449,32 +597,43 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => `
-        <div class="bg-neutral-950 border border-neutral-800 hover:border-yellow-500/40 rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-yellow-500/15 text-yellow-400">${p.category}</span>
-            <h4 class="font-bold text-white text-base mt-1.5">${p.name}</h4>
-            <p class="text-xs text-neutral-400 mt-1 leading-relaxed">${p.desc}</p>
+      grid.innerHTML = filtered.map(p => {
+        const isAvailable = p.available !== false;
+        const garlicNote = GARLIC_ELIGIBLE_IDS.includes(p.id)
+          ? `<span class="block text-[11px] text-amber-300 mt-1"><i class="fa-solid fa-seedling mr-1"></i>Ajo opcional disponible</span>`
+          : "";
+        return `
+          <div class="bg-neutral-950 border ${isAvailable ? "border-neutral-800 hover:border-yellow-500/40" : "border-red-900/40 opacity-65"} rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-yellow-500/15 text-yellow-400">${p.category}</span>
+                ${!isAvailable ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-red-600/20 text-red-400">Sin stock / No disponible</span>` : ""}
+              </div>
+              <h4 class="font-bold text-white text-base mt-1.5">${p.name}</h4>
+              <p class="text-xs text-neutral-400 mt-1 leading-relaxed">${p.desc}</p>
+              ${garlicNote}
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-neutral-900">
+              <span class="text-base font-extrabold text-yellow-400">${formatPrice(p.price)}</span>
+              ${isAvailable
+                ? `<button onclick="addToCart('${p.id}')" class="bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1"><i class="fa-solid fa-plus"></i> Agregar</button>`
+                : `<span class="text-xs font-bold text-red-400">No disponible</span>`
+              }
+            </div>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-neutral-900">
-            <span class="text-base font-extrabold text-yellow-400">${formatPrice(p.price)}</span>
-            <button onclick="addToCart('${p.id}')" class="bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1">
-              <i class="fa-solid fa-plus"></i> Agregar
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function addToCart(productId) {
       const prod = state.products.find(x => x.id === productId);
-      if (!prod) return;
-      const existing = state.cart.find(item => item.key === prod.id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        state.cart.push({ key: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      if (!prod || prod.available === false) {
+        showToast("Este producto no está disponible ahora.", "error");
+        return;
       }
+      const existing = state.cart.find(item => item.key === prod.id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ key: prod.id, productIds: [prod.id], name: prod.name, price: prod.price, qty: 1 });
       renderCart();
       showToast(`Agregado: ${prod.name}`, "success");
     }
@@ -485,6 +644,15 @@
       state.cart[idx].qty += delta;
       if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
       renderCart();
+    }
+
+    function getCartTotals() {
+      const subtotal = state.cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const pct = Number(state.discountPct || 0);
+      const discount = pct > 0 ? roundUpTo100((subtotal * pct) / 100) : 0;
+      const shipping = state.deliveryMode === "delivery" ? SHIPPING_COST : 0;
+      const total = Math.max(0, subtotal - discount) + shipping;
+      return { subtotal, discount, pct, shipping, total };
     }
 
     function renderCart() {
@@ -511,12 +679,18 @@
         `).join("");
       }
 
-      const subtotal = state.cart.reduce((acc, i) => acc + i.price * i.qty, 0);
-      const shipping = state.deliveryMode === "delivery" && subtotal > 0 ? SHIPPING_COST : (state.deliveryMode === "delivery" ? SHIPPING_COST : 0);
-      const total = subtotal + (state.deliveryMode === "delivery" ? SHIPPING_COST : 0);
+      const { subtotal, discount, pct, shipping, total } = getCartTotals();
+      const discRow = document.getElementById("cart-discount-row");
+      if (discount > 0) {
+        discRow.classList.remove("hidden");
+        document.getElementById("cart-discount-label").textContent = `Descuento (${pct}%):`;
+        document.getElementById("cart-discount").textContent = `-${formatPrice(discount)}`;
+      } else {
+        discRow.classList.add("hidden");
+      }
 
       document.getElementById("cart-subtotal").textContent = formatPrice(subtotal);
-      document.getElementById("cart-shipping").textContent = state.deliveryMode === "delivery" ? formatPrice(SHIPPING_COST) : "$0";
+      document.getElementById("cart-shipping").textContent = formatPrice(shipping);
       document.getElementById("cart-total").textContent = formatPrice(total);
       updateCashChangePreview();
       updateMixedPaymentPreview();
@@ -532,8 +706,7 @@
         ? "py-2.5 px-2 rounded-xl border-2 border-yellow-500 bg-yellow-500/15 text-yellow-300 text-xs font-bold flex flex-col items-center gap-0.5 transition"
         : "py-2.5 px-2 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-400 text-xs font-bold flex flex-col items-center gap-0.5 transition";
       const addrInput = document.getElementById("cust-address");
-      const addrGroup = document.getElementById("delivery-address-group");
-      addrGroup.classList.toggle("hidden", !isDel);
+      document.getElementById("delivery-address-group").classList.toggle("hidden", !isDel);
       addrInput.required = isDel;
       renderCart();
     }
@@ -551,13 +724,8 @@
       document.getElementById("mixed-payment-box").classList.toggle("hidden", method !== "mixed");
     }
 
-    function getTotalAmount() {
-      const subtotal = state.cart.reduce((acc, i) => acc + i.price * i.qty, 0);
-      return subtotal + (state.deliveryMode === "delivery" ? SHIPPING_COST : 0);
-    }
-
     function updateCashChangePreview() {
-      const total = getTotalAmount();
+      const { total } = getCartTotals();
       const cash = Number(document.getElementById("cust-cash-amount").value || 0);
       const out = document.getElementById("cash-change-result");
       if (!cash) {
@@ -574,26 +742,26 @@
     }
 
     function updateMixedPaymentPreview() {
-      const total = getTotalAmount();
+      const { total } = getCartTotals();
       const tr = Number(document.getElementById("cust-mixed-transfer").value || 0);
       const out = document.getElementById("mixed-payment-summary");
       if (!tr) {
         out.textContent = "Indicá cuánto transferís para calcular el efectivo restante.";
         return;
       }
-      const rest = Math.max(0, total - tr);
-      out.textContent = `Restante en efectivo: ${formatPrice(rest)}`;
+      out.textContent = `Restante en efectivo: ${formatPrice(Math.max(0, total - tr))}`;
     }
 
     function openHalfPizzaModal() {
-      const pizzas = state.products.filter(p => p.category === "Pizzas");
+      const pizzas = state.products.filter(p => p.category === "Pizzas" && p.available !== false);
       const s1 = document.getElementById("half-pizza-1");
       const s2 = document.getElementById("half-pizza-2");
       const opts = pizzas.map(p => `<option value="${p.id}">${p.name} (${formatPrice(p.price)})</option>`).join("");
       s1.innerHTML = opts;
       s2.innerHTML = opts;
       if (pizzas.length > 1) s2.selectedIndex = 1;
-      updateHalfPizzaPrice();
+      document.getElementById("half-pizza-garlic").checked = false;
+      updateHalfPizzaModal();
       document.getElementById("half-pizza-modal").classList.remove("hidden");
     }
 
@@ -601,23 +769,36 @@
       document.getElementById("half-pizza-modal").classList.add("hidden");
     }
 
-    function updateHalfPizzaPrice() {
-      const p1 = state.products.find(p => p.id === document.getElementById("half-pizza-1").value);
-      const p2 = state.products.find(p => p.id === document.getElementById("half-pizza-2").value);
-      const price = Math.max(p1 ? p1.price : 0, p2 ? p2.price : 0);
-      document.getElementById("half-pizza-price").textContent = formatPrice(price);
+    function updateHalfPizzaModal() {
+      const id1 = document.getElementById("half-pizza-1").value;
+      const id2 = document.getElementById("half-pizza-2").value;
+      const p1 = state.products.find(p => p.id === id1);
+      const p2 = state.products.find(p => p.id === id2);
+      const avg = ((p1 ? p1.price : 0) + (p2 ? p2.price : 0)) / 2;
+      const rounded = roundUpTo100(avg);
+      document.getElementById("half-pizza-raw-avg").textContent = formatPrice(avg);
+      document.getElementById("half-pizza-price").textContent = formatPrice(rounded);
+
+      const canGarlic = GARLIC_ELIGIBLE_IDS.includes(id1) || GARLIC_ELIGIBLE_IDS.includes(id2);
+      const garlicBox = document.getElementById("half-pizza-garlic-box");
+      garlicBox.classList.toggle("hidden", !canGarlic);
+      if (!canGarlic) document.getElementById("half-pizza-garlic").checked = false;
     }
 
     function addHalfPizzaToCart() {
-      const p1 = state.products.find(p => p.id === document.getElementById("half-pizza-1").value);
-      const p2 = state.products.find(p => p.id === document.getElementById("half-pizza-2").value);
+      const id1 = document.getElementById("half-pizza-1").value;
+      const id2 = document.getElementById("half-pizza-2").value;
+      const p1 = state.products.find(p => p.id === id1);
+      const p2 = state.products.find(p => p.id === id2);
       if (!p1 || !p2) return;
-      const price = Math.max(p1.price, p2.price);
-      const name = `Pizza 1/2 ${p1.name.replace(/^Pizza\s+/i, "")} + 1/2 ${p2.name.replace(/^Pizza\s+/i, "")}`;
-      const key = `half_${p1.id}_${p2.id}`;
+      const price = roundUpTo100((p1.price + p2.price) / 2);
+      const canGarlic = GARLIC_ELIGIBLE_IDS.includes(id1) || GARLIC_ELIGIBLE_IDS.includes(id2);
+      const withGarlic = canGarlic && document.getElementById("half-pizza-garlic").checked;
+      const name = `Pizza 1/2 ${p1.name.replace(/^Pizza\s+/i, "")} + 1/2 ${p2.name.replace(/^Pizza\s+/i, "")}${withGarlic ? " (con ajo opcional)" : ""}`;
+      const key = `half_${id1}_${id2}_${withGarlic ? "garlic" : "nogarlic"}`;
       const existing = state.cart.find(i => i.key === key);
       if (existing) existing.qty += 1;
-      else state.cart.push({ key, name, price, qty: 1 });
+      else state.cart.push({ key, productIds: [id1, id2], name, price, qty: 1 });
       closeHalfPizzaModal();
       renderCart();
       showToast("Pizza 1/2 y 1/2 agregada", "success");
@@ -633,9 +814,22 @@
       const phone = document.getElementById("cust-phone").value.trim();
       const address = document.getElementById("cust-address").value.trim();
       const notes = document.getElementById("cust-notes").value.trim();
-      const subtotal = state.cart.reduce((acc, i) => acc + i.price * i.qty, 0);
-      const shipping = state.deliveryMode === "delivery" ? SHIPPING_COST : 0;
-      const total = subtotal + shipping;
+      const { subtotal, discount, pct, shipping, total } = getCartTotals();
+
+      state.cart.forEach(item => {
+        (item.productIds || []).forEach(pid => {
+          const prod = state.products.find(p => p.id === pid);
+          if (prod) prod.soldCount = (prod.soldCount || 0) + item.qty;
+        });
+      });
+      state.ledger.unshift({
+        id: Date.now(),
+        type: "sale",
+        desc: `Pedido WhatsApp - ${name}`,
+        amount: total,
+        date: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+      });
+      persistState();
 
       const itemsText = state.cart.map(i => `• ${i.qty}x ${i.name} (${formatPrice(i.price * i.qty)})`).join("\n");
       const entregaText = state.deliveryMode === "delivery" ? `Con Envío (+${formatPrice(SHIPPING_COST)}) - Dir: ${address}` : "Retiro en el Local (Sin cargo)";
@@ -651,6 +845,7 @@
         itemsText,
         ``,
         `Subtotal: ${formatPrice(subtotal)}`,
+        discount > 0 ? `Descuento (${pct}%): -${formatPrice(discount)}` : "",
         `Envío: ${formatPrice(shipping)}`,
         `*Total: ${formatPrice(total)}*`,
         `Pago: ${pagoText}`,
@@ -660,11 +855,170 @@
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    function requestRoleAccess(role) {
-      if (state.unlockedRoles[role]) {
-        switchRole(role);
+    function savePromoConfig() {
+      state.discountPct = Math.max(0, Math.min(90, Number(document.getElementById("cfg-discount-pct").value || 0)));
+      state.promoText = document.getElementById("cfg-promo-text").value.trim();
+      persistState();
+      renderPromoBanner();
+      renderCart();
+      showToast("Oferta y descuento guardados", "success");
+    }
+
+    function updateProductPrice(id, val) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      p.price = Math.max(0, Number(val || 0));
+      persistState();
+      renderMenu();
+      showToast(`Precio actualizado: ${p.name}`, "success");
+    }
+
+    function toggleProductAvailability(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      p.available = p.available === false ? true : false;
+      persistState();
+      renderMenu();
+      renderTruckPanel();
+      showToast(`${p.name}: ${p.available ? "Vendo" : "No vendo"}`, "info");
+    }
+
+    function renderTruckPanel() {
+      document.getElementById("cfg-discount-pct").value = state.discountPct || 0;
+      document.getElementById("cfg-promo-text").value = state.promoText || "";
+
+      const soldItems = state.products.filter(p => (p.soldCount || 0) > 0);
+      const unsoldCount = state.products.filter(p => !(p.soldCount || 0)).length;
+      document.getElementById("sales-performance-summary").innerHTML =
+        `Vendidos: <strong class="text-emerald-400">${soldItems.length}</strong> • Sin ventas aún: <strong class="text-amber-300">${unsoldCount}</strong>`;
+
+      document.getElementById("truck-product-list").innerHTML = state.products.map(p => {
+        const onSale = p.available !== false;
+        return `
+          <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">${p.name}</p>
+              <p class="text-[11px] text-neutral-400">${p.category} • Vendidos: <strong class="text-yellow-400">${p.soldCount || 0}</strong></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <input type="number" value="${p.price}" onchange="updateProductPrice('${p.id}', this.value)" class="w-24 bg-black border border-neutral-700 rounded-lg px-2 py-1 text-xs font-bold text-yellow-400" />
+              <button onclick="toggleProductAvailability('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${onSale ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-red-500/20 text-red-300 border border-red-500/40"}">
+                ${onSale ? "Vendo" : "No vendo"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderLedger();
+    }
+
+    function addLedgerEntry(e) {
+      e.preventDefault();
+      const type = document.getElementById("ledger-type").value;
+      const desc = document.getElementById("ledger-desc").value.trim();
+      const amount = Math.max(0, Number(document.getElementById("ledger-amount").value || 0));
+      if (!desc || !amount) return;
+      state.ledger.unshift({
+        id: Date.now(),
+        type,
+        desc,
+        amount,
+        date: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+      });
+      document.getElementById("ledger-desc").value = "";
+      document.getElementById("ledger-amount").value = "";
+      persistState();
+      renderLedger();
+      showToast(type === "sale" ? "Venta registrada" : "Pérdida/gasto registrado", "success");
+    }
+
+    function renderLedger() {
+      const sales = state.ledger.filter(x => x.type === "sale").reduce((a, b) => a + b.amount, 0);
+      const losses = state.ledger.filter(x => x.type === "loss").reduce((a, b) => a + b.amount, 0);
+      const net = sales - losses;
+
+      document.getElementById("ledger-sales-total").textContent = formatPrice(sales);
+      document.getElementById("ledger-loss-total").textContent = formatPrice(losses);
+      document.getElementById("ledger-net-total").textContent = formatPrice(net);
+
+      const box = document.getElementById("ledger-entries-list");
+      if (!state.ledger.length) {
+        box.innerHTML = `<p class="text-xs text-neutral-500 text-center py-4">Sin movimientos registrados todavía.</p>`;
         return;
       }
+      box.innerHTML = state.ledger.map(item => `
+        <div class="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-bold ${item.type === "sale" ? "text-emerald-400" : "text-red-400"}">${item.type === "sale" ? "VENTA" : "PÉRDIDA"}</span>
+            <span class="text-white ml-2">${item.desc}</span>
+            <span class="text-neutral-500 ml-2">${item.date}</span>
+          </div>
+          <strong class="${item.type === "sale" ? "text-emerald-300" : "text-red-300"}">${item.type === "sale" ? "+" : "-"}${formatPrice(item.amount)}</strong>
+        </div>
+      `).join("");
+    }
+
+    let gpsWatchId = null;
+    let gpsSimTimer = null;
+    let simIndex = 0;
+    const SIM_ROUTE = [
+      { lat: -38.9516, lng: -68.0591, label: "Salida desde Food Truck (Neuquén)" },
+      { lat: -38.9532, lng: -68.0620, label: "En camino - Av. Argentina" },
+      { lat: -38.9554, lng: -68.0655, label: "Cerca de destino de entrega" }
+    ];
+
+    function setGpsPoint(lat, lng, status, desc) {
+      document.getElementById("gps-status-text").textContent = status;
+      document.getElementById("gps-coords-text").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      document.getElementById("gps-time-text").textContent = new Date().toLocaleTimeString("es-AR");
+      document.getElementById("gps-radar-desc").textContent = desc;
+      const link = document.getElementById("gps-maps-link");
+      link.href = `https://maps.google.com/?q=${lat},${lng}`;
+      link.classList.remove("hidden");
+    }
+
+    function startRealGps() {
+      if (gpsSimTimer) { clearInterval(gpsSimTimer); gpsSimTimer = null; }
+      if (!navigator.geolocation) {
+        showToast("Este navegador no soporta geolocalización.", "error");
+        return;
+      }
+      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+      document.getElementById("gps-status-text").textContent = "Solicitando GPS...";
+      gpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          setGpsPoint(pos.coords.latitude, pos.coords.longitude, "GPS Real Activo", `Precisión aprox: ${Math.round(pos.coords.accuracy)} m`);
+        },
+        err => {
+          setGpsPoint(-38.9516, -68.0591, "Permiso denegado / Sin señal", err.message || "Activá la ubicación del dispositivo.");
+        },
+        { enableHighAccuracy: true }
+      );
+    }
+
+    function toggleSimulatedGps() {
+      if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+      const btn = document.getElementById("btn-sim-gps");
+      if (gpsSimTimer) {
+        clearInterval(gpsSimTimer);
+        gpsSimTimer = null;
+        btn.innerHTML = `<i class="fa-solid fa-route mr-1"></i> Simular Ruta`;
+        document.getElementById("gps-status-text").textContent = "Simulación pausada";
+        return;
+      }
+      btn.innerHTML = `<i class="fa-solid fa-stop mr-1"></i> Detener Ruta`;
+      const step = () => {
+        const pt = SIM_ROUTE[simIndex % SIM_ROUTE.length];
+        setGpsPoint(pt.lat, pt.lng, "Simulación GPS en curso", pt.label);
+        simIndex += 1;
+      };
+      step();
+      gpsSimTimer = setInterval(step, 3000);
+    }
+
+    function requestRoleAccess(role) {
+      if (state.unlockedRoles[role]) { switchRole(role); return; }
       state.pendingRole = role;
       document.getElementById("login-modal-title").textContent = CREDENTIALS[role].title;
       document.getElementById("login-user").value = "";
@@ -702,25 +1056,13 @@
           ? "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-yellow-500 text-black shadow"
           : "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:text-white transition-all relative";
       });
-      if (role === "truck") renderTruckList();
-    }
-
-    function renderTruckList() {
-      document.getElementById("truck-product-count").textContent = state.products.length;
-      document.getElementById("truck-product-list").innerHTML = state.products.map(p => `
-        <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-3 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold text-white">${p.name}</p>
-            <p class="text-[11px] text-neutral-400">${p.category}</p>
-          </div>
-          <span class="text-xs font-extrabold text-yellow-400">${formatPrice(p.price)}</span>
-        </div>
-      `).join("");
+      if (role === "truck") renderTruckPanel();
     }
 
     function updateEta(val) {
       state.eta = Number(val) || 30;
       document.getElementById("eta-display").textContent = state.eta;
+      persistState();
       showToast(`Demora actualizada a ${state.eta} minutos`, "success");
     }
 
@@ -733,6 +1075,9 @@
       document.getElementById("qr-modal").classList.remove("hidden");
     }
 
+    document.getElementById("eta-display").textContent = state.eta;
+    document.getElementById("truck-eta-select").value = String(state.eta);
+    renderPromoBanner();
     renderCategories();
     renderMenu();
     renderCart();
