@@ -36,17 +36,11 @@
 </head>
 <body class="min-h-screen flex flex-col wood-bg">
   <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
   <!-- HEADER -->
   <header class="sticky top-0 z-40 bg-black/95 backdrop-blur-md border-b border-yellow-500/30 shadow-2xl">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <img
-          src="./IMG_4274.JPG"
-          onerror="this.onerror=null;this.src='https://placehold.co';"
-          alt="Logo J & C Food Truck"
-          class="w-12 h-12 rounded-xl object-cover border border-yellow-500/70 shadow-lg shadow-yellow-500/15 shrink-0 bg-black"
-        />
+        <img src="./IMG_4274.JPG" alt="Logo J & C Food Truck" class="w-12 h-12 rounded-xl object-cover border border-yellow-500/70 shadow-lg shadow-yellow-500/15 shrink-0 bg-black" />
         <div>
           <h1 class="font-brand font-bold text-lg sm:text-xl tracking-wide text-white leading-none">
             J & C <span class="text-yellow-400">FOOD TRUCK</span>
@@ -73,55 +67,9 @@
       </nav>
     </div>
   </header>
-
   <!-- VISTA CLIENTE -->
   <main id="view-client" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
-    <div id="promo-banner" class="hidden mb-4 bg-gradient-to-r from-yellow-500/20 via-amber-500/15 to-yellow-500/20 border border-yellow-400/50 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-yellow-300">
-        <i class="fa-solid fa-bolt text-yellow-400"></i>
-        <span id="promo-banner-text"></span>
-      </div>
-      <span id="promo-discount-pill" class="bg-yellow-500 text-black text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0"></span>
-    </div>
-
-    <div class="bg-neutral-950/90 border border-yellow-500/35 rounded-2xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
-      <div class="flex items-center gap-3.5">
-        <img
-          src="./IMG_4274.JPG"
-          onerror="this.onerror=null;this.src='https://placehold.co';"
-          alt="Logo J & C Food Truck"
-          class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-yellow-500/80 shadow-xl shadow-yellow-500/15 shrink-0 bg-black"
-        />
-        <div>
-          <h2 class="font-brand text-2xl sm:text-3xl font-bold text-yellow-400 uppercase tracking-wide leading-none">
-            MENÚ DIGITAL
-          </h2>
-          <p class="text-xs sm:text-sm text-neutral-300 mt-1">
-            Pizzas (mitad y mitad opcional), hamburguesas, lomitos, papas fritas, pollo al spiedo y bebidas.
-          </p>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-xs text-neutral-300">
-            <span class="inline-flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 px-2.5 py-1 rounded-lg">
-              <i class="fa-solid fa-calendar-check text-yellow-400"></i>
-              <span><strong class="text-white">Horarios:</strong> 20:00 a 00:00 (Todos los días, menos martes)</span>
-            </span>
-            <a href="tel:2996358652" class="inline-flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 border border-yellow-500/30 px-2.5 py-1 rounded-lg text-yellow-300 font-semibold transition">
-              <i class="fa-solid fa-phone text-yellow-400"></i>
-              <span>Tel / WhatsApp: 2996358652</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-3 bg-neutral-900 border border-yellow-500/40 px-4 py-2.5 rounded-xl shrink-0">
-        <div class="w-9 h-9 rounded-lg bg-yellow-500/15 text-yellow-400 flex items-center justify-center">
-          <i class="fa-regular fa-clock text-lg"></i>
-        </div>
-        <div>
-          <div class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Tiempo estimado</div>
-          <div class="text-sm sm:text-base font-extrabold text-yellow-400"><span id="eta-display">30</span> minutos aprox.</div>
-        </div>
-      </div>
-    </div>
+    <!-- Contenedor del banner promocional y encabezado del menú digital con horarios y contacto -->
 
           <div class="relative flex-1">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 text-sm"></i>
