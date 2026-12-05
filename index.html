@@ -460,6 +460,22 @@
         `;
       }).join("");
     }
+        function addProd(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p || p.available === false) return;
+      const optEl = document.getElementById(`opt-${id}`);
+      const optVal = optEl ? optEl.value : "";
+      const garlicEl = document.getElementById(`garlic-${id}`);
+      const withGarlic = garlicEl ? garlicEl.checked : false;
+      const label = `${p.name}${optVal ? ` (${optVal})` : ""}${withGarlic ? " (con ajo opcional)" : ""}`;
+      const key = `${id}_${optVal}_${withGarlic ? "g" : "n"}`;
+      const ex = state.cart.find(i => i.key === key);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ key, ids: [id], name: label, price: p.price, qty: 1 });
+      renderCart();
+      toast(`Agregado: ${label}`);
+    }
+
     function changeQty(k, d) {
       const i = state.cart.findIndex(x => x.key === k);
       if (i === -1) return;
