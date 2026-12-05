@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J & C FOOD TRUCK - Menú Digital, Control y Delivery GPS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode.js para generar QR del mostrador -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Tone.js para alertas sonoras sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Fuente Inter & Oswald -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #080808;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        .font-brand {
+            font-family: 'Oswald', sans-serif;
+        }
+        .wood-bg {
+            background-color: #090909;
+            background-image: repeating-linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.015) 0px,
+                rgba(255, 255, 255, 0.015) 2px,
+                transparent 2px,
+                transparent 18px
+            ),
+            radial-gradient(circle at top center, rgba(234, 179, 8, 0.08), transparent 65%);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #facc15 0%, #eab308 55%, #ca8a04 100%);
+        }
+        .pulse-ring {
+            animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.85; }
+            80%, 100% { transform: scale(2.2); opacity: 0; }
+        }
+        .slide-down {
+            animation: slideDown 0.35s ease-out forwards;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .map-grid {
+            background-color: #121417;
+            background-image: 
+                linear-gradient(to right, rgba(234, 179, 8, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(234, 179, 8, 0.07) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col wood-bg">
+
+    <!-- Notificación Toast Global -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Barra Superior de Navegación y Cambio de Rol -->
+    <header class="sticky top-0 z-40 bg-black/95 backdrop-blur-md border-b border-yellow-500/30 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <!-- LOGO J&C FOOD TRUCK cargado directamente desde el archivo adjuntado -->
+                <div class="relative w-12 h-12 rounded-xl bg-neutral-950 border border-yellow-500/75 flex flex-col items-center justify-center overflow-hidden shadow-lg shadow-yellow-500/15 shrink-0">
+                    <img id="header-logo-preview" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=250&auto=format&fit=crop" class="w-full h-full object-cover" alt="J&C Food Truck Logo" onerror="this.src='https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=250&auto=format&fit=crop'">
+                </div>
+                <div>
+                    <h1 class="font-brand font-bold text-lg sm:text-xl tracking-wide text-white leading-none uppercase">
+                        J & C <span class="text-yellow-400">FOOD TRUCK</span>
+                    </h1>
+                    <p class="text-[11px] text-neutral-400 mt-0.5">Menú Digital • Cocina • Delivery GPS</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center bg-neutral-900/90 p-1 rounded-xl border border-yellow-500/25 overflow-x-auto max-w-full">
+                <button onclick="switchRole('client')" id="btn-role-client" class="role-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-yellow-500 text-black shadow">
+                    <i class="fa-solid fa-utensils"></i>
+                    <span>Menú Cliente</span>
+                </button>
+                <button onclick="requestRoleAccess('truck')" id="btn-role-truck" class="role-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:text-white transition-all relative">
+                    <i class="fa-solid fa-lock text-[11px] text-yellow-400/80" id="lock-icon-truck"></i>
+                    <i class="fa-solid fa-fire-burner"></i>
+                    <span>Panel Truck</span>
+                    <span id="badge-truck-pending" class="hidden bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="requestRoleAccess('delivery')" id="btn-role-delivery" class="role-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:text-white transition-all relative">
+                    <i class="fa-solid fa-lock text-[11px] text-yellow-400/80" id="lock-icon-delivery"></i>
+                    <i class="fa-solid fa-motorcycle"></i>
+                    <span>App Delivery</span>
+                    <span id="badge-delivery-active" class="hidden bg-yellow-500 text-black text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- VISTA CLIENTE -->
+    <main id="view-client" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+        <!-- Banner de Promo Activa Hoy -->
+        <div id="client-active-promo-banner" class="hidden mb-4 bg-gradient-to-r from-emerald-950/90 via-neutral-950 to-amber-950/80 border border-emerald-500/50 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-tags"></i>
+                </span>
+                <p id="client-promo-text" class="text-xs sm:text-sm font-bold text-white"></p>
+            </div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500 text-black">¡Promo Hoy!</span>
+        </div>
+
+        <!-- Banner de Seguimiento del Pedido Activo -->
+        <div id="client-active-order-banner" class="hidden mb-6 bg-neutral-950 border-2 border-yellow-500/60 rounded-2xl p-4 sm:p-6 shadow-2xl shadow-yellow-500/10 slide-down">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div id="client-status-icon-box" class="w-12 h-12 rounded-2xl bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-xl shrink-0 border border-yellow-500/40">
+                        <i class="fa-solid fa-clock fa-spin"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="client-order-id" class="text-xs font-mono font-bold bg-neutral-900 border border-yellow-500/30 text-yellow-400 px-2.5 py-0.5 rounded-md">#ORD-000</span>
+                            <span id="client-order-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Esperando confirmación</span>
+                            <span id="client-order-eta-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-neutral-800 text-neutral-300">
+                                <i class="fa-regular fa-clock text-yellow-400 mr-1"></i>Demora est.: <span class="eta-minutes-display">30</span> min
+                            </span>
+                        </div>
+                        <h2 id="client-status-title" class="text-lg sm:text-xl font-extrabold text-white mt-1">Tu pedido fue enviado a J & C FOOD TRUCK</h2>
+                        <p id="client-status-subtitle" class="text-xs sm:text-sm text-neutral-400">En instantes confirmamos tu orden y comenzamos a prepararla.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end lg:self-center">
+                    <button onclick="dismissClientTracking()" class="text-xs text-neutral-300 hover:text-white px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 transition">
+                        <i class="fa-solid fa-plus mr-1 text-yellow-400"></i> Hacer otro pedido
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Progreso de 5 Etapas -->
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-3 my-5">
+                <div id="step-1" class="flex flex-col items-center text-center">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-yellow-500 text-black flex items-center justify-center text-xs sm:text-sm font-bold shadow"><i class="fa-solid fa-receipt"></i></div>
+                    <span class="text-[10px] sm:text-xs font-semibold mt-1.5 text-yellow-400">1. Enviado</span>
+                </div>
+                <div id="step-2" class="flex flex-col items-center text-center opacity-40">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-800 text-neutral-400 flex items-center justify-center text-xs sm:text-sm font-bold"><i class="fa-solid fa-fire-burner"></i></div>
+                    <span class="text-[10px] sm:text-xs font-semibold mt-1.5 text-neutral-400">2. Cocinando</span>
+                </div>
+                <div id="step-3" class="flex flex-col items-center text-center opacity-40">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-800 text-neutral-400 flex items-center justify-center text-xs sm:text-sm font-bold"><i class="fa-solid fa-bell-concierge"></i></div>
+                    <span class="text-[10px] sm:text-xs font-semibold mt-1.5 text-neutral-400">3. ¡Listo!</span>
+                </div>
+                <div id="step-4" class="flex flex-col items-center text-center opacity-40">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-800 text-neutral-400 flex items-center justify-center text-xs sm:text-sm font-bold"><i class="fa-solid fa-motorcycle"></i></div>
+                    <span class="text-[10px] sm:text-xs font-semibold mt-1.5 text-neutral-400">4. En Camino</span>
+                </div>
+                <div id="step-5" class="flex flex-col items-center text-center opacity-40">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-800 text-neutral-400 flex items-center justify-center text-xs sm:text-sm font-bold"><i class="fa-solid fa-house-circle-check"></i></div>
+                    <span class="text-[10px] sm:text-xs font-semibold mt-1.5 text-neutral-400">5. Entregado</span>
+                </div>
+            </div>
+
+            <!-- Mapa GPS en vivo cuando está en camino -->
+            <div id="client-gps-container" class="hidden mt-4 bg-neutral-900/90 rounded-2xl p-4 border border-yellow-500/30">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="text-xs sm:text-sm font-bold text-white">Seguimiento GPS en Tiempo Real</span>
+                    </div>
+                    <span id="client-eta-text" class="text-xs font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/30 px-3 py-1 rounded-full">Calculando llegada...</span>
+                </div>
+                <div class="relative w-full h-56 sm:h-64 rounded-xl map-grid overflow-hidden border border-neutral-800">
+                    <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+                        <path d="M 12% 82% Q 45% 75%, 52% 48% T 88% 20%" fill="none" stroke="#eab308" stroke-width="4" stroke-dasharray="8 6" opacity="0.75"/>
+                    </svg>
+                    <div style="left: 12%; top: 82%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+                        <div class="w-9 h-9 rounded-full bg-neutral-950 border-2 border-yellow-400 text-yellow-400 flex items-center justify-center shadow-lg text-xs font-bold">
+                            J&C
+                        </div>
+                        <span class="text-[10px] font-bold bg-black/90 text-yellow-300 px-1.5 py-0.5 rounded mt-1">Food Truck</span>
+                    </div>
+                    <div style="left: 88%; top: 20%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+                        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg border-2 border-white">
+                            <i class="fa-solid fa-house text-xs"></i>
+                        </div>
+                        <span class="text-[10px] font-bold bg-black/90 text-white px-1.5 py-0.5 rounded mt-1 whitespace-nowrap">Tu Domicilio</span>
+                    </div>
+                    <div id="client-driver-marker" style="left: 12%; top: 82%;" class="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ease-out flex flex-col items-center z-10">
+                        <div class="relative">
+                            <div class="absolute inset-0 rounded-full bg-yellow-400 pulse-ring"></div>
+                            <div class="relative w-10 h-10 rounded-full bg-yellow-400 text-black flex items-center justify-center shadow-xl border-2 border-black">
+                                <i class="fa-solid fa-motorcycle text-sm"></i>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-extrabold bg-yellow-400 text-black px-2 py-0.5 rounded-full mt-1 shadow">Delivery</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cabecera del Menú + Tiempo Estimado -->
+        <div class="bg-neutral-950/90 border border-yellow-500/35 rounded-2xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+            <div class="flex items-center gap-3.5">
+                <div class="w-16 h-16 rounded-xl bg-black border border-yellow-500/60 flex flex-col items-center justify-center shrink-0 overflow-hidden shadow-lg shadow-yellow-500/5">
+                    <img id="body-logo-preview" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=250&auto=format&fit=crop" class="w-full h-full object-cover" alt="J&C Food Truck Logo" onerror="this.src='https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=250&auto=format&fit=crop'">
+                </div>
+                <div>
+                    <!-- El título de la sección pasa a ser MENÚ DIGITAL en dorado y en grande, eliminando "Nuestra Carta Digital" y el branding repetitivo -->
+                    <h2 class="font-brand font-extrabold text-3xl sm:text-4xl text-yellow-400 tracking-wide leading-tight uppercase drop-shadow-md">MENÚ DIGITAL</h2>
+                    <p class="text-xs sm:text-sm text-neutral-300 font-medium mt-1">Pizzas (mitad y mitad opcional), hamburguesas, lomitos, papas fritas, pollo al spiedo.</p>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 text-xs text-neutral-300">
+                        <span class="inline-flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 px-2.5 py-1 rounded-lg">
+                            <i class="fa-solid fa-calendar-check text-yellow-400"></i>
+                            <span><strong class="text-white">Horarios:</strong> 20:00 a 00:00 (Todos los días, menos martes)</span>
+                        </span>
+                        <a href="tel:2996358652" class="inline-flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 border border-yellow-500/30 px-2.5 py-1 rounded-lg text-yellow-300 font-semibold transition">
+                            <i class="fa-solid fa-phone text-yellow-400"></i>
+                            <span>Tel / WhatsApp: 2996358652</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 bg-neutral-900 border border-yellow-500/40 px-4 py-2.5 rounded-xl shrink-0">
+                <div class="w-9 h-9 rounded-lg bg-yellow-500/15 text-yellow-400 flex items-center justify-center">
+                    <i class="fa-regular fa-clock text-lg"></i>
+                </div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Tiempo estimado</div>
+                    <div class="text-sm sm:text-base font-extrabold text-yellow-400"><span class="eta-minutes-display">30</span> minutos aprox.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenedor Principal: Catálogo + Carrito -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-8">
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 text-sm"></i>
+                        <input type="text" id="menu-search-input" oninput="renderMenu()" placeholder="Buscar pizza, lomito, hamburguesa, papas..." class="w-full bg-neutral-950 border border-neutral-800 focus:border-yellow-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white outline-none transition">
+                    </div>
+                    <button onclick="openHalfPizzaModal()" class="bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-yellow-500/10 transition shrink-0">
+                        <i class="fa-solid fa-pizza-slice"></i>
+                        <span>Armar Pizza 1/2 y 1/2</span>
+                    </button>
+                </div>
+
+                <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"></div>
+                <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Columna Derecha: Carrito y Checkout -->
+            <div class="lg:col-span-4 bg-neutral-950 border border-yellow-500/35 rounded-2xl p-4 sm:p-5 sticky top-20 shadow-2xl">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
+                    <h3 class="font-brand text-lg font-bold text-white flex items-center gap-2 uppercase tracking-wide">
+                        <i class="fa-solid fa-bag-shopping text-yellow-400"></i> Tu Pedido
+                    </h3>
+                    <span id="cart-count-badge" class="text-xs font-extrabold bg-yellow-500 text-black px-2.5 py-0.5 rounded-full">0 ítems</span>
+                </div>
+
+                <div id="cart-items-list" class="my-4 space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                    <p class="text-sm text-neutral-500 text-center py-6">Todavía no agregaste productos.</p>
+                </div>
+
+                <div class="pt-3 border-t border-neutral-800 space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-neutral-300 mb-1.5">¿Cómo recibís tu pedido?</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setDeliveryMode('delivery')" id="btn-mode-delivery" class="py-2.5 px-2 rounded-xl border-2 border-yellow-500 bg-yellow-500/15 text-yellow-300 text-xs font-bold flex flex-col items-center gap-0.5 transition">
+                                <span><i class="fa-solid fa-motorcycle mr-1"></i>Con Envío</span>
+                                <span id="btn-mode-delivery-price" class="text-[11px] font-extrabold text-yellow-400">+$4.000</span>
+                            </button>
+                            <button type="button" onclick="setDeliveryMode('pickup')" id="btn-mode-pickup" class="py-2.5 px-2 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-400 text-xs font-bold flex flex-col items-center gap-0.5 transition">
+                                <span><i class="fa-solid fa-store mr-1"></i>Retiro en el Local</span>
+                                <span class="text-[11px] text-emerald-400 font-semibold">Sin cargo</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-neutral-900/90 rounded-xl p-3 space-y-1.5 text-xs border border-neutral-800">
+                        <div class="flex justify-between text-neutral-400">
+                            <span>Subtotal productos:</span>
+                            <span id="cart-subtotal">$0</span>
+                        </div>
+                        <div class="flex justify-between text-neutral-400" id="cart-shipping-row">
+                            <span>Costo de envío:</span>
+                            <span id="cart-shipping" class="text-yellow-400 font-semibold">$4.000</span>
+                        </div>
+                        <div class="flex justify-between text-base font-extrabold text-white pt-1.5 border-t border-neutral-800">
+                            <span>TOTAL A PAGAR:</span>
+                            <span id="cart-total" class="text-yellow-400">$0</span>
+                        </div>
+                    </div>
+
+                    <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-neutral-300 mb-1">Tu Nombre *</label>
+                            <input type="text" id="cust-name" required placeholder="Ej: Martín Pérez" class="w-full bg-neutral-900 border border-neutral-700 focus:border-yellow-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-neutral-300 mb-1">Teléfono / WhatsApp *</label>
+                            <input type="tel" id="cust-phone" required placeholder="Ej: 2984 123456" class="w-full bg-neutral-900 border border-neutral-700 focus:border-yellow-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                        </div>
+
+                        <div id="delivery-address-group">
+                            <label class="block text-xs font-semibold text-neutral-300 mb-1">Dirección de entrega *</label>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="cust-address" required placeholder="Calle, número, barrio..." class="w-full bg-neutral-900 border border-neutral-700 focus:border-yellow-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                                <button type="button" onclick="captureClientGPS()" title="Usar mi ubicación GPS" class="px-3 py-2 bg-neutral-800 hover:bg-neutral-700 text-yellow-400 border border-yellow-500/30 rounded-xl text-xs shrink-0">
+                                    <i class="fa-solid fa-location-crosshairs"></i>
+                                </button>
+                            </div>
+                            <p id="gps-status-label" class="text-[11px] text-neutral-500 mt-1">Podés tocar el ícono de mira para adjuntar tu GPS.</p>
+                        </div>
+
+                        <!-- Forma de Pago: Efectivo, Transferencia o Mixto -->
+                        <div>
+                            <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Forma de Pago *</label>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="setPaymentMethod('cash')" id="btn-pay-cash" class="py-2 px-2 rounded-xl border-2 border-yellow-500 bg-yellow-500/15 text-yellow-300 text-[11px] font-bold flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-money-bill-wave"></i> Efectivo
+                                </button>
+                                <button type="button" onclick="setPaymentMethod('transfer')" id="btn-pay-transfer" class="py-2 px-2 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-400 text-[11px] font-bold flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-building-columns"></i> Transf.
+                                </button>
+                                <button type="button" onclick="setPaymentMethod('mixed')" id="btn-pay-mixed" class="py-2 px-2 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-400 text-[11px] font-bold flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-coins"></i> Mixto
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="cash-change-box" class="bg-neutral-900 border border-yellow-500/30 rounded-xl p-3 space-y-2">
+                            <label class="block text-xs font-semibold text-yellow-300">¿Con cuánto abonás? (Para enviarte el vuelto)</label>
+                            <input type="number" id="cust-cash-amount" oninput="updateCashChangePreview()" placeholder="Ej: 50000" class="w-full bg-black border border-neutral-700 focus:border-yellow-500 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
+                            <p id="cash-change-result" class="text-xs font-bold text-emerald-400">Ingresá el monto para calcular el cambio.</p>
+                        </div>
+
+                        <div id="transfer-info-box" class="hidden bg-neutral-900 border border-sky-500/30 rounded-xl p-3 text-xs text-neutral-300 space-y-1">
+                            <p class="font-bold text-sky-400"><i class="fa-solid fa-circle-info mr-1"></i>Datos para Transferencia:</p>
+                            <p>Alias: <span class="font-mono font-bold text-white select-all">JC.FOODTRUCK.MP</span></p>
+                            <p class="text-[11px] text-neutral-400">Cuando recibamos tu transferencia, avisamos al delivery para que no te cobre al entregar.</p>
+                        </div>
+
+                        <div id="mixed-payment-box" class="hidden bg-neutral-900 border border-amber-500/40 rounded-xl p-3 space-y-2.5 text-xs">
+                            <p class="font-bold text-amber-300"><i class="fa-solid fa-coins mr-1"></i>Pago Combinado (Efectivo + Transferencia)</p>
+                            <p class="text-[11px] text-neutral-400">Alias Transferencia: <span class="font-mono font-bold text-white select-all">JC.FOODTRUCK.MP</span></p>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-neutral-300 mb-1">¿Cuánto abonás por transferencia?</label>
+                                <input type="number" id="cust-mixed-transfer" oninput="updateMixedPaymentPreview()" placeholder="Ej: 15000" class="w-full bg-black border border-neutral-700 focus:border-yellow-500 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-neutral-300 mb-1">¿Con qué billete pagás el resto en efectivo? (Opcional)</label>
+                                <input type="number" id="cust-mixed-cash-bill" oninput="updateMixedPaymentPreview()" placeholder="Ej: 20000" class="w-full bg-black border border-neutral-700 focus:border-yellow-500 rounded-lg px-3 py-1.5 text-sm text-white outline-none">
+                            </div>
+                            <p id="mixed-payment-summary" class="text-xs font-bold text-emerald-400">Indicá cuánto transferís para calcular el efectivo restante.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-neutral-300 mb-1">Aclaraciones para la cocina</label>
+                            <input type="text" id="cust-notes" placeholder="Ej: Sin cebolla, timbre roto..." class="w-full bg-neutral-900 border border-neutral-700 focus:border-yellow-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                        </div>
+
+                        <button type="submit" class="w-full gold-gradient hover:brightness-110 text-black font-extrabold py-3 rounded-xl text-sm shadow-lg shadow-yellow-500/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>ENVIAR PEDIDO AHORA</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PANEL TRUCK -->
+    <section id="view-truck" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+        <div class="bg-neutral-950 border border-yellow-500/35 rounded-2xl p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
+            <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-xl bg-black border border-yellow-500/50 overflow-hidden flex flex-col items-center justify-center shrink-0">
+                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=250&auto=format&fit=crop" class="w-full h-full object-cover" alt="J&C Food Truck Logo" onerror="this.src='https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=250&auto=format&fit=crop'">
+                </div>
+                <div>
+                    <h2 class="font-brand text-xl sm:text-2xl font-bold text-white uppercase tracking-wide">
+                        Panel de Control <span class="text-yellow-400">J & C FOOD TRUCK</span>
+                    </h2>
+                    <p class="text-xs text-neutral-400">Gestión de pedidos, comandas Bluetooth, catálogo, promos, ventas y libro contable.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <button onclick="openShareModal()" class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-300 border border-yellow-500/40 transition">
+                    <i class="fa-solid fa-qrcode text-yellow-400"></i>
+                    <span>QR Mostrador / WhatsApp</span>
+                </button>
+
+                <div class="flex items-center gap-2 bg-neutral-900 border border-yellow-500/30 px-3 py-2 rounded-xl">
+                    <i class="fa-regular fa-clock text-yellow-400 text-sm"></i>
+                    <label for="truck-eta-select" class="text-xs font-semibold text-neutral-300">Demora:</label>
+                    <select id="truck-eta-select" onchange="updateEstimatedWaitTime(this.value)" class="bg-black border border-neutral-700 text-yellow-400 font-bold text-xs rounded-lg px-2 py-1 outline-none">
+                        <option value="15">15 min</option>
+                        <option value="20">20 min</option>
+                        <option value="30" selected>30 min</option>
+                        <option value="40">40 min</option>
+                        <option value="50">50 min</option>
+                        <option value="60">60 min</option>
+                        <option value="75">75 min</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2 bg-neutral-900 border border-yellow-500/30 px-3 py-2 rounded-xl text-xs font-bold text-neutral-300">
+                    <span id="orders-pending-counter" class="bg-yellow-500 text-black px-2 py-0.5 rounded-full text-[11px] font-black">0</span>
+                    <span>Pendientes</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Columna central de Pedidos -->
+            <div class="lg:col-span-8 space-y-4">
+                <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+                    <h3 class="font-brand font-bold text-lg text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-fire text-yellow-400"></i> COMANDAS ACTIVAS
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleAudio()" id="audio-toggle-btn" class="p-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-400 hover:text-white rounded-lg text-xs transition" title="Activar/Silenciar Alertas Sonoras">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button onclick="clearCompletedOrders()" class="text-xs text-neutral-400 hover:text-neutral-200 border border-neutral-800 hover:border-neutral-700 px-3 py-1.5 rounded-lg bg-neutral-950 transition">
+                            <i class="fa-solid fa-trash-can mr-1"></i>Limpiar entregados
+                        </button>
+                    </div>
+                </div>
+
+                <div id="truck-orders-list" class="space-y-4">
+                    <div class="bg-neutral-950 border border-neutral-900 rounded-2xl p-8 text-center text-neutral-500">
+                        <div class="w-16 h-16 rounded-full bg-neutral-900 text-neutral-600 flex items-center justify-center mx-auto mb-4 text-2xl border border-neutral-800">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <p class="font-bold text-neutral-400">Sin pedidos activos en este momento.</p>
+                        <p class="text-xs text-neutral-600 mt-1">Los pedidos de tus clientes aparecerán aquí automáticamente.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Administración Derecho -->
+            <div class="lg:col-span-4 space-y-4">
+                <!-- Estadísticas y Caja -->
+                <div class="bg-neutral-950 border border-yellow-500/25 rounded-2xl p-4 space-y-4 shadow-xl">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-brand font-bold text-sm text-yellow-400 uppercase tracking-wider">Caja y Ventas hoy</h4>
+                        <span class="text-[10px] text-neutral-500 bg-neutral-900 border border-neutral-800 px-2 py-0.5 rounded-md font-mono" id="stats-time-display">Cierre diario</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-neutral-900 p-3 rounded-xl border border-neutral-800/80">
+                            <span class="text-[10px] uppercase text-neutral-400 font-semibold">Total Caja</span>
+                            <p class="text-lg font-black text-emerald-400" id="stats-total-cash">$0</p>
+                        </div>
+                        <div class="bg-neutral-900 p-3 rounded-xl border border-neutral-800/80">
+                            <span class="text-[10px] uppercase text-neutral-400 font-semibold">Total Pedidos</span>
+                            <p class="text-lg font-black text-white" id="stats-orders-count">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuración de Tiempos y Envío -->
+                <div class="bg-neutral-950 border border-yellow-500/25 rounded-2xl p-4 shadow-xl">
+                    <h4 class="font-brand font-bold text-sm text-yellow-400 uppercase tracking-wider mb-3">Ajustes del Food Truck</h4>
+                    <div class="space-y-2 text-xs">
+                        <label class="flex items-center gap-2 py-1 px-1 bg-neutral-900 hover:bg-neutral-850 rounded-lg cursor-pointer transition">
+                            <input type="checkbox" id="chk-promo-active" onchange="toggleGlobalPromo(this.checked)" class="accent-yellow-500 w-4 h-4 rounded">
+                            <span class="font-semibold text-neutral-200">Activar 15% OFF en pizzas hoy</span>
+                        </label>
+                        <label class="flex items-center gap-2 py-1 px-1 bg-neutral-900 hover:bg-neutral-850 rounded-lg cursor-pointer transition">
+                            <input type="checkbox" id="chk-free-delivery" onchange="toggleFreeShipping(this.checked)" class="accent-yellow-500 w-4 h-4 rounded">
+                            <span class="font-semibold text-neutral-200">Envío Gratis Activo</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- APP DELIVERY -->
+    <section id="view-delivery" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5">
+        <div class="bg-neutral-950 border border-yellow-500/35 rounded-2xl p-4 mb-5 flex items-center justify-between gap-4 shadow-xl">
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-black border border-yellow-500/50 overflow-hidden flex flex-col items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=250&auto=format&fit=crop" class="w-full h-full object-cover" alt="J&C Food Truck Logo" onerror="this.src='https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=250&auto=format&fit=crop'">
+                </div>
+                <div>
+                    <h2 class="font-brand text-lg sm:text-xl font-bold text-white uppercase tracking-wide">
+                        J & C FOOD TRUCK - Delivery GPS
+                    </h2>
+                    <p class="text-xs text-neutral-400">Repartos activos, geolocalización y cambio en mano.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleDriverGpsShare()" id="btn-driver-gps-status" class="py-2 px-3 rounded-xl border border-neutral-800 bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white transition flex items-center gap-2 text-xs font-bold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-neutral-600 shadow" id="driver-gps-dot"></span>
+                    <span id="driver-gps-label">GPS apagado</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="space-y-4 max-w-2xl mx-auto">
+            <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+                <h3 class="font-brand font-bold text-base text-white uppercase tracking-wider">
+                    <i class="fa-solid fa-motorcycle text-yellow-400 mr-1.5"></i> Mis viajes hoy
+                </h3>
+            </div>
+            <div id="delivery-orders-list" class="space-y-4"></div>
+        </div>
+    </section>
+
+    <!-- Modal para Pizza Mitad y Mitad -->
+    <div id="half-pizza-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="bg-neutral-950 border border-yellow-500/30 rounded-2xl w-full max-w-md p-6 relative shadow-2xl">
+            <button onclick="closeHalfPizzaModal()" class="absolute top-4 right-4 text-neutral-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-brand text-xl font-bold text-white uppercase tracking-wide flex items-center gap-2 mb-4">
+                <i class="fa-solid fa-pizza-slice text-yellow-400"></i> Pizza Mitad y Mitad
+            </h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Primera Mitad</label>
+                    <select id="half-first-select" onchange="calculateHalfPizzaPrice()" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-yellow-500"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Segunda Mitad</label>
+                    <select id="half-second-select" onchange="calculateHalfPizzaPrice()" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-yellow-500"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Preferencia de Ajo</label>
+                    <select id="half-garlic" class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-yellow-500">
+                        <option value="con-ajo" selected>Con Ajo</option>
+                        <option value="sin-ajo">Sin Ajo</option>
+                    </select>
+                </div>
+                <div class="bg-neutral-900 rounded-xl p-3 flex justify-between items-center text-sm font-extrabold border border-neutral-800 mt-2">
+                    <span class="text-neutral-400">PRECIO ESTIMADO:</span>
+                    <span id="half-pizza-price" class="text-yellow-400 text-base">$0</span>
+                </div>
+                <button onclick="addHalfPizzaToCart()" class="w-full gold-gradient hover:brightness-110 text-black font-extrabold py-3 rounded-xl text-sm transition mt-3 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i> AGREGAR AL PEDIDO
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Mostrar QR de Compartir -->
+    <div id="share-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="bg-neutral-950 border border-yellow-500/30 rounded-2xl w-full max-w-sm p-6 relative shadow-2xl">
+            <button onclick="closeShareModal()" class="absolute top-4 right-4 text-neutral-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-brand text-lg font-bold text-white uppercase tracking-wide flex items-center gap-2 mb-2 text-center justify-center">
+                Compartir J & C FOOD TRUCK
+            </h3>
+            <p class="text-xs text-neutral-400 text-center mb-4">Mostrá el código QR o copia el enlace de tu menú digital para compartirlo en tu WhatsApp.</p>
+            <div id="qrcode-container" class="bg-white p-4 rounded-xl max-w-[180px] mx-auto mb-4 border-2 border-yellow-500 flex justify-center items-center shadow-md"></div>
+            <div class="space-y-2">
+                <button onclick="copyShareLink()" class="w-full bg-neutral-900 border border-neutral-700 hover:border-yellow-500 text-white font-bold py-2 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i> Copiar enlace de mi página
+                </button>
+                <button onclick="closeShareModal()" class="w-full bg-neutral-800 hover:bg-neutral-700 text-yellow-400 font-bold py-2 rounded-xl text-xs transition flex items-center justify-center">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de Datos y Lógica General -->
+    <script>
+        // Datos Iniciales
+        const menuItems = [
+            { id: "pizza-muzzarella", name: "Pizza Muzzarella", price: 11000, category: "pizza", promoMarked: true },
+            { id: "pizza-fugazzeta", name: "Pizza Fugazzeta", price: 12500, category: "pizza", promoMarked: false },
+            { id: "hamb-jc-doble", name: "Hamburguesa J&C Doble", price: 9800, category: "burgers", promoMarked: true },
+            { id: "papas-bacon", name: "Papas Cheddar y Bacon", price: 6500, category: "papas", promoMarked: false }
+        ];
+
+        let cart = [];
+        let orders = [];
+        let activeRole = 'client';
+        let currentOrder = null;
+        let selectedDeliveryMode = 'delivery';
+        let selectedPaymentMethod = 'cash';
+        let isDriverGpsActive = false;
+        let waitTime = 30;
+        let isGlobalPromoActive = true;
+        let isFreeDeliveryActive = false;
+        let driverPosition = { left: 12, top: 82 };
+        let isAudioEnabled = true;
+
+        // Cargar datos locales al iniciar
+        try {
+            const savedCart = localStorage.getItem('jyc_cart');
+            if (savedCart) cart = JSON.parse(savedCart);
+            const savedOrders = localStorage.getItem('jyc_orders');
+            if (savedOrders) orders = JSON.parse(savedOrders);
+            const savedWait = localStorage.getItem('jyc_wait');
+            if (savedWait) waitTime = parseInt(savedWait) || 30;
+        } catch(e) {
+            console.error("Error cargando caché local", e);
+        }
+
+        // Al iniciar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderMenu();
+            renderCart();
+            renderWaitTimes();
+            updateEstWaitDisplays();
+            
+            // Si el cliente tiene un pedido activo de hoy
+            const lastActive = orders.find(o => o.status !== 'Entregado');
+            if (lastActive) {
+                currentOrder = lastActive;
+                showTrackingBanner(lastActive);
+            }
+        });
+
+        // Alertas sonoras
+        function playOrderSound() {
+            if (!isAudioEnabled) return;
+            try {
+                const synth = new Tone.PolySynth().toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease(["E5", "G5", "C6"], "0.3s", now);
+            } catch(e) {}
+        }
+
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            const btn = document.getElementById('audio-toggle-btn');
+            if (isAudioEnabled) {
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                btn.classList.add('text-neutral-400');
+                btn.classList.remove('text-red-400');
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                btn.classList.remove('text-neutral-400');
+                btn.classList.add('text-red-400');
+            }
+        }
+
+        // Navegación por Roles
+        function switchRole(role) {
+            activeRole = role;
+            document.querySelectorAll('main, section').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.role-btn').forEach(b => {
+                b.classList.remove('bg-yellow-500', 'text-black', 'shadow');
+                b.classList.add('text-neutral-300', 'font-semibold');
+            });
+
+            if (role === 'client') {
+                document.getElementById('view-client').classList.remove('hidden');
+                document.getElementById('btn-role-client').classList.add('bg-yellow-500', 'text-black', 'shadow');
+                document.getElementById('btn-role-client').classList.remove('text-neutral-300', 'font-semibold');
+                renderMenu();
+            } else if (role === 'truck') {
+                document.getElementById('view-truck').classList.remove('hidden');
+                document.getElementById('btn-role-truck').classList.add('bg-yellow-500', 'text-black', 'shadow');
+                document.getElementById('btn-role-truck').classList.remove('text-neutral-300', 'font-semibold');
+                renderTruckPanel();
+            } else if (role === 'delivery') {
+                document.getElementById('view-delivery').classList.remove('hidden');
+                document.getElementById('btn-role-delivery').classList.add('bg-yellow-500', 'text-black', 'shadow');
+                document.getElementById('btn-role-delivery').classList.remove('text-neutral-300', 'font-semibold');
+                renderDeliveryPanel();
+            }
+        }
+
+        // Simulación de credenciales de acceso para J&C
+        function requestRoleAccess(role) {
+            const pass = prompt(`Acceso para J & C FOOD TRUCK - Rol ${role.toUpperCase()}.\nIngrese la contraseña del personal:`);
+            if (pass === "1234") {
+                showToast("Acceso concedido para el personal", "success");
+                switchRole(role);
+            } else if (pass !== null) {
+                showToast("Contraseña incorrecta", "error");
+            }
+        }
+
+        // Categorías
+        function renderCategories() {
+            const categories = [
+                { id: "todas", name: "Todas", icon: "fa-border-all" },
+                { id: "pizza", name: "Pizzas", icon: "fa-pizza-slice" },
+                { id: "burgers", name: "Hamburguesas y Lomitos", icon: "fa-hamburger" },
+                { id: "papas", name: "Papas y Acompañamientos", icon: "fa-cheese" }
+            ];
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = categories.map(cat => `
+                <button onclick="filterCategory('${cat.id}')" id="cat-${cat.id}" class="cat-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0 border border-neutral-800 transition bg-neutral-950 text-neutral-400 hover:text-white">
+                    <i class="fa-solid ${cat.icon}"></i> <span>${cat.name}</span>
+                </button>
+            `).join("");
+            filterCategory("todas");
+        }
+
+        let activeCategory = "todas";
+        function filterCategory(catId) {
+            activeCategory = catId;
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.classList.remove('bg-yellow-500', 'text-black', 'border-yellow-500');
+                b.classList.add('bg-neutral-950', 'text-neutral-400', 'border-neutral-800');
+            });
+            const btn = document.getElementById(`cat-${catId}`);
+            if (btn) {
+                btn.classList.add('bg-yellow-500', 'text-black', 'border-yellow-500');
+                btn.classList.remove('bg-neutral-950', 'text-neutral-400', 'border-neutral-800');
+            }
+            renderMenu();
+        }
+
+        // Render Menú Cliente
+        function renderMenu() {
+            const container = document.getElementById('menu-grid');
+            const search = document.getElementById('menu-search-input').value.toLowerCase();
+            
+            const filtered = menuItems.filter(item => {
+                const matchSearch = item.name.toLowerCase().includes(search);
+                const matchCat = activeCategory === "todas" || item.category === activeCategory;
+                return matchSearch && matchCat;
+            });
+
+            if (!filtered.length) {
+                container.innerHTML = `<p class="col-span-full text-center text-sm py-8 text-neutral-500">No encontramos productos.</p>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isPromo = item.promoMarked && isGlobalPromoActive;
+                const origPrice = item.price;
+                const finalPrice = isPromo ? Math.round(origPrice * 0.85) : origPrice;
+
+                return `
+                    <div class="bg-neutral-950 border border-neutral-800/80 rounded-2xl p-4 flex flex-col justify-between hover:border-yellow-500/25 transition">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-neutral-900 text-yellow-400 rounded-md">${item.category}</span>
+                                ${isPromo ? '<span class="text-[9px] uppercase font-bold bg-emerald-500 text-black px-2 py-0.5 rounded-md">15% OFF HOY</span>' : ''}
+                            </div>
+                            <h4 class="font-bold text-white text-base leading-tight">${item.name}</h4>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-lg font-black text-white">$${finalPrice.toLocaleString("es-AR")}</span>
+                                ${isPromo ? `<span class="text-xs text-neutral-500 line-through">$${origPrice.toLocaleString("es-AR")}</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex items-center gap-2">
+                            <div class="flex-1">
+                                <label class="text-[10px] text-neutral-400 font-semibold mb-1 block">Preferencia</label>
+                                <select id="prefer-${item.id}" class="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-2 py-1.5 text-xs text-neutral-300">
+                                    <option value="con-ajo" selected>Con Ajo</option>
+                                    <option value="sin-ajo">Sin Ajo</option>
+                                </select>
+                            </div>
+                            <button onclick="addStandardToCart('${item.id}')" class="px-3.5 py-2.5 bg-yellow-500 hover:bg-yellow-400 text-black rounded-xl text-xs font-bold transition self-end">
+                                <i class="fa-solid fa-plus"></i> Agregar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Renderizar el banner de promo arriba si hay descuento hoy
+            const banner = document.getElementById('client-active-promo-banner');
+            if (isGlobalPromoActive) {
+                banner.classList.remove('hidden');
+                document.getElementById('client-promo-text').innerHTML = `¡Estás de suerte! 15% de descuento en marcados y pizzas hoy en J & C FOOD TRUCK.`;
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // Armar Pizza Mitad y Mitad
+        function openHalfPizzaModal() {
+            const pizzas = menuItems.filter(item => item.category === 'pizza');
+            const left = document.getElementById('half-first-select');
+            const right = document.getElementById('half-second-select');
+
+            left.innerHTML = pizzas.map(p => `<option value="${p.id}">${p.name} ($${p.price.toLocaleString("es-AR")})</option>`).join("");
+            right.innerHTML = pizzas.map(p => `<option value="${p.id}">${p.name} ($${p.price.toLocaleString("es-AR")})</option>`).join("");
+
+            document.getElementById('half-pizza-modal').classList.remove('hidden');
+            calculateHalfPizzaPrice();
+        }
+
+        function closeHalfPizzaModal() {
+            document.getElementById('half-pizza-modal').classList.add('hidden');
+        }
+
+        function calculateHalfPizzaPrice() {
+            const p1Id = document.getElementById('half-first-select').value;
+            const p2Id = document.getElementById('half-second-select').value;
+            const p1 = menuItems.find(item => item.id === p1Id);
+            const p2 = menuItems.find(item => item.id === p2Id);
+
+            if (!p1 || !p2) return;
+
+            // Calcular promedio
+            const base1 = p1.promoMarked && isGlobalPromoActive ? p1.price * 0.85 : p1.price;
+            const base2 = p2.promoMarked && isGlobalPromoActive ? p2.price * 0.85 : p2.price;
+            const avg = Math.round((base1 + base2) / 2);
+
+            document.getElementById('half-pizza-price').textContent = `$${avg.toLocaleString("es-AR")}`;
+            return avg;
+        }
+
+        function addHalfPizzaToCart() {
+            const p1Id = document.getElementById('half-first-select').value;
+            const p2Id = document.getElementById('half-second-select').value;
+            const p1 = menuItems.find(item => item.id === p1Id);
+            const p2 = menuItems.find(item => item.id === p2Id);
+            const garlicVal = document.getElementById('half-garlic').value;
+            const price = calculateHalfPizzaPrice();
+
+            if (!p1 || !p2) return;
+
+            const name1 = p1.name.replace("Pizza ", "");
+            const name2 = p2.name.replace("Pizza ", "");
+            const garlicLabel = garlicVal === 'con-ajo' ? 'con ajo' : 'sin ajo';
+
+            const newItem = {
+                id: `half-${p1.id}-${p2.id}-${garlicVal}-${Date.now()}`,
+                name: `Pizza 1/2 ${name1} y 1/2 ${name2} (${garlicLabel})`,
+                price: price,
+                qty: 1,
+                prefer: garlicVal
+            };
+
+            cart.push(newItem);
+            saveCartState();
+            renderCart();
+            closeHalfPizzaModal();
+            showToast("Pizza Mitad y Mitad agregada", "success");
+        }
+
+        // Carrito
+        function addStandardToCart(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            const prefer = document.getElementById(`prefer-${itemId}`).value;
+            const finalPrice = item.promoMarked && isGlobalPromoActive ? Math.round(item.price * 0.85) : item.price;
+            const preferLabel = prefer === 'con-ajo' ? 'con ajo' : 'sin ajo';
+
+            // Comprobar si ya existe con la misma preferencia
+            const exist = cart.find(c => c.id.startsWith(itemId) && c.prefer === prefer);
+            if (exist) {
+                exist.qty++;
+            } else {
+                cart.push({
+                    id: `${itemId}-${prefer}-${Date.now()}`,
+                    name: `${item.name} (${preferLabel})`,
+                    price: finalPrice,
+                    qty: 1,
+                    prefer: prefer
+                });
+            }
+
+            saveCartState();
+            renderCart();
+            showToast(`${item.name} agregado`, "success");
+        }
+
+        function changeQty(cId, delta) {
+            const target = cart.find(c => c.id === cId);
+            if (!target) return;
+
+            target.qty += delta;
+            if (target.qty <= 0) {
+                cart = cart.filter(c => c.id !== cId);
+            }
+            saveCartState();
+            renderCart();
+        }
+
+        function saveCartState() {
+            localStorage.setItem('jyc_cart', JSON.stringify(cart));
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-items-list');
+            const totalItemsBadge = document.getElementById('cart-count-badge');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const shippingEl = document.getElementById('cart-shipping');
+            const totalEl = document.getElementById('cart-total');
+
+            const totalItems = cart.reduce((acc, curr) => acc + curr.qty, 0);
+            totalItemsBadge.textContent = `${totalItems} ítems`;
+
+            if (!cart.length) {
+                list.innerHTML = `<p class="text-sm text-neutral-500 text-center py-6">Todavía no agregaste productos.</p>`;
+                subtotalEl.textContent = `$0`;
+                shippingEl.textContent = selectedDeliveryMode === 'delivery' ? (isFreeDeliveryActive ? '$0 (Gratis)' : '$4.000') : '$0 (Retiro)';
+                totalEl.textContent = `$0`;
+                return;
+            }
+
+            list.innerHTML = cart.map(c => `
+                <div class="flex items-center justify-between py-1 border-b border-neutral-900 text-xs">
+                    <div>
+                        <p class="font-bold text-white">${c.name}</p>
+                        <p class="text-neutral-500">$${c.price.toLocaleString("es-AR")} c/u</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="changeQty('${c.id}', -1)" class="w-6 h-6 rounded bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center font-bold font-mono">-</button>
+                        <span class="font-bold text-white text-xs">${c.qty}</span>
+                        <button type="button" onclick="changeQty('${c.id}', 1)" class="w-6 h-6 rounded bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center font-bold font-mono">+</button>
+                    </div>
+                </div>
+            `).join("");
+
+            const sub = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+            const shipCost = selectedDeliveryMode === 'delivery' ? (isFreeDeliveryActive ? 0 : 4000) : 0;
+
+            subtotalEl.textContent = `$${sub.toLocaleString("es-AR")}`;
+            shippingEl.textContent = shipCost === 0 ? (selectedDeliveryMode === 'pickup' ? '$0 (Retiro)' : '$0 (Gratis)') : `$${shipCost.toLocaleString("es-AR")}`;
+            totalEl.textContent = `$${(sub + shipCost).toLocaleString("es-AR")}`;
+        }
+
+        function setDeliveryMode(mode) {
+            selectedDeliveryMode = mode;
+            const btnDelivery = document.getElementById('btn-mode-delivery');
+            const btnPickup = document.getElementById('btn-mode-pickup');
+            const addrGroup = document.getElementById('delivery-address-group');
+            const addrInput = document.getElementById('cust-address');
+
+            if (mode === 'delivery') {
+                btnDelivery.className = 'py-2.5 px-2 rounded-xl border-2 border-yellow-500 bg-yellow-500/15 text-yellow-300 text-xs font-bold flex flex-col items-center gap-0.5 transition';
+                btnPickup.className = 'py-2.5 px-2 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-400 text-xs font-bold flex flex-col items-center gap-0.5 transition';
+                addrGroup.classList.remove('hidden');
+                addrInput.required = true;
+            } else {
+                btnPickup.className = 'py-2.5 px-2 rounded-xl border-2 border-yellow-500 bg-yellow-500/15 text-yellow-300 text-xs font-bold flex flex-col items-center gap-0.5 transition';
+                btnDelivery.className = 'py-2.5 px-2 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-400 text-xs font-bold flex flex-col items-center gap-0.5 transition';
+                addrGroup.classList.add('hidden');
+                addrInput.required = false;
+            }
+            renderCart();
+        }
+
+        // Formas de pago
+        function setPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            const btnCash = document.getElementById('btn-pay-cash');
+            const btnTransfer = document.getElementById('btn-pay-transfer');
+            const btnMixed = document.getElementById('btn-pay-mixed');
+            const cashBox = document.getElementById('cash-change-box');
+            const transBox = document.getElementById('transfer-info-box');
+            const mixedBox = document.getElementById('mixed-payment-box');
+
+            [btnCash, btnTransfer, btnMixed].forEach(b => {
+                b.className = "py-2 px-2 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-400 text-[11px] font-bold flex items-center justify-center gap-1";
+            });
+
+            if (method === 'cash') {
+                btnCash.className = "py-2 px-2 rounded-xl border-2 border-yellow-500 bg-yellow-500/15 text-yellow-300 text-[11px] font-bold flex items-center justify-center gap-1";
+                cashBox.classList.remove('hidden');
+                transBox.classList.add('hidden');
+                mixedBox.classList.add('hidden');
+            } else if (method === 'transfer') {
+                btnTransfer.className = "py-2 px-2 rounded-xl border-2 border-yellow-500 bg-yellow-500/15 text-yellow-300 text-[11px] font-bold flex items-center justify-center gap-1";
+                cashBox.classList.add('hidden');
+                transBox.classList.remove('hidden');
+                mixedBox.classList.add('hidden');
+            } else {
+                btnMixed.className = "py-2 px-2 rounded-xl border-2 border-yellow-500 bg-yellow-500/15 text-yellow-300 text-[11px] font-bold flex items-center justify-center gap-1";
+                cashBox.classList.add('hidden');
+                transBox.classList.add('hidden');
+                mixedBox.classList.remove('hidden');
+            }
+        }
+
+        function updateCashChangePreview() {
+            const total = parseInt(document.getElementById('cart-total').textContent.replace(/\D/g, '')) || 0;
+            const customerCash = parseInt(document.getElementById('cust-cash-amount').value) || 0;
+            const el = document.getElementById('cash-change-result');
+
+            if (customerCash === 0) {
+                el.textContent = `Ingresá el monto para calcular el cambio.`;
+                el.className = "text-xs font-bold text-neutral-500";
+            } else if (customerCash < total) {
+                el.textContent = `El monto es insuficiente para el total.`;
+                el.className = "text-xs font-bold text-red-500";
+            } else {
+                const diff = customerCash - total;
+                el.textContent = `Vuelto estimado: $${diff.toLocaleString("es-AR")}`;
+                el.className = "text-xs font-bold text-emerald-400";
+            }
+        }
+
+        function updateMixedPaymentPreview() {
+            const total = parseInt(document.getElementById('cart-total').textContent.replace(/\D/g, '')) || 0;
+            const transfer = parseInt(document.getElementById('cust-mixed-transfer').value) || 0;
+            const bill = parseInt(document.getElementById('cust-mixed-cash-bill').value) || 0;
+            const el = document.getElementById('mixed-payment-summary');
+
+            if (transfer === 0) {
+                el.textContent = `Indicá cuánto transferís para calcular el efectivo restante.`;
+                el.className = "text-xs font-bold text-amber-400";
+                return;
+            }
+
+            const remainingCash = total - transfer;
+            if (remainingCash <= 0) {
+                el.textContent = `¡La transferencia cubre o supera el total! No hace falta efectivo.`;
+                el.className = "text-xs font-bold text-emerald-400";
+            } else {
+                let billText = "";
+                if (bill > 0) {
+                    const diff = bill - remainingCash;
+                    if (diff >= 0) {
+                        billText = ` (Pagás efectivo con $${bill.toLocaleString("es-AR")}, vuelto en mano: $${diff.toLocaleString("es-AR")})`;
+                    } else {
+                        billText = ` (Atención: El billete no cubre los $${remainingCash.toLocaleString("es-AR")} restantes)`;
+                    }
+                }
+                el.textContent = `Resto en efectivo: $${remainingCash.toLocaleString("es-AR")}${billText}`;
+                el.className = "text-xs font-bold text-emerald-400";
+            }
+        }
+
+        function captureClientGPS() {
+            const el = document.getElementById('gps-status-label');
+            el.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1 text-yellow-400"></i> Localizando tu dirección...`;
+            
+            // Simular GPS para exactitud
+            setTimeout(() => {
+                el.innerHTML = `<span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> GPS de tu casa enlazado correctamente</span>`;
+                showToast("GPS integrado correctamente", "success");
+            }, 1000);
+        }
+
+        // Checkout
+        function submitOrder(e) {
+            e.preventDefault();
+            if (!cart.length) {
+                showToast("El pedido está vacío", "error");
+                return;
+            }
+
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const addr = document.getElementById('cust-address').value;
+            const notes = document.getElementById('cust-notes').value;
+            const sub = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+            const shipCost = selectedDeliveryMode === 'delivery' ? (isFreeDeliveryActive ? 0 : 4000) : 0;
+            const total = sub + shipCost;
+
+            const newOrder = {
+                id: `ORD-${Math.floor(100 + Math.random() * 900)}`,
+                customerName: name,
+                customerPhone: phone,
+                customerAddress: selectedDeliveryMode === 'delivery' ? addr : "Retiro en J & C Food Truck",
+                notes: notes || "Ninguna",
+                deliveryType: selectedDeliveryMode === 'delivery' ? "Envío" : "Retiro",
+                paymentMethod: selectedPaymentMethod === 'cash' ? "Efectivo" : (selectedPaymentMethod === 'transfer' ? "Transferencia" : "Combinado"),
+                total: total,
+                status: 'Enviado',
+                itemsText: cart.map(c => `${c.qty}x ${c.name}`).join(", "),
+                timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+                eta: waitTime
+            };
+
+            orders.unshift(newOrder);
+            localStorage.setItem('jyc_orders', JSON.stringify(orders));
+
+            currentOrder = newOrder;
+            showTrackingBanner(newOrder);
+
+            // Generar y enviar via Whatsapp
+            const msg = `¡Hola J & C FOOD TRUCK! Hice un pedido #${newOrder.id} desde el menú digital:
+• Nombre: ${name}
+• Teléfono: ${phone}
+• Tipo: ${newOrder.deliveryType}
+• Dirección: ${newOrder.customerAddress}
+• Detalle: ${newOrder.itemsText}
+• Notas: ${newOrder.notes}
+• Forma de Pago: ${newOrder.paymentMethod}
+• Total: $${total.toLocaleString("es-AR")}
+
+Quedo a la espera de la confirmación de la cocina. ¡Gracias!`;
+
+            window.open(`https://wa.me/5492996358652?text=${encodeURIComponent(msg)}`, '_blank');
+            
+            // Vaciar Carrito
+            cart = [];
+            saveCartState();
+            renderCart();
+            showToast("Pedido enviado, revisá tu tracking", "success");
+        }
+
+        // Tracking Banner
+        function showTrackingBanner(o) {
+            const banner = document.getElementById('client-active-order-banner');
+            banner.classList.remove('hidden');
+
+            document.getElementById('client-order-id').textContent = `#${o.id}`;
+            document.querySelectorAll('.eta-minutes-display').forEach(el => el.textContent = o.eta || waitTime);
+
+            updateStepUI(o.status);
+            updateBannerStatusInfo(o);
+        }
+
+        function updateStepUI(status) {
+            const steps = ['step-1', 'step-2', 'step-3', 'step-4', 'step-5'];
+            let currentLevel = 1;
+
+            if (status === 'Cocinar') currentLevel = 2;
+            else if (status === 'Listo') currentLevel = 3;
+            else if (status === 'En Camino') currentLevel = 4;
+            else if (status === 'Entregado') currentLevel = 5;
+
+            steps.forEach((id, index) => {
+                const el = document.getElementById(id);
+                if (index < currentLevel) {
+                    el.classList.remove('opacity-40');
+                    const dot = el.querySelector('div');
+                    dot.className = "w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-yellow-500 text-black flex items-center justify-center text-xs sm:text-sm font-bold shadow-lg";
+                    el.querySelector('span').className = "text-[10px] sm:text-xs font-extrabold mt-1.5 text-yellow-400";
+                } else {
+                    el.classList.add('opacity-40');
+                    const dot = el.querySelector('div');
+                    dot.className = "w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neutral-800 text-neutral-400 flex items-center justify-center text-xs sm:text-sm font-bold";
+                    el.querySelector('span').className = "text-[10px] sm:text-xs font-semibold mt-1.5 text-neutral-400";
+                }
+            });
+        }
+
+        function updateBannerStatusInfo(o) {
+            const badge = document.getElementById('client-order-badge');
+            const title = document.getElementById('client-status-title');
+            const subtitle = document.getElementById('client-status-subtitle');
+            const iconBox = document.getElementById('client-status-icon-box');
+            const gpsBox = document.getElementById('client-gps-container');
+
+            badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full";
+
+            if (o.status === 'Enviado') {
+                badge.classList.add('bg-amber-500/20', 'text-amber-300');
+                badge.textContent = "Esperando confirmación";
+                title.textContent = "Tu pedido fue enviado a J & C FOOD TRUCK";
+                subtitle.textContent = "En instantes confirmamos tu orden y comenzamos a prepararla.";
+                iconBox.innerHTML = `<i class="fa-solid fa-clock fa-spin"></i>`;
+                gpsBox.classList.add('hidden');
+            } else if (o.status === 'Cocinar') {
+                badge.classList.add('bg-blue-500/20', 'text-blue-300');
+                badge.textContent = "En cocina";
+                title.textContent = "¡Cocinando tu pedido!";
+                subtitle.textContent = "El personal de J & C ya está elaborando tus pizzas o platos calientes.";
+                iconBox.innerHTML = `<i class="fa-solid fa-fire-burner animate-pulse"></i>`;
+                gpsBox.classList.add('hidden');
+            } else if (o.status === 'Listo') {
+                badge.classList.add('bg-purple-500/20', 'text-purple-300');
+                badge.textContent = "Listo para retirar/despachar";
+                title.textContent = "Tu pedido está listo";
+                subtitle.textContent = o.deliveryType === 'Envío' ? "En minutos será asignado a un repartidor para enviarlo." : "Podés acercarte a retirarlo por el Truck.";
+                iconBox.innerHTML = `<i class="fa-solid fa-bell-concierge animate-bounce"></i>`;
+                gpsBox.classList.add('hidden');
+            } else if (o.status === 'En Camino') {
+                badge.classList.add('bg-emerald-500/20', 'text-emerald-300');
+                badge.textContent = "En camino";
+                title.textContent = "Tu pedido está en viaje";
+                subtitle.textContent = `¡Ya va el delivery con tu pedido calentito!`;
+                iconBox.innerHTML = `<i class="fa-solid fa-motorcycle animate-bounce text-emerald-400"></i>`;
+                
+                // Mostrar GPS simulado
+                gpsBox.classList.remove('hidden');
+                startGpsMapSimulation();
+            } else if (o.status === 'Entregado') {
+                badge.classList.add('bg-neutral-800', 'text-neutral-300');
+                badge.textContent = "Entregado";
+                title.textContent = "¡Disfrutá tu comida!";
+                subtitle.textContent = "Tu pedido fue entregado correctamente. ¡Muchas gracias por elegirnos!";
+                iconBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                gpsBox.classList.add('hidden');
+            }
+        }
+
+        function startGpsMapSimulation() {
+            const marker = document.getElementById('client-driver-marker');
+            const etaEl = document.getElementById('client-eta-text');
+            if (!marker) return;
+
+            let progress = 0;
+            // Trayectoria simulada
+            const path = [
+                { left: 12, top: 82, min: 10 },
+                { left: 30, top: 78, min: 8 },
+                { left: 45, top: 75, min: 6 },
+                { left: 52, top: 48, min: 4 },
+                { left: 68, top: 35, min: 2 },
+                { left: 88, top: 20, min: 0 }
+            ];
+
+            const interval = setInterval(() => {
+                if (progress >= path.length) {
+                    clearInterval(interval);
+                    return;
+                }
+                const current = path[progress];
+                marker.style.left = `${current.left}%`;
+                marker.style.top = `${current.top}%`;
+                etaEl.textContent = current.min > 0 ? `Llega en aprox ${current.min} min` : "¡Llegando ahora!";
+                progress++;
+            }, 6000);
+        }
+
+        function dismissClientTracking() {
+            document.getElementById('client-active-order-banner').classList.add('hidden');
+        }
+
+        // Render Panel Truck (Gestión interna)
+        function renderTruckPanel() {
+            const list = document.getElementById('truck-orders-list');
+            const pendingOrders = orders.filter(o => o.status !== 'Entregado');
+            document.getElementById('orders-pending-counter').textContent = pendingOrders.length;
+            
+            // Actualizar badge en header
+            const badge = document.getElementById('badge-truck-pending');
+            if (pendingOrders.length > 0) {
+                badge.textContent = pendingOrders.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Estadísticas
+            const subtotalSum = orders.reduce((acc, curr) => acc + curr.total, 0);
+            document.getElementById('stats-total-cash').textContent = `$${subtotalSum.toLocaleString("es-AR")}`;
+            document.getElementById('stats-orders-count').textContent = orders.length;
+
+            if (!orders.length) {
+                list.innerHTML = `
+                    <div class="bg-neutral-950 border border-neutral-900 rounded-2xl p-8 text-center text-neutral-500">
+                        <div class="w-16 h-16 rounded-full bg-neutral-900 text-neutral-600 flex items-center justify-center mx-auto mb-4 text-2xl border border-neutral-800">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <p class="font-bold text-neutral-400">Sin pedidos registrados.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = orders.map(o => {
+                const statusClasses = {
+                    'Enviado': 'bg-amber-500 text-black border-amber-500',
+                    'Cocinar': 'bg-blue-500 text-white border-blue-500',
+                    'Listo': 'bg-purple-500 text-white border-purple-500',
+                    'En Camino': 'bg-emerald-500 text-white border-emerald-500',
+                    'Entregado': 'bg-neutral-800 text-neutral-400 border-neutral-700'
+                };
+
+                return `
+                    <div class="bg-neutral-950 border border-neutral-800/80 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-mono font-black text-yellow-400 bg-yellow-500/10 px-2 py-0.5 rounded border border-yellow-500/25">${o.id}</span>
+                                <span class="text-[10px] font-bold text-neutral-400">${o.timestamp} • Via ${o.deliveryType} • ${o.paymentMethod}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusClasses[o.status]}">${o.status}</span>
+                            </div>
+                            <h4 class="font-black text-white text-base">${o.customerName} (${o.customerPhone})</h4>
+                            <p class="text-xs text-neutral-300"><i class="fa-solid fa-map-pin text-neutral-500 mr-1.5"></i>${o.customerAddress}</p>
+                            <div class="bg-neutral-900 border border-neutral-900 p-2.5 rounded-xl text-xs text-yellow-200 mt-2 font-medium">
+                                <strong class="text-neutral-400">Detalle:</strong> ${o.itemsText}
+                            </div>
+                            <p class="text-[11px] text-neutral-500"><strong class="text-neutral-400">Notas:</strong> ${o.notes}</p>
+                        </div>
+
+                        <div class="flex flex-col gap-2 shrink-0 justify-end md:items-end">
+                            <span class="text-lg font-black text-white">$${o.total.toLocaleString("es-AR")}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${o.status === 'Enviado' ? `
+                                    <button onclick="updateOrderStatus('${o.id}', 'Cocinar')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-fire"></i> Cocinar
+                                    </button>
+                                ` : ''}
+                                ${o.status === 'Cocinar' ? `
+                                    <button onclick="updateOrderStatus('${o.id}', 'Listo')" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-bell-concierge"></i> ¡Listo!
+                                    </button>
+                                ` : ''}
+                                ${o.status === 'Listo' && o.deliveryType === 'Envío' ? `
+                                    <button onclick="updateOrderStatus('${o.id}', 'En Camino')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-motorcycle"></i> Despachar
+                                    </button>
+                                ` : ''}
+                                ${o.status === 'Listo' && o.deliveryType === 'Retiro' ? `
+                                    <button onclick="updateOrderStatus('${o.id}', 'Entregado')" class="px-3 py-1.5 bg-neutral-700 hover:bg-neutral-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-house-circle-check"></i> Entregado
+                                    </button>
+                                ` : ''}
+                                ${o.status === 'En Camino' ? `
+                                    <button onclick="updateOrderStatus('${o.id}', 'Entregado')" class="px-3 py-1.5 bg-neutral-700 hover:bg-neutral-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-house-circle-check"></i> Entregado
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function updateOrderStatus(oId, newStatus) {
+            const o = orders.find(ord => ord.id === oId);
+            if (!o) return;
+
+            o.status = newStatus;
+            localStorage.setItem('jyc_orders', JSON.stringify(orders));
+            showToast(`Pedido ${oId} actualizado a ${newStatus}`, "success");
+
+            // Si es comanda activa y se actualiza, avisar al tracking
+            if (currentOrder && currentOrder.id === oId) {
+                currentOrder.status = newStatus;
+                showTrackingBanner(currentOrder);
+            }
+
+            renderTruckPanel();
+            renderDeliveryPanel();
+            
+            // Sonido si hay cambio importante
+            if (newStatus === 'Cocinar') {
+                playOrderSound();
+            }
+        }
+
+        function clearCompletedOrders() {
+            orders = orders.filter(o => o.status !== 'Entregado');
+            localStorage.setItem('jyc_orders', JSON.stringify(orders));
+            renderTruckPanel();
+            showToast("Lista depurada correctamente", "success");
+        }
+
+        // Render Panel Delivery
+        function renderDeliveryPanel() {
+            const list = document.getElementById('delivery-orders-list');
+            const deliveryOrders = orders.filter(o => o.deliveryType === 'Envío' && o.status !== 'Entregado');
+            
+            // Actualizar badge en header
+            const badge = document.getElementById('badge-delivery-active');
+            if (deliveryOrders.length > 0) {
+                badge.textContent = deliveryOrders.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            if (!deliveryOrders.length) {
+                list.innerHTML = `
+                    <div class="bg-neutral-950 border border-neutral-900 rounded-2xl p-8 text-center text-neutral-500 max-w-md mx-auto">
+                        <div class="w-16 h-16 rounded-full bg-neutral-900 text-neutral-600 flex items-center justify-center mx-auto mb-4 text-2xl border border-neutral-800">
+                            <i class="fa-solid fa-motorcycle"></i>
+                        </div>
+                        <p class="font-bold text-neutral-400">Sin envíos pendientes por realizar.</p>
+                        <p class="text-xs text-neutral-600 mt-1">Cuando la cocina despache pedidos con envío, aparecerán acá.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = deliveryOrders.map(o => {
+                return `
+                    <div class="bg-neutral-950 border border-neutral-800/80 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono font-bold text-yellow-400 bg-yellow-500/10 px-2 py-0.5 rounded border border-yellow-500/30">${o.id}</span>
+                                <span class="text-[10px] font-bold text-neutral-400">${o.timestamp} • ${o.paymentMethod}</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${o.status}</span>
+                            </div>
+                            <h4 class="font-black text-white text-base">${o.customerName}</h4>
+                            <p class="text-xs font-semibold text-yellow-300"><i class="fa-solid fa-location-dot mr-1 text-neutral-500"></i>${o.customerAddress}</p>
+                            <p class="text-xs text-neutral-400"><strong class="text-neutral-500">Nota cliente:</strong> ${o.notes}</p>
+                        </div>
+                        <div class="flex flex-col gap-2 shrink-0 md:items-end">
+                            <span class="text-base font-black text-white">$${o.total.toLocaleString("es-AR")}</span>
+                            <div class="flex flex-wrap items-center gap-1.5 justify-end">
+                                <a href="https://maps.google.com/?q=${encodeURIComponent(o.customerAddress)}" target="_blank" class="px-3 py-2 bg-neutral-900 hover:bg-neutral-800 text-yellow-400 border border-neutral-800 hover:border-yellow-700 rounded-xl text-xs font-bold transition flex items-center gap-1">
+                                    <i class="fa-solid fa-map-location-dot"></i> Maps
+                                </a>
+                                ${o.status === 'Listo' ? `
+                                    <button onclick="updateOrderStatus('${o.id}', 'En Camino')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-motorcycle animate-pulse"></i> Tomar viaje
+                                    </button>
+                                ` : ''}
+                                ${o.status === 'En Camino' ? `
+                                    <button onclick="updateOrderStatus('${o.id}', 'Entregado')" class="px-3.5 py-2 bg-neutral-800 hover:bg-neutral-700 text-emerald-400 rounded-xl text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-house-circle-check"></i> Completado
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Driver GPS simulation toggle
+        function toggleDriverGpsShare() {
+            isDriverGpsActive = !isDriverGpsActive;
+            const btn = document.getElementById('btn-driver-gps-status');
+            const dot = document.getElementById('driver-gps-dot');
+            const label = document.getElementById('driver-gps-label');
+
+            if (isDriverGpsActive) {
+                btn.className = 'py-2 px-3 rounded-xl border border-emerald-500/35 bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-400 transition flex items-center gap-2 text-xs font-bold';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+                label.textContent = "GPS activo en vivo";
+                showToast("Se activó el seguimiento de tu posición", "success");
+            } else {
+                btn.className = 'py-2 px-3 rounded-xl border border-neutral-800 bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white transition flex items-center gap-2 text-xs font-bold';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-neutral-600 shadow';
+                label.textContent = "GPS apagado";
+                showToast("Geolocalización desactivada", "info");
+            }
+        }
+
+        // Ajustes del Local
+        function updateEstimatedWaitTime(min) {
+            waitTime = parseInt(min) || 30;
+            localStorage.setItem('jyc_wait', waitTime);
+            updateEstWaitDisplays();
+            showToast(`Demora configurada en ${waitTime} min`, "success");
+        }
+
+        function updateEstWaitDisplays() {
+            document.querySelectorAll('.eta-minutes-display').forEach(el => el.textContent = waitTime);
+        }
+
+        function toggleGlobalPromo(active) {
+            isGlobalPromoActive = active;
+            renderMenu();
+            showToast(active ? "15% OFF en pizzas activado" : "Descuento promocional desactivado", "info");
+        }
+
+        function toggleFreeShipping(active) {
+            isFreeDeliveryActive = active;
+            renderCart();
+            showToast(active ? "Envío sin cargo activado" : "Envío sin cargo desactivado", "info");
+        }
+
+        function renderWaitTimes() {
+            document.getElementById('truck-eta-select').value = waitTime;
+        }
+
+        // Modales de compartir
+        function openShareModal() {
+            const container = document.getElementById('qrcode-container');
+            container.innerHTML = "";
+            new QRCode(container, {
+                text: window.location.href,
+                width: 140,
+                height: 140,
+                colorDark : "#000000",
+                colorLight : "#ffffff"
+            });
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+
+        function closeShareModal() {
+            document.getElementById('share-modal').classList.add('hidden');
+        }
+
+        function copyShareLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showToast("Enlace copiado al portapapeles", "success");
+            }).catch(() => {
+                showToast("No se pudo copiar el enlace", "error");
+            });
+        }
+
+        // Feedback visual - Toast
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const bgClass = type === 'success' ? 'bg-emerald-950/95 border-emerald-500/50 text-white' : 
+                            (type === 'error' ? 'bg-rose-950/95 border-rose-500/50 text-white' : 'bg-neutral-950/95 border-neutral-800 text-neutral-200');
+            const icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' : 
+                         (type === 'error' ? '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>' : '<i class="fa-solid fa-circle-info text-yellow-400"></i>');
+
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 p-3.5 rounded-2xl border shadow-xl backdrop-blur-md pointer-events-auto transition duration-300 transform translate-x-20 opacity-0 ${bgClass}`;
+            toast.innerHTML = `${icon} <span class="text-xs font-bold leading-tight">${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('translate-x-20', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-90');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
