@@ -11,8 +11,8 @@
       --text: #f5f5f5;
       --muted: #a3a3a3;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+  html * { box-sizing: border-box; margin: 0; padding: 0; }
+ body { max-width: 100%; overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       min-height: 100vh;
@@ -43,58 +43,58 @@
     .nav-roles { display: flex; gap: 6px; background: #141414; padding: 4px; border-radius: 12px; border: 1px solid #2b2618; overflow-x: auto; }
     .nav-btn { border: none; background: transparent; color: #d4d4d4; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .nav-btn.active { background: var(--gold); color: #000; }
-    main, section { padding: 20px 0 40px; }
+   main, section { padding: 20px 0 40px; }
     .promo-banner {
       background: linear-gradient(90deg, rgba(250,204,21,0.18), rgba(202,138,4,0.12));
       border: 1px solid var(--gold); border-radius: 14px; padding: 10px 16px; margin-bottom: 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; color: #fde047;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; color: #fde047; max-width: 100%;
     }
     .hero-card {
       background: rgba(15, 15, 15, 0.94); border: 1px solid rgba(250, 204, 21, 0.35);
       border-radius: 18px; padding: 18px; margin-bottom: 20px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6); max-width: 100%; min-width: 0;
     }
-    .hero-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px; }
+    .hero-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; max-width: 100%; }
     .hero-left img { width: 78px; height: 78px; border-radius: 16px; object-fit: cover; border: 2px solid var(--gold); background: #000; flex-shrink: 0; }
     .hero-left h2 { color: var(--gold); font-size: 24px; font-weight: 900; }
     .hero-left p { font-size: 13px; color: #d4d4d4; margin-top: 4px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-width: 100%; }
     .badge { background: #1b1b1b; border: 1px solid #2e2e2e; padding: 5px 10px; border-radius: 8px; font-size: 12px; color: #e5e5e5; text-decoration: none; }
-    .badge-gold { border-color: rgba(250, 204, 21, 0.45); color: #fde047; font-weight: 700; }
+   .badge-gold { border-color: rgba(250, 204, 21, 0.45); color: #fde047; font-weight: 700; }
     .eta-box { background: #181818; border: 1px solid rgba(250, 204, 21, 0.45); padding: 12px 16px; border-radius: 14px; text-align: right; }
     .eta-box small { display: block; font-size: 10px; text-transform: uppercase; color: var(--muted); }
     .eta-box strong { font-size: 17px; color: var(--gold); }
-    .layout-grid { display: grid; grid-template-columns: 1fr 370px; gap: 22px; align-items: start; }
+    .layout-grid { display: grid; grid-template-columns: 1fr 370px; gap: 22px; align-items: start; min-width: 0; max-width: 100%; }
     @media (max-width: 920px) { .layout-grid { grid-template-columns: 1fr; } }
-    .search-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .search-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; max-width: 100%; }
     .input { width: 100%; background: #121212; border: 1px solid #2d2d2d; color: #fff; padding: 10px 14px; border-radius: 11px; font-size: 14px; outline: none; }
     .input:focus { border-color: var(--gold); }
-    .search-bar .input { flex: 1; min-width: 210px; }
+    .search-bar .input { flex: 1; min-width: 0; max-width: 100%; }
     .btn-gold { background: linear-gradient(135deg, #facc15, #ca8a04); color: #000; border: none; padding: 10px 16px; border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; }
     .btn-dark { background: #1c1c1c; color: #e5e5e5; border: 1px solid #333; padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-dark.active { background: var(--gold); color: #000; border-color: var(--gold); }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; }
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .prod-card { background: rgba(17, 17, 17, 0.95); border: 1px solid #292929; border-radius: 16px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; max-width: 100%; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; max-width: 100%; }
+    .prod-card { background: rgba(17, 17, 17, 0.95); border: 1px solid #292929; border-radius: 16px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; max-width: 100%; }
     .prod-card:hover { border-color: rgba(250, 204, 21, 0.45); }
     .prod-card.sold-out { opacity: 0.55; border-color: #451a1a; }
-    .cat-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; background: rgba(250, 204, 21, 0.14); color: var(--gold); padding: 3px 8px; border-radius: 6px; }
+   .cat-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; background: rgba(250, 204, 21, 0.14); color: var(--gold); padding: 3px 8px; border-radius: 6px; }
     .prod-card h4 { font-size: 16px; font-weight: 800; margin-top: 6px; }
     .prod-card p { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-    .prod-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid #222; }
+    .prod-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid #222; min-width: 0; max-width: 100%; }
     .price { font-size: 17px; font-weight: 900; color: var(--gold); }
-    .cart-card { background: rgba(15, 15, 15, 0.96); border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 18px; padding: 18px; position: sticky; top: 82px; }
+    .cart-card { background: rgba(15, 15, 15, 0.96); border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 18px; padding: 18px; position: sticky; top: 82px; max-width: 100%; min-width: 0; }
     .cart-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #262626; margin-bottom: 12px; }
     .pill-gold { background: var(--gold); color: #000; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 99px; }
     .cart-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-    .cart-item { background: #181818; border: 1px solid #2a2a2a; border-radius: 11px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cart-item { background: #181818; border: 1px solid #2a2a2a; border-radius: 11px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%; }
     .qty-controls { display: flex; align-items: center; gap: 6px; }
     .qty-btn { width: 24px; height: 24px; border-radius: 7px; border: none; background: #2b2b2b; color: #fff; font-weight: 800; cursor: pointer; }
     .qty-btn.plus { background: var(--gold); color: #000; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .choice-btn { background: #171717; border: 1px solid #303030; color: #a3a3a3; padding: 9px 6px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; max-width: 100%; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; min-width: 0; max-width: 100%; }
+    .choice-btn { background: #171717; border: 1px solid #303030; color: #a3a3a3; padding: 9px 6px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; min-width: 0; max-width: 100%; }
     .choice-btn.active { border: 2px solid var(--gold); background: rgba(250, 204, 21, 0.14); color: #fde047; }
     .totals-box { background: #161616; border: 1px solid #292929; border-radius: 12px; padding: 12px; margin: 12px 0; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
     .tot-row { display: flex; justify-content: space-between; color: #bdbdbd; }
@@ -104,19 +104,18 @@
     .field label { display: block; font-size: 12px; font-weight: 700; color: #d4d4d4; margin-bottom: 4px; }
     .sub-box { background: #171717; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 11px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
     .panel-box { background: rgba(15, 15, 15, 0.95); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 18px; padding: 18px; margin-bottom: 18px; }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
-    .admin-item { background: #171717; border: 1px solid #2a2a2a; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; max-width: 100%; }
+    .admin-item { background: #171717; border: 1px solid #2a2a2a; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; max-width: 100%; }
     .btn-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
     .btn-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-card { background: #121212; border: 1px solid var(--gold); border-radius: 18px; max-width: 420px; width: 100%; padding: 20px; }
-    .toast { position: fixed; top: 76px; right: 16px; background: #141414; border: 1px solid var(--gold); color: #fde047; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 80; }
+    .toast { position: fixed; top: 76px; right: 16px; background: #141414; border: 1px solid var(--gold); color: #fde047; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 80; max-width: calc(100vw - 32px); }
   </style>
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
-
-  <header>
+ <header>
     <div class="container header-inner">
       <div class="brand">
         <img src="./IMG_4274.jpeg" alt="Logo J & C Food Truck" />
@@ -134,7 +133,7 @@
   </header>
 
   <main id="view-client" class="container">
-    <div id="promo-banner" class="promo-banner hidden">
+   <div id="promo-banner" class="promo-banner hidden">
       <span id="promo-banner-text"></span>
       <span id="promo-discount-pill" class="pill-gold"></span>
     </div>
@@ -152,7 +151,7 @@
         </div>
       </div>
       <div class="eta-box">
-        <small>Tiempo estimado</small>
+     <small>Tiempo estimado</small>
         <strong><span id="eta-display">30</span> min aprox.</strong>
       </div>
     </div>
@@ -188,7 +187,7 @@
           <div class="tot-final"><span>TOTAL A PAGAR:</span><span id="tot-final">$0</span></div>
         </div>
         <form onsubmit="submitOrder(event)">
-          <div class="field"><label>Tu Nombre *</label><input type="text" id="cust-name" class="input" required placeholder="Ej: Martín Pérez" /></div>
+         <div class="field"><label>Tu Nombre *</label><input type="text" id="cust-name" class="input" required placeholder="Ej: Martín Pérez" /></div>
           <div class="field"><label>Teléfono / WhatsApp *</label><input type="tel" id="cust-phone" class="input" required placeholder="Ej: 2996 358652" /></div>
           <div class="field" id="addr-group"><label>Dirección de entrega *</label><input type="text" id="cust-address" class="input" required placeholder="Calle, número, barrio..." /></div>
           <div class="field">
@@ -206,7 +205,7 @@
           </div>
           <div id="box-transfer" class="sub-box hidden">
             <p style="color:#38bdf8;font-weight:800;">Datos para Transferencia:</p>
-            <p style="margin-top:4px;">Alias: <strong style="color:#fff;">JC.FOODTRUCK.MP</strong></p>
+        <p style="margin-top:4px;">Alias: <strong style="color:#fff;">JC.FOODTRUCK.MP</strong></p>
           </div>
           <div id="box-mixed" class="sub-box hidden">
             <p style="color:#fbbf24;font-weight:800;margin-bottom:6px;">Pago Mixto (Transf. + Efectivo)</p>
@@ -224,7 +223,7 @@
   <section id="view-truck" class="container hidden">
     <div class="panel-box" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
       <div>
-        <h2 style="font-size:22px;font-weight:900;">PANEL DUEÑO <span style="color:#facc15;">J & C</span></h2>
+   <h2 style="font-size:22px;font-weight:900;">PANEL DUEÑO <span style="color:#facc15;">J & C</span></h2>
         <p style="font-size:12px;color:#a3a3a3;">Precios, ofertas, qué se vende y qué no, y libro contable.</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
@@ -242,7 +241,7 @@
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="field"><label>Descuento global (%)</label><input type="number" id="cfg-disc" class="input" min="0" max="90" value="0" /></div>
         <div class="field"><label>Texto de Oferta en Menú</label><input type="text" id="cfg-promo" class="input" placeholder="Ej: 15% OFF llevando 2 pizzas..." /></div>
-      </div>
+     </div>
       <button type="button" class="btn-gold" onclick="savePromo()">Guardar Oferta y Descuento</button>
     </div>
 
@@ -260,16 +259,16 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:800;">
           <span class="badge" style="color:#6ee7b7;">Ventas: <strong id="sum-sales">$0</strong></span>
           <span class="badge" style="color:#fca5a5;">Pérdidas: <strong id="sum-loss">$0</strong></span>
-          <span class="badge badge-gold">Neto: <strong id="sum-net">$0</strong></span>
+      <span class="badge badge-gold">Neto: <strong id="sum-net">$0</strong></span>
         </div>
       </div>
-      <form onsubmit="addLedger(event)" style="display:grid;grid-template-columns:130px 1fr 120px auto;gap:8px;margin-bottom:12px;">
-        <select id="led-type" class="input"><option value="sale">Venta (+)</option><option value="loss">Pérdida (-)</option></select>
-        <input type="text" id="led-desc" class="input" required placeholder="Concepto..." />
-        <input type="number" id="led-amt" class="input" required min="1" placeholder="Monto $" />
-        <button type="submit" class="btn-gold">Cargar</button>
+      <form onsubmit="addLedger(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;max-width:100%;">
+        <select id="led-type" class="input" style="min-width:0;"><option value="sale">Venta (+)</option><option value="loss">Pérdida (-)</option></select>
+        <input type="text" id="led-desc" class="input" style="min-width:0;" required placeholder="Concepto..." />
+        <input type="number" id="led-amt" class="input" style="min-width:0;" required min="1" placeholder="Monto $" />
+        <button type="submit" class="btn-gold" style="min-width:0;">Cargar</button>
       </form>
-      <div id="ledger-list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+      <div id="ledger-list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;max-width:100%;"></div>
     </div>
   </section>
   <section id="view-delivery" class="container hidden">
@@ -278,18 +277,18 @@
         <div>
           <h2 style="font-size:22px;font-weight:900;">APP <span style="color:#facc15;">DELIVERY GPS</span></h2>
           <p style="font-size:12px;color:#a3a3a3;">Seguimiento de ubicación en tiempo real para repartos.</p>
-        </div>
-        <div style="display:flex;gap:8px;">
+  </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;max-width:100%;">
           <button type="button" class="btn-green" onclick="startRealGps()">Activar GPS Real</button>
           <button type="button" id="btn-sim" class="btn-gold" onclick="toggleSimGps()">Simular Ruta</button>
         </div>
       </div>
       <div class="grid-3" style="margin-bottom:14px;">
-        <div class="sub-box"><small style="color:#a3a3a3;display:block;">Estado GPS</small><strong id="gps-stat" style="color:#facc15;">En espera</strong></div>
-        <div class="sub-box"><small style="color:#a3a3a3;display:block;">Coordenadas</small><strong id="gps-coords">Sin señal</strong></div>
-        <div class="sub-box"><small style="color:#a3a3a3;display:block;">Actualización</small><strong id="gps-time" style="color:#34d399;">—</strong></div>
+        <div class="sub-box" style="min-width:0;max-width:100%;overflow-wrap:anywhere;"><small style="color:#a3a3a3;display:block;">Estado GPS</small><strong id="gps-stat" style="color:#facc15;">En espera</strong></div>
+        <div class="sub-box" style="min-width:0;max-width:100%;overflow-wrap:anywhere;"><small style="color:#a3a3a3;display:block;">Coordenadas</small><strong id="gps-coords">Sin señal</strong></div>
+        <div class="sub-box" style="min-width:0;max-width:100%;overflow-wrap:anywhere;"><small style="color:#a3a3a3;display:block;">Actualización</small><strong id="gps-time" style="color:#34d399;">—</strong></div>
       </div>
-      <div class="sub-box" style="text-align:center;padding:24px;">
+      <div class="sub-box" style="text-align:center;padding:24px;max-width:100%;">
         <p id="gps-desc" style="color:#d4d4d4;margin-bottom:8px;">Activá el GPS Real o iniciá Simular Ruta para seguir el reparto.</p>
         <a id="gps-link" href="#" target="_blank" class="hidden" style="color:#facc15;font-weight:800;">Abrir en Google Maps</a>
       </div>
@@ -297,17 +296,17 @@
   </section>
 
   <div id="half-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 style="color:#facc15;font-weight:900;">ARMAR PIZZA 1/2 Y 1/2</h3>
+  <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;min-width:0;max-width:100%;">
+        <h3 style="color:#facc15;font-weight:900;min-width:0;max-width:100%;overflow-wrap:anywhere;">ARMAR PIZZA 1/2 Y 1/2</h3>
         <button type="button" class="btn-dark" onclick="closeHalfModal()">X</button>
       </div>
       <div class="field"><label>Primera mitad</label><select id="half-1" class="input" onchange="updateHalfModal()"></select></div>
       <div class="field"><label>Segunda mitad</label><select id="half-2" class="input" onchange="updateHalfModal()"></select></div>
       <div id="half-garlic-box" class="sub-box hidden">
-        <label style="color:#fde047;font-weight:700;cursor:pointer;"><input type="checkbox" id="half-garlic" /> Agregar ajo opcional (Napolitana / Calabresa Napolitana)</label>
+        <label style="color:#fde047;font-weight:700;cursor:pointer;display:flex;align-items:flex-start;gap:8px;min-width:0;max-width:100%;"><input type="checkbox" id="half-garlic" /> Agregar ajo opcional (Napolitana / Calabresa Napolitana)</label>
       </div>
-      <div class="sub-box" style="display:flex;justify-content:space-between;font-weight:900;font-size:15px;">
+      <div class="sub-box" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:900;font-size:15px;min-width:0;max-width:100%;">
         <span>Precio final redondeado:</span><span id="half-price" style="color:#facc15;">$0</span>
       </div>
       <button type="button" class="btn-gold" style="width:100%;padding:12px;" onclick="addHalfPizza()">Agregar Pizza 1/2 y 1/2</button>
@@ -315,12 +314,12 @@
   </div>
 
   <div id="login-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:340px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 id="login-title" style="font-weight:900;">ACCESO RESTRINGIDO</h3>
+  <div class="modal-card" style="max-width:340px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;min-width:0;max-width:100%;">
+        <h3 id="login-title" style="font-weight:900;min-width:0;max-width:100%;overflow-wrap:anywhere;">ACCESO RESTRINGIDO</h3>
         <button type="button" class="btn-dark" onclick="closeLoginModal()">X</button>
       </div>
-      <form onsubmit="submitLogin(event)">
+      <form onsubmit="submitLogin(event)" style="min-width:0;max-width:100%;">
         <div class="field"><label>Usuario</label><input type="text" id="log-user" class="input" required /></div>
         <div class="field"><label>Contraseña</label><input type="password" id="log-pass" class="input" required /></div>
         <p id="log-err" class="hidden" style="color:#f87171;font-size:12px;font-weight:700;margin-bottom:8px;">Usuario o contraseña incorrecta.</p>
@@ -352,7 +351,7 @@
       { id: "p11", name: "Pizza Especial de Fritos", cat: "Pizzas", price: 24000, desc: "Salsa de Tomate, Mozzarella, Papas Fritas, Huevos fritos y Orégano" },
 
       { id: "h1", name: "Hamburguesa Completa + Papas (1 Persona)", cat: "Hamburguesas", price: 15000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y huevo frito + Papas" },
-      { id: "h2", name: "Hamburguesa Cheddar y Bacón (1 Persona)", cat: "Hamburguesas", price: 15000, desc: "Pan, Hamburguesa, Cheddar, Panceta Ahumada, Cebolla, huevo frito + Papas" },
+   { id: "h2", name: "Hamburguesa Cheddar y Bacón (1 Persona)", cat: "Hamburguesas", price: 15000, desc: "Pan, Hamburguesa, Cheddar, Panceta Ahumada, Cebolla, huevo frito + Papas" },
       { id: "h3", name: "Doble Hamburguesa + Papas", cat: "Hamburguesas", price: 17000, desc: "Doble hamburguesa con papas fritas" },
       { id: "h4", name: "Hamburguesa Familiar", cat: "Hamburguesas", price: 42000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos" },
       { id: "h5", name: "Hamburpizza", cat: "Hamburguesas", price: 47000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos", optLabel: "Cobertura", opts: ["Muzza", "Napolitana", "Calabresa", "Morrón"] },
@@ -370,8 +369,7 @@
 
       { id: "po1", name: "Pollo al Spiedo con Ensalada", cat: "Pollo al Spiedo", price: 32000, desc: "Pollo al spiedo acompañado con ensalada" },
       { id: "po2", name: "Pollo al Spiedo con Papas", cat: "Pollo al Spiedo", price: 35000, desc: "Pollo al spiedo acompañado con papas" },
-
-      { id: "b1", name: "Gaseosa 500 ml", cat: "Bebidas", price: 3500, desc: "Coca Cola o Sprite 500 ml", optLabel: "Sabor", opts: ["Coca Cola 500 ml", "Sprite 500 ml"] },
+{ id: "b1", name: "Gaseosa 500 ml", cat: "Bebidas", price: 3500, desc: "Coca Cola o Sprite 500 ml", optLabel: "Sabor", opts: ["Coca Cola 500 ml", "Sprite 500 ml"] },
       { id: "b2", name: "Heineken 710 cm³", cat: "Bebidas", price: 8000, desc: "Cerveza Heineken 710 cm³" },
       { id: "b3", name: "Sprite 1.5 L", cat: "Bebidas", price: 8000, desc: "Gaseosa Sprite 1.5 litros" },
       { id: "b4", name: "Coca Cola 1.5 L", cat: "Bebidas", price: 8000, desc: "Gaseosa Coca Cola 1.5 litros" },
@@ -389,7 +387,7 @@
       cart: [],
       mode: "delivery",
       pay: "cash",
-      unlocked: { truck: false, delivery: false },
+  unlocked: { truck: false, delivery: false },
       pendingRole: null,
       eta: saved?.eta || 30,
       discPct: saved?.discPct || 0,
@@ -407,7 +405,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
-      clearTimeout(t._timer);
+   clearTimeout(t._timer);
       t._timer = setTimeout(() => t.classList.add("hidden"), 2500);
     }
 
@@ -425,7 +423,7 @@
       document.getElementById("category-tabs").innerHTML = cats.map(c =>
         `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
       ).join("");
-    }
+  }
     function setCat(c) { state.cat = c; renderCats(); renderMenu(); }
 
     function renderMenu() {
@@ -443,7 +441,7 @@
           ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d4;display:block;margin-bottom:3px;">${p.optLabel}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select></div>`
           : "";
         return `
-          <article class="prod-card ${ok ? "" : "sold-out"}">
+      <article class="prod-card ${ok ? "" : "sold-out"}">
             <div>
               <span class="cat-tag">${p.cat}</span>
               ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
@@ -479,7 +477,7 @@
     function changeQty(k, d) {
       const i = state.cart.findIndex(x => x.key === k);
       if (i === -1) return;
-      state.cart[i].qty += d;
+ state.cart[i].qty += d;
       if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
       renderCart();
     }
@@ -497,7 +495,7 @@
       document.getElementById("cart-count").textContent = `${count} ${count === 1 ? "ítem" : "ítems"}`;
       list.innerHTML = !state.cart.length
         ? `<p style="font-size:13px;color:#737373;text-align:center;padding:24px 0;">Todavía no agregaste productos.</p>`
-        : state.cart.map(i => `
+       : state.cart.map(i => `
           <div class="cart-item">
             <div style="min-width:0;"><strong style="font-size:12px;display:block;">${i.name}</strong><span style="font-size:11px;color:#facc15;font-weight:700;">${fmt(i.price * i.qty)}</span></div>
             <div class="qty-controls">
@@ -515,7 +513,7 @@
       document.getElementById("tot-ship").textContent = fmt(ship);
       document.getElementById("tot-final").textContent = fmt(total);
       updateCashPreview();
-      updateMixedPreview();
+  updateMixedPreview();
     }
 
     function setDeliveryMode(m) {
@@ -533,7 +531,7 @@
         document.getElementById(`pay-${x}`).classList.toggle("active", x === p);
         document.getElementById(`box-${x}`).classList.toggle("hidden", x !== p);
       });
-    }
+ }
 
     function updateCashPreview() {
       const { total } = getTotals();
@@ -551,7 +549,7 @@
 
     function openHalfPizzaModal() {
       const pizzas = state.products.filter(p => p.cat === "Pizzas" && p.available !== false);
-      const opts = pizzas.map(p => `<option value="${p.id}">${p.name} (${fmt(p.price)})</option>`).join("");
+ const opts = pizzas.map(p => `<option value="${p.id}">${p.name} (${fmt(p.price)})</option>`).join("");
       document.getElementById("half-1").innerHTML = opts;
       document.getElementById("half-2").innerHTML = opts;
       if (pizzas.length > 1) document.getElementById("half-2").selectedIndex = 1;
@@ -569,7 +567,7 @@
       const price = round100(((p1 ? p1.price : 0) + (p2 ? p2.price : 0)) / 2);
       document.getElementById("half-price").textContent = fmt(price);
       const canGarlic = GARLIC_IDS.includes(id1) || GARLIC_IDS.includes(id2);
-      document.getElementById("half-garlic-box").classList.toggle("hidden", !canGarlic);
+    document.getElementById("half-garlic-box").classList.toggle("hidden", !canGarlic);
       if (!canGarlic) document.getElementById("half-garlic").checked = false;
     }
 
@@ -587,7 +585,7 @@
       if (ex) ex.qty += 1;
       else state.cart.push({ key, ids: [id1, id2], name, price, qty: 1 });
       closeHalfModal();
-      renderCart();
+renderCart();
       toast("Pizza 1/2 y 1/2 agregada");
     }
 
@@ -605,7 +603,7 @@
       const lines = [
         `*PEDIDO J & C FOOD TRUCK*`,
         `Cliente: ${name} (${phone})`,
-        state.mode === "delivery" ? `Envío a: ${addr}` : `Retiro en el Local`,
+   state.mode === "delivery" ? `Envío a: ${addr}` : `Retiro en el Local`,
         ``,
         ...state.cart.map(i => `• ${i.qty}x ${i.name} (${fmt(i.price * i.qty)})`),
         ``,
@@ -616,14 +614,14 @@
         `Pago: ${state.pay === "cash" ? "Efectivo" : state.pay === "transfer" ? "Transferencia (JC.FOODTRUCK.MP)" : "Mixto"}`,
         notes ? `Notas: ${notes}` : ""
       ].filter(Boolean).join("\n");
-      window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`, "_blank");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`, "_blank");
     }
     function savePromo() {
       state.discPct = Math.max(0, Math.min(90, Number(document.getElementById("cfg-disc").value || 0)));
       state.promoTxt = document.getElementById("cfg-promo").value.trim();
       saveState();
       renderPromo();
-      renderCart();
+  renderCart();
       toast("Oferta y descuento guardados");
     }
 
@@ -641,7 +639,7 @@
       if (!p) return;
       p.available = !p.available;
       saveState();
-      renderMenu();
+renderMenu();
       renderAdmin();
     }
 
@@ -656,10 +654,10 @@
             <strong style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</strong>
             <small style="color:#a3a3a3;">${p.cat} • Vendidos: ${p.soldCount}</small>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <input type="number" value="${p.price}" onchange="updatePrice('${p.id}',this.value)" class="input" style="width:82px;padding:5px 8px;font-size:12px;" />
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <input type="number" value="${p.price}" onchange="updatePrice('${p.id}',this.value)" class="input" style="width:82px;max-width:100%;padding:5px 8px;font-size:12px;" />
             <button type="button" class="${p.available ? "btn-green" : "btn-red"}" onclick="toggleAvail('${p.id}')">${p.available ? "Vendo" : "No vendo"}</button>
-          </div>
+      </div>
         </div>
       `).join("");
       renderLedger();
@@ -677,7 +675,7 @@
       saveState();
       renderLedger();
       toast("Movimiento cargado");
-    }
+  }
 
     function renderLedger() {
       const sales = state.ledger.filter(x => x.type === "sale").reduce((a, b) => a + b.amt, 0);
@@ -690,13 +688,12 @@
         ? `<p style="font-size:12px;color:#737373;text-align:center;padding:12px;">Sin movimientos todavía.</p>`
         : state.ledger.map(x => `
           <div class="admin-item" style="padding:8px 12px;">
-            <span style="font-size:12px;"><strong style="color:${x.type === "sale" ? "#34d399" : "#f87171"};">${x.type === "sale" ? "VENTA" : "PÉRDIDA"}</strong> — ${x.desc} <small style="color:#737373;">(${x.time})</small></span>
-            <strong style="font-size:12px;color:${x.type === "sale" ? "#6ee7b7" : "#fca5a5"};">${x.type === "sale" ? "+" : "-"}${fmt(x.amt)}</strong>
+            <span style="font-size:12px;min-width:0;flex:1;overflow-wrap:anywhere;"><strong style="color:${x.type === "sale" ? "#34d399" : "#f87171"};">${x.type === "sale" ? "VENTA" : "PÉRDIDA"}</strong> — ${x.desc} <small style="color:#737373;">(${x.time})</small></span>
+            <strong style="font-size:12px;flex-shrink:0;color:${x.type === "sale" ? "#6ee7b7" : "#fca5a5"};">${x.type === "sale" ? "+" : "-"}${fmt(x.amt)}</strong>
           </div>
         `).join("");
     }
-
-    let watchId = null, simTimer = null, simStep = 0;
+let watchId = null, simTimer = null, simStep = 0;
     const ROUTE = [
       { lat: -38.9516, lng: -68.0591, txt: "Salida desde J & C Food Truck" },
       { lat: -38.9532, lng: -68.0620, txt: "En camino hacia destino" },
@@ -708,13 +705,13 @@
       document.getElementById("gps-time").textContent = new Date().toLocaleTimeString("es-AR");
       document.getElementById("gps-desc").textContent = desc;
       const a = document.getElementById("gps-link");
-      a.href = `https://google.com{lat},${lng}`;
+      a.href = `https://www.google.com/maps?q=${lat},${lng}`;
       a.classList.remove("hidden");
     }
     function startRealGps() {
       if (simTimer) { clearInterval(simTimer); simTimer = null; }
       if (!navigator.geolocation) { toast("Sin soporte GPS"); return; }
-      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
       document.getElementById("gps-stat").textContent = "Buscando señal...";
       watchId = navigator.geolocation.watchPosition(
         p => setGps(p.coords.latitude, p.coords.longitude, "GPS Real Activo", `Precisión: ${Math.round(p.coords.accuracy)} m`),
@@ -733,7 +730,7 @@
     }
 
     function requestRoleAccess(role) {
-      if (state.unlocked[role]) { switchRole(role); return; }
+    if (state.unlocked[role]) { switchRole(role); return; }
       state.pendingRole = role;
       document.getElementById("login-title").textContent = CREDS[role].title;
       document.getElementById("log-user").value = "";
@@ -777,4 +774,3 @@
   </script>
 </body>
 </html>
-   
