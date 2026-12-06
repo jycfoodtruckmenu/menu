@@ -435,6 +435,15 @@
   }
     function setCat(c) { state.cat = c; renderCats(); renderMenu(); }
 
+ function getProductCartQty(prodId) {
+      return state.cart.reduce((sum, item) => {
+        if (Array.isArray(item.ids) && item.ids.includes(prodId)) {
+          return sum + (Number(item.qty) || 0);
+        }
+        return sum;
+      }, 0);
+    }
+
     function renderMenu() {
       const q = (document.getElementById("menu-search").value || "").toLowerCase().trim();
       const list = state.products.filter(p => (state.cat === "Todas" || p.cat === state.cat) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
@@ -443,6 +452,7 @@
 
       grid.innerHTML = list.map(p => {
         const ok = p.available !== false;
+        const inCartQty = getProductCartQty(p.id);
         const garlicHtml = GARLIC_IDS.includes(p.id)
           ? `<label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#fde047;margin-top:8px;cursor:pointer;"><input type="checkbox" id="garlic-${p.id}" /> Agregar ajo opcional</label>`
           : "";
@@ -450,10 +460,15 @@
           ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d4;display:block;margin-bottom:3px;">${p.optLabel}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select></div>`
           : "";
         return `
-      <article class="prod-card ${ok ? "" : "sold-out"}">
+      <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
             <div>
-              <span class="cat-tag">${p.cat}</span>
-              ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
+              <div class="prod-top">
+                <div>
+                  <span class="cat-tag">${p.cat}</span>
+                  ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
+                </div>
+                ${inCartQty > 0 ? `<span class="prod-qty-badge">${inCartQty} en carrito</span>` : ""}
+              </div>
               <h4>${p.name}</h4>
               <p>${p.desc}</p>
               ${optHtml}
@@ -467,7 +482,8 @@
         `;
       }).join("");
     }
-        function addProd(id) {
+
+    function addProd(id) {
       const p = state.products.find(x => x.id === id);
       if (!p || p.available === false) return;
       const optEl = document.getElementById(`opt-${id}`);
@@ -480,15 +496,17 @@
       if (ex) ex.qty += 1;
       else state.cart.push({ key, ids: [id], name: label, price: p.price, qty: 1 });
       renderCart();
+      renderMenu();
       toast(`Agregado: ${label}`);
     }
 
     function changeQty(k, d) {
       const i = state.cart.findIndex(x => x.key === k);
       if (i === -1) return;
- state.cart[i].qty += d;
+      state.cart[i].qty += d;
       if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
       renderCart();
+      renderMenu();
     }
 
     function getTotals() {
@@ -504,7 +522,7 @@
       document.getElementById("cart-count").textContent = `${count} ${count === 1 ? "ítem" : "ítems"}`;
       list.innerHTML = !state.cart.length
         ? `<p style="font-size:13px;color:#737373;text-align:center;padding:24px 0;">Todavía no agregaste productos.</p>`
-       : state.cart.map(i => `
+        : state.cart.map(i => `
           <div class="cart-item">
             <div style="min-width:0;"><strong style="font-size:12px;display:block;">${i.name}</strong><span style="font-size:11px;color:#facc15;font-weight:700;">${fmt(i.price * i.qty)}</span></div>
             <div class="qty-controls">
@@ -522,7 +540,7 @@
       document.getElementById("tot-ship").textContent = fmt(ship);
       document.getElementById("tot-final").textContent = fmt(total);
       updateCashPreview();
-  updateMixedPreview();
+      updateMixedPreview();
     }
 
     function setDeliveryMode(m) {
@@ -540,7 +558,7 @@
         document.getElementById(`pay-${x}`).classList.toggle("active", x === p);
         document.getElementById(`box-${x}`).classList.toggle("hidden", x !== p);
       });
- }
+    }
 
     function updateCashPreview() {
       const { total } = getTotals();
@@ -558,7 +576,7 @@
 
     function openHalfPizzaModal() {
       const pizzas = state.products.filter(p => p.cat === "Pizzas" && p.available !== false);
- const opts = pizzas.map(p => `<option value="${p.id}">${p.name} (${fmt(p.price)})</option>`).join("");
+      const opts = pizzas.map(p => `<option value="${p.id}">${p.name} (${fmt(p.price)})</option>`).join("");
       document.getElementById("half-1").innerHTML = opts;
       document.getElementById("half-2").innerHTML = opts;
       if (pizzas.length > 1) document.getElementById("half-2").selectedIndex = 1;
@@ -576,7 +594,7 @@
       const price = round100(((p1 ? p1.price : 0) + (p2 ? p2.price : 0)) / 2);
       document.getElementById("half-price").textContent = fmt(price);
       const canGarlic = GARLIC_IDS.includes(id1) || GARLIC_IDS.includes(id2);
-    document.getElementById("half-garlic-box").classList.toggle("hidden", !canGarlic);
+      document.getElementById("half-garlic-box").classList.toggle("hidden", !canGarlic);
       if (!canGarlic) document.getElementById("half-garlic").checked = false;
     }
 
@@ -594,7 +612,8 @@
       if (ex) ex.qty += 1;
       else state.cart.push({ key, ids: [id1, id2], name, price, qty: 1 });
       closeHalfModal();
-renderCart();
+      renderCart();
+      renderMenu();
       toast("Pizza 1/2 y 1/2 agregada");
     }
 
@@ -612,7 +631,7 @@ renderCart();
       const lines = [
         `*PEDIDO J & C FOOD TRUCK*`,
         `Cliente: ${name} (${phone})`,
-   state.mode === "delivery" ? `Envío a: ${addr}` : `Retiro en el Local`,
+        state.mode === "delivery" ? `Envío a: ${addr}` : `Retiro en el Local`,
         ``,
         ...state.cart.map(i => `• ${i.qty}x ${i.name} (${fmt(i.price * i.qty)})`),
         ``,
@@ -630,7 +649,7 @@ renderCart();
       state.promoTxt = document.getElementById("cfg-promo").value.trim();
       saveState();
       renderPromo();
-  renderCart();
+      renderCart();
       toast("Oferta y descuento guardados");
     }
 
@@ -638,6 +657,15 @@ renderCart();
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       p.price = Math.max(0, Number(val || 0));
+      saveState();
+      renderMenu();
+      toast("Precio actualizado");
+    }
+
+    function toggleAvail(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      p.available = !p.available;
       saveState();
       renderMenu();
       toast("Precio actualizado");
