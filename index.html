@@ -40,7 +40,7 @@
     .brand h1 { font-size: 20px; font-weight: 900; line-height: 1.1; }
     .brand h1 span { color: var(--gold); }
     .brand p { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .nav-roles { display: flex; gap: 6px; background: #141414; padding: 4px; border-radius: 12px; border: 1px solid #2b2618; overflow-x: auto; }
+    .nav-roles { display: flex; gap: 6px; background: #141414; padding: 4px; border-radius: 12px; border: 1px solid #2b2618; overflow-x: auto; max-width: 100%; }
     .nav-btn { border: none; background: transparent; color: #d4d4d4; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .nav-btn.active { background: var(--gold); color: #000; }
    main, section { padding: 20px 0 40px; }
@@ -55,14 +55,14 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.6); max-width: 100%; min-width: 0;
     }
-    .hero-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; max-width: 100%; }
+    .hero-left { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; flex: 1 1 260px; min-width: 0; max-width: 100%; }
     .hero-left img { width: 78px; height: 78px; border-radius: 16px; object-fit: cover; border: 2px solid var(--gold); background: #000; flex-shrink: 0; }
-    .hero-left h2 { color: var(--gold); font-size: 24px; font-weight: 900; }
-    .hero-left p { font-size: 13px; color: #d4d4d4; margin-top: 4px; }
+    .hero-left h2 { color: var(--gold); font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .hero-left p { font-size: 13px; color: #d4d4d4; margin-top: 4px; line-height: 1.4; }
     .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-width: 100%; }
-    .badge { background: #1b1b1b; border: 1px solid #2e2e2e; padding: 5px 10px; border-radius: 8px; font-size: 12px; color: #e5e5e5; text-decoration: none; }
+    .badge { background: #1b1b1b; border: 1px solid #2e2e2e; padding: 5px 10px; border-radius: 8px; font-size: 12px; color: #e5e5e5; text-decoration: none; max-width: 100%; word-break: break-word; }
    .badge-gold { border-color: rgba(250, 204, 21, 0.45); color: #fde047; font-weight: 700; }
-    .eta-box { background: #181818; border: 1px solid rgba(250, 204, 21, 0.45); padding: 12px 16px; border-radius: 14px; text-align: right; }
+    .eta-box { background: #181818; border: 1px solid rgba(250, 204, 21, 0.45); padding: 12px 16px; border-radius: 14px; text-align: left; flex: 1 1 140px; }
     .eta-box small { display: block; font-size: 10px; text-transform: uppercase; color: var(--muted); }
     .eta-box strong { font-size: 17px; color: var(--gold); }
     .layout-grid { display: grid; grid-template-columns: 1fr 370px; gap: 22px; align-items: start; min-width: 0; max-width: 100%; }
@@ -94,6 +94,10 @@
     .qty-btn.plus { background: var(--gold); color: #000; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; max-width: 100%; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; min-width: 0; max-width: 100%; }
+    .choice-btn { background: #171717; border: 1px solid #303030; color: #a3a3a3; padding: 9px 6px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; min-width: 0; max-width: 100%; }
+    .choice-btn.active { border: 2px solid var(--gold); background: rgba(250, 204, 21, 0.14); color: #fde047; }
+    .totals-box { background: #161616; border: 1px solid #292929; border-radius: 12px; padding: 12px; margin: 12px 0; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+    .tot-row { display: flex; justify-content: space-between; color: #bdbdbd; }
     .choice-btn { background: #171717; border: 1px solid #303030; color: #a3a3a3; padding: 9px 6px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; min-width: 0; max-width: 100%; }
     .choice-btn.active { border: 2px solid var(--gold); background: rgba(250, 204, 21, 0.14); color: #fde047; }
     .totals-box { background: #161616; border: 1px solid #292929; border-radius: 12px; padding: 12px; margin: 12px 0; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
