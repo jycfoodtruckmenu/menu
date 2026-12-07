@@ -825,8 +825,16 @@ function reproducirSonidoCarrito() {
         assignedDelivery: "sin_asignar",
         notes
       };
-      state.orders.unshift(nuevoPedido);
+state.orders.unshift(nuevoPedido);
       try { localStorage.setItem("jc_last_order_id", String(nuevoPedido.id)); } catch {}
+
+      if (typeof window.fbCreateOrder === "function") {
+        window.fbCreateOrder(nuevoPedido).catch(() => {});
+      }
+      if (typeof movimientoCaja !== "undefined" && typeof window.fbAddLedger === "function") {
+        window.fbAddLedger(movimientoCaja).catch(() => {});
+      }
+
       saveState();
       if (typeof renderOrdersPanels === "function") renderOrdersPanels();
       if (typeof renderClientStatus === "function") renderClientStatus();
@@ -855,6 +863,11 @@ function reproducirSonidoCarrito() {
       const ord = (state.orders || []).find(o => o.id === id);
       if (!ord) return;
       ord.assignedDelivery = driverVal || "sin_asignar";
+
+      if (typeof window.fbUpdateOrder === "function") {
+        window.fbUpdateOrder(ord.id, { assignedDelivery: ord.assignedDelivery }).catch(() => {});
+      }
+
       saveState();
       if (typeof renderOrdersPanels === "function") renderOrdersPanels();
       if (typeof renderClientStatus === "function") renderClientStatus();
