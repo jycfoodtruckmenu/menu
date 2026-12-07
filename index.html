@@ -201,25 +201,20 @@
        <form onsubmit="submitOrder(event)">
          <div class="field"><label>Tu Nombre *</label><input type="text" id="cust-name" class="input" required placeholder="Ej: Martín Pérez" /></div>
           <div class="field"><label>Teléfono / WhatsApp *</label><input type="tel" id="cust-phone" class="input" required placeholder="Ej: 2996 358652" /></div>
-          <div class="field" id="addr-group">
-            <label>Dirección de entrega *</label>
-            <input type="text" id="cust-address" class="input" required placeholder="Calle, número, barrio..." />
+        <div class="field" id="addr-group">
+            <label>Dirección o Referencia de entrega *</label>
+            <input type="text" id="cust-address" class="input" required placeholder="Ej: Casa rejas negras, manzana 4, o tocá el botón azul..." />
             <input type="hidden" id="cust-coords" />
 
-            <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-              <button type="button" onclick="usarUbicacionActual()" style="flex: 1; background: #2563EB; color: #fff; border: none; padding: 8px 10px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;">
-                📍 Usar mi ubicación actual
-              </button>
-              <button type="button" onclick="toggleMapaCliente()" style="flex: 1; background: #374151; color: #fff; border: none; padding: 8px 10px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;">
-                🗺️ Elegir en el mapa
-              </button>
-            </div>
+            <button type="button" onclick="usarUbicacionActual()" style="width: 100%; margin-top: 8px; background: #2563EB; color: #fff; border: none; padding: 11px 12px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">
+              📍 Usar mi ubicación actual (GPS)
+            </button>
 
-            <div id="cliente-mapa-box" style="display: none; margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #4b5563;">
-              <div style="background: #1f2937; color: #f3f4f6; font-size: 12px; padding: 6px 10px; text-align: center;">
-                Tocá en el mapa o arrastrá el pin hasta tu puerta
+            <div id="cliente-mapa-box" style="display: none; margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #34d399;">
+              <div style="background: #064e3b; color: #a7f3d0; font-size: 12px; padding: 6px 10px; text-align: center; font-weight: 700;">
+                ✅ ¡Ubicación capturada! Así nos aparece tu punto de entrega:
               </div>
-              <div id="cliente-mapa" style="height: 230px; width: 100%;"></div>
+              <div id="cliente-mapa" style="height: 190px; width: 100%;"></div>
             </div>
           </div>
           <div class="field">
