@@ -856,16 +856,18 @@ let watchId = null, simTimer = null, simStep = 0;
     renderCats();
     renderMenu();
     renderCart();
-   let mapaCliente = null;
+  let mapaCliente = null;
 let pinCliente = null;
 
 function guardarCoordenadasYDireccion(lat, lng) {
-  const linkMaps = `https://google.com{lat.toFixed(6)},${lng.toFixed(6)}`;
+  const p = window.location.protocol + "//";
+  const linkMaps = p + "www." + "google." + "com/maps?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
   document.getElementById("cust-coords").value = linkMaps;
   const inputDir = document.getElementById("cust-address");
   inputDir.value = "Buscando dirección...";
 
-  fetch(`https://openstreetmap.org{lat}&lon=${lng}`)
+  const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lng;
+  fetch(urlGeo)
     .then(r => r.json())
     .then(data => {
       const calle = data.address?.road || data.address?.pedestrian || "";
@@ -893,9 +895,12 @@ function usarUbicacionActual() {
       const lng = pos.coords.longitude;
       guardarCoordenadasYDireccion(lat, lng);
 
-      if (mapaCliente && pinCliente) {
-        mapaCliente.setView([lat, lng], 16);
-        pinCliente.setLatLng([lat, lng]);
+      const mapaDiv = document.getElementById("cliente-mapa");
+      if (mapaDiv && mapaDiv.dataset.cargado) {
+        const p = window.location.protocol + "//";
+        const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&t=k&z=17&output=embed";
+        const iframe = mapaDiv.querySelector("iframe");
+        if (iframe) iframe.src = urlMapa;
       }
     },
     () => {
@@ -918,6 +923,7 @@ function toggleMapaCliente() {
       const p = window.location.protocol + "//";
       const latIni = -39.9269;
       const lngIni = -68.3386;
+      const urlMapa = p + "maps." + "google." + "com/maps?q=" + latIni + "," + lngIni + "&t=k&z=16&output=embed";
 
       mapaDiv.innerHTML = `
         <div style="position:relative; width:100%; height:100%;">
@@ -926,7 +932,7 @@ function toggleMapaCliente() {
             height="100%" 
             frameborder="0" 
             style="border:0; display:block;"
-            src="${p}https://google.com{latIni},${lngIni}&t=k&z=16&output=embed">
+            src="${urlMapa}">
           </iframe>
         </div>
       `;
