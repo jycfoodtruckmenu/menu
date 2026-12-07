@@ -899,13 +899,14 @@ let watchId = null, simTimer = null, simStep = 0;
         document.getElementById(`view-${r}`).classList.toggle("hidden", r !== role);
         document.getElementById(`tab-${r}`).classList.toggle("active", r === role);
       });
-      if (role === "truck") { renderAdmin(); renderOrdersPanels(); }
+ if (role === "truck") { renderAdmin(); renderOrdersPanels(); }
       if (role === "delivery") { renderOrdersPanels(); }
     }
     function updateEta(v) {
       state.eta = Number(v) || 30;
       document.getElementById("eta-display").textContent = state.eta;
       saveState();
+      renderClientStatus();
       toast(`Demora: ${state.eta} min`);
     }
 
@@ -915,6 +916,7 @@ let watchId = null, simTimer = null, simStep = 0;
       ord.paid = !ord.paid;
       saveState();
       renderOrdersPanels();
+      renderClientStatus();
       toast(ord.paid ? "Marcado como PAGADO" : "Marcado como PENDIENTE");
     }
 
@@ -924,6 +926,7 @@ let watchId = null, simTimer = null, simStep = 0;
       ord.status = newStatus;
       saveState();
       renderOrdersPanels();
+      renderClientStatus();
       toast("Estado actualizado");
     }
 
@@ -931,6 +934,7 @@ let watchId = null, simTimer = null, simStep = 0;
       state.orders = (state.orders || []).filter(o => o.id !== id);
       saveState();
       renderOrdersPanels();
+      renderClientStatus();
       toast("Pedido archivado");
     }
 
@@ -1000,6 +1004,60 @@ let watchId = null, simTimer = null, simStep = 0;
       }
     }
 
+    function getStatusLabel(status) {
+      const map = {
+        pendiente: "🕒 Pendiente de confirmación",
+        cocina: "👨‍🍳 En cocina",
+        listo: "📦 Listo para retirar",
+        camino: "🛵 En camino",
+        entregado: "✅ Entregado"
+      };
+      return map[status] || "🕒 Pendiente";
+    }
+
+    function renderClientStatus() {
+      document.querySelectorAll("[data-eta]").forEach(el => {
+        el.textContent = `${state.eta} min`;
+      });
+      const etaDirecto = document.getElementById("client-eta");
+      if (etaDirecto) etaDirecto.textContent = `${state.eta} min`;
+
+      const viewClient = document.getElementById("view-client");
+      if (!viewClient) return;
+
+      let box = document.getElementById("client-order-tracker");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "client-order-tracker";
+        box.style.cssText = "margin:14px 0;padding:12px;border-radius:10px;background:#171717;border:1px solid #262626;";
+        viewClient.prepend(box);
+      }
+
+      const orders = state.orders || [];
+      const lastOrder = orders[0];
+
+      if (!lastOrder) {
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:#a3a3a3;">Demora estimada actual:</span>
+            <strong style="font-size:13px;color:#facc15;">${state.eta} min</strong>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong style="font-size:13px;color:#fff;">Tu último pedido — ${lastOrder.name}</strong>
+          <span style="font-size:12px;font-weight:700;color:#38bdf8;">${getStatusLabel(lastOrder.status)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d4d4d8;">
+          <span>Total: <strong style="color:#facc15;">${fmt(lastOrder.total)}</strong> • ${lastOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</span>
+          <span>Demora aprox.: <strong>${state.eta} min</strong></span>
+        </div>
+      `;
+    }
+
     document.getElementById("eta-display").textContent = state.eta;
     document.getElementById("truck-eta").value = String(state.eta);
     renderPromo();
@@ -1007,62 +1065,63 @@ let watchId = null, simTimer = null, simStep = 0;
     renderMenu();
     renderCart();
     renderOrdersPanels();
-  let mapaCliente = null;
-let pinCliente = null;
+    renderClientStatus();
 
-function guardarCoordenadasYDireccion(lat, lng) {
-  const p = window.location.protocol + "//";
-  const linkMaps = p + "www." + "google." + "com/maps?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
-  document.getElementById("cust-coords").value = linkMaps;
-  const inputDir = document.getElementById("cust-address");
-  inputDir.value = "Buscando dirección...";
+    let mapaCliente = null;
+    let pinCliente = null;
 
-  const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lng;
-  fetch(urlGeo)
-    .then(r => r.json())
-    .then(data => {
-      const calle = data.address?.road || data.address?.pedestrian || "";
-      const altura = data.address?.house_number || "";
-      const barrio = data.address?.suburb || data.address?.neighbourhood || data.address?.village || data.address?.town || "";
-      const dirTexto = [calle, altura, barrio].filter(Boolean).join(", ");
-      inputDir.value = dirTexto ? `${dirTexto} (GPS)` : `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-    })
-    .catch(() => {
-      inputDir.value = `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-    });
-}
-
-function usarUbicacionActual() {
-  if (!navigator.geolocation) {
-    alert("Tu navegador no soporta GPS.");
-    return;
-  }
-  const inputDir = document.getElementById("cust-address");
-  inputDir.value = "Obteniendo ubicación GPS...";
-
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const lat = pos.coords.latitude;
-      const lng = pos.coords.longitude;
-      guardarCoordenadasYDireccion(lat, lng);
-
-      const box = document.getElementById("cliente-mapa-box");
-      const mapaDiv = document.getElementById("cliente-mapa");
-      box.style.display = "block";
-
+    function guardarCoordenadasYDireccion(lat, lng) {
       const p = window.location.protocol + "//";
-      const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
-      mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
-    },
-    () => {
-      inputDir.value = "";
-      alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
-    },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-}
+      const linkMaps = p + "www." + "google." + "com/maps?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
+      document.getElementById("cust-coords").value = linkMaps;
+      const inputDir = document.getElementById("cust-address");
+      inputDir.value = "Buscando dirección...";
+
+      const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lng;
+      fetch(urlGeo)
+        .then(r => r.json())
+        .then(data => {
+          const calle = data.address?.road || data.address?.pedestrian || "";
+          const altura = data.address?.house_number || "";
+          const barrio = data.address?.suburb || data.address?.neighbourhood || data.address?.village || data.address?.town || "";
+          const dirTexto = [calle, altura, barrio].filter(Boolean).join(", ");
+          inputDir.value = dirTexto ? `${dirTexto} (GPS)` : `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+        })
+        .catch(() => {
+          inputDir.value = `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+        });
+    }
+
+    function usarUbicacionActual() {
+      if (!navigator.geolocation) {
+        alert("Tu navegador no soporta GPS.");
+        return;
+      }
+      const inputDir = document.getElementById("cust-address");
+      inputDir.value = "Obteniendo ubicación GPS...";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          guardarCoordenadasYDireccion(lat, lng);
+
+          const box = document.getElementById("cliente-mapa-box");
+          const mapaDiv = document.getElementById("cliente-mapa");
+          box.style.display = "block";
+
+          const p = window.location.protocol + "//";
+          const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
+          mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
+        },
+        () => {
+          inputDir.value = "";
+          alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
 
   </script>
 </body>
 </html>
-
