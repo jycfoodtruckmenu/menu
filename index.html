@@ -938,7 +938,7 @@ function reproducirSonidoCarrito() {
       document.getElementById("login-modal").classList.remove("hidden");
     }
     function closeLoginModal() { document.getElementById("login-modal").classList.add("hidden"); }
-  function submitLogin(e) {
+function submitLogin(e) {
       e.preventDefault();
       const r = state.pendingRole;
       const errEl = document.getElementById("log-err");
@@ -947,10 +947,8 @@ function reproducirSonidoCarrito() {
       const userVal = document.getElementById("log-user").value.trim();
       const passVal = document.getElementById("log-pass").value.trim();
 
-      console.log("Probando login:", { r, userVal, passVal, hasFirebaseLogin: typeof window.firebaseLogin });
-
       if (!r) {
-        errEl.textContent = "No se detectó el rol (dueño o delivery).";
+        errEl.textContent = "No se detectó el rol.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -962,7 +960,7 @@ function reproducirSonidoCarrito() {
       }
 
       if (typeof window.firebaseLogin !== "function") {
-        errEl.textContent = "Error: window.firebaseLogin no está cargada.";
+        errEl.textContent = "No se pudo iniciar la autenticación.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -974,8 +972,7 @@ function reproducirSonidoCarrito() {
           switchRole(r);
         })
         .catch((err) => {
-          console.error("Error de Firebase Login:", err);
-          errEl.textContent = err?.code || err?.message || "Error al iniciar sesión.";
+          errEl.textContent = err?.message || "Correo o contraseña incorrecta.";
           errEl.classList.remove("hidden");
         });
     }
