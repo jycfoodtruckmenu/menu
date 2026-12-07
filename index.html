@@ -247,7 +247,7 @@
     </div>
   </main>
 
-  <section id="view-truck" class="container hidden">
+ <section id="view-truck" class="container hidden">
     <div class="panel-box" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
       <div>
    <h2 style="font-size:22px;font-weight:900;">PANEL DUEÑO <span style="color:#facc15;">J & C</span></h2>
@@ -263,12 +263,24 @@
         </select>
       </div>
     </div>
+
+    <div class="panel-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h3 style="color:#facc15;font-size:16px;font-weight:900;">PEDIDOS ACTIVOS Y DELIVERY</h3>
+        <span id="orders-count-badge" style="background:#2563eb;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;">0 activos</span>
+      </div>
+      <div id="admin-orders-list" style="display:flex;flex-direction:column;gap:10px;">
+        <p style="font-size:12px;color:#a3a3a3;">Todavía no hay pedidos cargados.</p>
+      </div>
+    </div>
+
     <div class="panel-box">
       <h3 style="color:#facc15;font-size:16px;font-weight:900;margin-bottom:10px;">DESCUENTOS Y OFERTAS</h3>
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="field"><label>Descuento global (%)</label><input type="number" id="cfg-disc" class="input" min="0" max="90" value="0" /></div>
         <div class="field"><label>Texto de Oferta en Menú</label><input type="text" id="cfg-promo" class="input" placeholder="Ej: 15% OFF llevando 2 pizzas..." /></div>
      </div>
+
       <button type="button" class="btn-gold" onclick="savePromo()">Guardar Oferta y Descuento</button>
     </div>
 
