@@ -162,10 +162,10 @@
           <p>Menú Digital • Control Contable • Delivery GPS</p>
         </div>
       </div>
-      <nav class="nav-roles">
+  <nav class="nav-roles">
         <button id="tab-client" class="nav-btn active" onclick="switchRole('client')">Menú Cliente</button>
-        <button id="tab-truck" class="nav-btn" onclick="requestRoleAccess('truck')">Panel Dueño</button>
-        <button id="tab-delivery" class="nav-btn" onclick="requestRoleAccess('delivery')">App Delivery</button>
+        <button id="tab-truck" class="nav-btn staff-only" data-staff-only="true" onclick="requestRoleAccess('truck')">Panel Dueño</button>
+        <button id="tab-delivery" class="nav-btn staff-only" data-staff-only="true" onclick="requestRoleAccess('delivery')">App Delivery</button>
       </nav>
     </div>
   </header>
@@ -189,7 +189,7 @@
         </div>
       </div>
       <div class="eta-box">
-     <small>Tiempo estimado</small>
+        <small>Tiempo estimado en salir</small>
         <strong><span id="eta-display">30</span> min aprox.</strong>
       </div>
     </div>
