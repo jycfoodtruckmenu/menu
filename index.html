@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <link rel="stylesheet" href="https://cloudflare.com" />
-  <script src="https://cloudflare.com"></script>
+ 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>J & C FOOD TRUCK - Menú Digital, Control y Delivery GPS</title>
@@ -913,29 +912,44 @@ function toggleMapaCliente() {
   box.style.display = visible ? "none" : "block";
 
   if (!visible) {
-    setTimeout(() => {
-      if (!mapaCliente) {
-        const latIni = -39.9269;
-        const lngIni = -68.3386;
-        mapaCliente = L.map("cliente-mapa").setView([latIni, lngIni], 15);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "© OpenStreetMap"
-        }).addTo(mapaCliente);
+    const iniciarMapa = () => {
+      setTimeout(() => {
+        if (!mapaCliente) {
+          const latIni = -39.9269;
+          const lngIni = -68.3386;
+          mapaCliente = L.map("cliente-mapa").setView([latIni, lngIni], 15);
+          const servidorMapa = "https://{s}.tile." + "openstreetmap.org/{z}/{x}/{y}.png";
+          L.tileLayer(servidorMapa, { attribution: "© OSM" }).addTo(mapaCliente);
 
-        pinCliente = L.marker([latIni, lngIni], { draggable: true }).addTo(mapaCliente);
+          pinCliente = L.marker([latIni, lngIni], { draggable: true }).addTo(mapaCliente);
 
-        pinCliente.on("dragend", function (e) {
-          const pos = e.target.getLatLng();
-          guardarCoordenadasYDireccion(pos.lat, pos.lng);
-        });
+          pinCliente.on("dragend", function (e) {
+            const pos = e.target.getLatLng();
+            guardarCoordenadasYDireccion(pos.lat, pos.lng);
+          });
 
-        mapaCliente.on("click", function (e) {
-          pinCliente.setLatLng(e.latlng);
-          guardarCoordenadasYDireccion(e.latlng.lat, e.latlng.lng);
-        });
-      }
-      mapaCliente.invalidateSize();
-    }, 150);
+          mapaCliente.on("click", function (e) {
+            pinCliente.setLatLng(e.latlng);
+            guardarCoordenadasYDireccion(e.latlng.lat, e.latlng.lng);
+          });
+        }
+        mapaCliente.invalidateSize();
+      }, 150);
+    };
+
+    if (window.L) {
+      iniciarMapa();
+    } else {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "https://cdnjs." + "https://cloudflare.com";
+      document.head.appendChild(css);
+
+      const js = document.createElement("script");
+      js.src = "https://cdnjs." + "https://cloudflare.com";
+      js.onload = iniciarMapa;
+      document.body.appendChild(js);
+    }
   }
 }
 
