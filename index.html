@@ -912,14 +912,22 @@ function toggleMapaCliente() {
   box.style.display = visible ? "none" : "block";
 
   if (!visible) {
+    const p = window.location.protocol + "//";
     const iniciarMapa = () => {
       setTimeout(() => {
         if (!mapaCliente) {
           const latIni = -39.9269;
           const lngIni = -68.3386;
-          mapaCliente = L.map("cliente-mapa").setView([latIni, lngIni], 15);
-          const servidorMapa = "https://{s}.tile." + "openstreetmap.org/{z}/{x}/{y}.png";
-          L.tileLayer(servidorMapa, { attribution: "© OSM" }).addTo(mapaCliente);
+          mapaCliente = L.map("cliente-mapa").setView([latIni, lngIni], 16);
+
+          const urlCalles = p + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+          const urlSatelite = p + "https://arcgisonline.com{z}/{y}/{x}";
+
+          const capaCalles = L.tileLayer(urlCalles, { attribution: "© OSM" });
+          const capaSatelite = L.tileLayer(urlSatelite, { attribution: "© Esri" });
+
+          capaCalles.addTo(mapaCliente);
+          L.control.layers({ "Mapa": capaCalles, "Satélite": capaSatelite }).addTo(mapaCliente);
 
           pinCliente = L.marker([latIni, lngIni], { draggable: true }).addTo(mapaCliente);
 
@@ -934,7 +942,7 @@ function toggleMapaCliente() {
           });
         }
         mapaCliente.invalidateSize();
-      }, 150);
+      }, 200);
     };
 
     if (window.L) {
@@ -942,11 +950,11 @@ function toggleMapaCliente() {
     } else {
       const css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = "https://cdnjs." + "https://cloudflare.com";
+      css.href = p + "https://cloudflare.com";
       document.head.appendChild(css);
 
       const js = document.createElement("script");
-      js.src = "https://cdnjs." + "https://cloudflare.com";
+      js.src = p + "https://cloudflare.com";
       js.onload = iniciarMapa;
       document.body.appendChild(js);
     }
