@@ -912,51 +912,24 @@ function toggleMapaCliente() {
   box.style.display = visible ? "none" : "block";
 
   if (!visible) {
-    const p = window.location.protocol + "//";
-    const iniciarMapa = () => {
-      setTimeout(() => {
-        if (!mapaCliente) {
-          const latIni = -39.9269;
-          const lngIni = -68.3386;
-          mapaCliente = L.map("cliente-mapa").setView([latIni, lngIni], 16);
+    const mapaDiv = document.getElementById("cliente-mapa");
+    if (!mapaDiv.dataset.cargado) {
+      mapaDiv.dataset.cargado = "1";
+      const p = window.location.protocol + "//";
+      const latIni = -39.9269;
+      const lngIni = -68.3386;
 
-          const urlCalles = p + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-          const urlSatelite = p + "https://arcgisonline.com{z}/{y}/{x}";
-
-          const capaCalles = L.tileLayer(urlCalles, { attribution: "© OSM" });
-          const capaSatelite = L.tileLayer(urlSatelite, { attribution: "© Esri" });
-
-          capaCalles.addTo(mapaCliente);
-          L.control.layers({ "Mapa": capaCalles, "Satélite": capaSatelite }).addTo(mapaCliente);
-
-          pinCliente = L.marker([latIni, lngIni], { draggable: true }).addTo(mapaCliente);
-
-          pinCliente.on("dragend", function (e) {
-            const pos = e.target.getLatLng();
-            guardarCoordenadasYDireccion(pos.lat, pos.lng);
-          });
-
-          mapaCliente.on("click", function (e) {
-            pinCliente.setLatLng(e.latlng);
-            guardarCoordenadasYDireccion(e.latlng.lat, e.latlng.lng);
-          });
-        }
-        mapaCliente.invalidateSize();
-      }, 200);
-    };
-
-    if (window.L) {
-      iniciarMapa();
-    } else {
-      const css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = p + "https://cloudflare.com";
-      document.head.appendChild(css);
-
-      const js = document.createElement("script");
-      js.src = p + "https://cloudflare.com";
-      js.onload = iniciarMapa;
-      document.body.appendChild(js);
+      mapaDiv.innerHTML = `
+        <div style="position:relative; width:100%; height:100%;">
+          <iframe 
+            width="100%" 
+            height="100%" 
+            frameborder="0" 
+            style="border:0; display:block;"
+            src="${p}https://google.com{latIni},${lngIni}&t=k&z=16&output=embed">
+          </iframe>
+        </div>
+      `;
     }
   }
 }
