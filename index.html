@@ -485,8 +485,30 @@
         `;
       }).join("");
     }
+function reproducirSonidoCarrito() {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscilador = audioCtx.createOscillator();
+    const ganancia = audioCtx.createGain();
+
+    oscilador.type = 'sine';
+    oscilador.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+    oscilador.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+
+    ganancia.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    ganancia.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+
+    oscilador.connect(ganancia);
+    ganancia.connect(audioCtx.destination);
+
+    oscilador.start();
+    oscilador.stop(audioCtx.currentTime + 0.25);
+  } catch (e) {}
+}
 
     function addProd(id) {
+      reproducirSonidoCarrito();
+
       const p = state.products.find(x => x.id === id);
       if (!p || p.available === false) return;
       const optEl = document.getElementById(`opt-${id}`);
