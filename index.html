@@ -790,47 +790,83 @@ function reproducirSonidoCarrito() {
       toast("Pizza 1/2 y 1/2 agregada");
     }
 
-    function submitOrder(e) {
-      e.preventDefault();
-      if (!state.cart.length) { toast("Agregá al menos un producto."); return; }
-      const name = document.getElementById("cust-name").value.trim();
-      const phone = document.getElementById("cust-phone").value.trim();
-      const addr = document.getElementById("cust-address").value.trim();
-      const coords = (document.getElementById("cust-coords")?.value || "").trim();
-      const notes = document.getElementById("cust-notes").value.trim();
-      const { sub, disc, ship, total } = getTotals();
+   function submitOrder(e) {
+  e.preventDefault();
+  if (!state.cart.length) {
+    toast("Agregá al menos un producto.");
+    return;
+  }
 
-      state.cart.forEach(i => (i.ids || []).forEach(id => { const p = state.products.find(x => x.id === id); if (p) p.soldCount += i.qty; }));
+  const name = document.getElementById("cust-name").value.trim();
+  const phone = document.getElementById("cust-phone").value.trim();
+  const addr = document.getElementById("cust-address").value.trim();
+  const coords = (document.getElementById("cust-coords")?.value || "").trim();
+  const notes = document.getElementById("cust-notes").value.trim();
+  const { sub, disc, ship, total } = getTotals();
 
-      const hora = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-      state.ledger.unshift({ id: Date.now(), type: "sale", desc: `Pedido Web - ${name}`, amt: total, time: hora });
+  state.cart.forEach((i) =>
+    (i.ids || []).forEach((id) => {
+      const p = state.products.find((x) => x.id === id);
+      if (p) p.soldCount += i.qty;
+    })
+  );
 
-      if (!state.orders) state.orders = [];
-      const nuevoPedido = {
-        id: Date.now(),
-        time: hora,
-        name,
-        phone,
-        mode: state.mode,
-        addr: state.mode === "delivery" ? addr : "Retiro en el Local",
-        coords,
-        items: state.cart.map(i => `${i.qty}x ${i.name}`),
-        total,
-        pay: state.pay,
-        paid: false,
-        status: "pendiente",
-        assignedDelivery: "sin_asignar",
-        notes
-      };
-state.orders.unshift(nuevoPedido);
-      try { localStorage.setItem("jc_last_order_id", String(nuevoPedido.id)); } catch {}
+  const hora = new Date().toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
-      if (typeof window.fbCreateOrder === "function") {
-        window.fbCreateOrder(nuevoPedido).catch(() => {});
-      }
-      if (typeof movimientoCaja !== "undefined" && typeof window.fbAddLedger === "function") {
-        window.fbAddLedger(movimientoCaja).catch(() => {});
-      }
+  const movimientoCaja = {
+    id: Date.now(),
+    type: "sale",
+    desc: `Pedido Web - ${name}`,
+    amt: total,
+    time: hora,
+  };
+  state.ledger.unshift(movimientoCaja);
+
+  if (!state.orders) state.orders = [];
+  const nuevoPedido = {
+    id: Date.now(),
+    time: hora,
+    name,
+    phone,
+    mode: state.mode,
+    addr: state.mode === "delivery" ? addr : "Retiro en el Local",
+    coords,
+    items: state.cart.map((i) => `${i.qty}x ${i.name}`),
+    total,
+    pay: state.pay,
+    paid: false,
+    status: "pendiente",
+    assignedDelivery: "sin_asignar",
+    notes,
+  };
+
+  state.orders.unshift(nuevoPedido);
+  try {
+    localStorage.setItem("jc_last_order_id", String(nuevoPedido.id));
+  } catch {}
+
+  if (typeof window.fbCreateOrder === "function") {
+    window.fbCreateOrder(nuevoPedido).catch((err) => {
+      console.error("Error al crear pedido en Firebase:", err);
+      toast("No se pudo guardar el pedido en el panel.");
+    });
+  }
+
+  // Nota: si el cliente entra sin sesión iniciada (auth == null),
+  // las reglas de Firebase bloquean escribir en `ledger` hasta que entre staff.
+  if (typeof window.fbAddLedger === "function") {
+    window.fbAddLedger(movimientoCaja).catch(() => {});
+  }
+
+  state.cart = [];
+  if (typeof renderCart === "function") renderCart();
+  if (typeof renderMenu === "function") renderMenu();
+  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+  toast("¡Pedido enviado al panel del local!");
+}
 
       saveState();
       if (typeof renderOrdersPanels === "function") renderOrdersPanels();
