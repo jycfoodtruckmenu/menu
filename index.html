@@ -686,7 +686,7 @@ function reproducirSonidoCarrito() {
       if (!canGarlic) document.getElementById("half-garlic").checked = false;
     }
 
-    function addHalfPizza() {
+ function addHalfPizza() {
       const id1 = document.getElementById("half-1").value;
       const id2 = document.getElementById("half-2").value;
       const p1 = state.products.find(p => p.id === id1);
@@ -705,7 +705,7 @@ function reproducirSonidoCarrito() {
       toast("Pizza 1/2 y 1/2 agregada");
     }
 
-  function submitOrder(e) {
+    function submitOrder(e) {
       e.preventDefault();
       if (!state.cart.length) { toast("Agregá al menos un producto."); return; }
       const name = document.getElementById("cust-name").value.trim();
@@ -716,7 +716,7 @@ function reproducirSonidoCarrito() {
       const { sub, disc, ship, total } = getTotals();
 
       state.cart.forEach(i => (i.ids || []).forEach(id => { const p = state.products.find(x => x.id === id); if (p) p.soldCount += i.qty; }));
-      
+
       const hora = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
       state.ledger.unshift({ id: Date.now(), type: "sale", desc: `Pedido Web - ${name}`, amt: total, time: hora });
 
@@ -734,10 +734,14 @@ function reproducirSonidoCarrito() {
         pay: state.pay,
         paid: false,
         status: "pendiente",
+        assignedDelivery: "sin_asignar",
         notes
       };
       state.orders.unshift(nuevoPedido);
+      try { localStorage.setItem("jc_last_order_id", String(nuevoPedido.id)); } catch {}
       saveState();
+      if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+      if (typeof renderClientStatus === "function") renderClientStatus();
 
       const lines = [
         `*PEDIDO J & C FOOD TRUCK*`,
@@ -754,9 +758,19 @@ function reproducirSonidoCarrito() {
         `Pago: ${state.pay === "cash" ? "Efectivo" : state.pay === "transfer" ? "Transferencia (jycpizzas10)" : "Mixto (Transf. jycpizzas10 + Efectivo)"}`,
         notes ? `Notas: ${notes}` : ""
       ].filter(Boolean).join("\n");
-      
+
       const p = window.location.protocol + "//";
       window.open(`${p}wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`, "_blank");
+    }
+
+    function assignOrderDelivery(id, driverVal) {
+      const ord = (state.orders || []).find(o => o.id === id);
+      if (!ord) return;
+      ord.assignedDelivery = driverVal || "sin_asignar";
+      saveState();
+      if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+      if (typeof renderClientStatus === "function") renderClientStatus();
+      toast(ord.assignedDelivery === "sin_asignar" ? "Delivery desasignado" : `Asignado a ${ord.assignedDelivery}`);
     }
 
     function savePromo() {
@@ -782,7 +796,7 @@ function reproducirSonidoCarrito() {
       if (!p) return;
       p.available = !p.available;
       saveState();
-renderMenu();
+      renderMenu();
       renderAdmin();
     }
 
@@ -800,7 +814,7 @@ renderMenu();
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <input type="number" value="${p.price}" onchange="updatePrice('${p.id}',this.value)" class="input" style="width:82px;max-width:100%;padding:5px 8px;font-size:12px;" />
             <button type="button" class="${p.available ? "btn-green" : "btn-red"}" onclick="toggleAvail('${p.id}')">${p.available ? "Vendo" : "No vendo"}</button>
-      </div>
+          </div>
         </div>
       `).join("");
       renderLedger();
@@ -818,7 +832,7 @@ renderMenu();
       saveState();
       renderLedger();
       toast("Movimiento cargado");
-  }
+    }
 
     function renderLedger() {
       const sales = state.ledger.filter(x => x.type === "sale").reduce((a, b) => a + b.amt, 0);
@@ -836,7 +850,8 @@ renderMenu();
           </div>
         `).join("");
     }
-let watchId = null, simTimer = null, simStep = 0;
+
+    let watchId = null, simTimer = null, simStep = 0;
     const ROUTE = [
       { lat: -38.9516, lng: -68.0591, txt: "Salida desde J & C Food Truck" },
       { lat: -38.9532, lng: -68.0620, txt: "En camino hacia destino" },
@@ -850,11 +865,14 @@ let watchId = null, simTimer = null, simStep = 0;
       const a = document.getElementById("gps-link");
       a.href = `https://www.google.com/maps?q=${lat},${lng}`;
       a.classList.remove("hidden");
+      if (typeof syncDeliveryGpsToClient === "function") {
+        syncDeliveryGpsToClient(lat, lng, st, desc);
+      }
     }
     function startRealGps() {
       if (simTimer) { clearInterval(simTimer); simTimer = null; }
       if (!navigator.geolocation) { toast("Sin soporte GPS"); return; }
-    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
       document.getElementById("gps-stat").textContent = "Buscando señal...";
       watchId = navigator.geolocation.watchPosition(
         p => setGps(p.coords.latitude, p.coords.longitude, "GPS Real Activo", `Precisión: ${Math.round(p.coords.accuracy)} m`),
@@ -873,7 +891,7 @@ let watchId = null, simTimer = null, simStep = 0;
     }
 
     function requestRoleAccess(role) {
-    if (state.unlocked[role]) { switchRole(role); return; }
+      if (state.unlocked[role]) { switchRole(role); return; }
       state.pendingRole = role;
       document.getElementById("login-title").textContent = CREDS[role].title;
       document.getElementById("log-user").value = "";
@@ -894,12 +912,12 @@ let watchId = null, simTimer = null, simStep = 0;
         document.getElementById("log-err").classList.remove("hidden");
       }
     }
-   function switchRole(role) {
+    function switchRole(role) {
       ["client", "truck", "delivery"].forEach(r => {
         document.getElementById(`view-${r}`).classList.toggle("hidden", r !== role);
         document.getElementById(`tab-${r}`).classList.toggle("active", r === role);
       });
- if (role === "truck") { renderAdmin(); renderOrdersPanels(); }
+      if (role === "truck") { renderAdmin(); renderOrdersPanels(); }
       if (role === "delivery") { renderOrdersPanels(); }
     }
  function updateEta(v) {
