@@ -856,6 +856,88 @@ let watchId = null, simTimer = null, simStep = 0;
     renderCats();
     renderMenu();
     renderCart();
+   let mapaCliente = null;
+let pinCliente = null;
+
+function guardarCoordenadasYDireccion(lat, lng) {
+  const linkMaps = `https://google.com{lat.toFixed(6)},${lng.toFixed(6)}`;
+  document.getElementById("cust-coords").value = linkMaps;
+  const inputDir = document.getElementById("cust-address");
+  inputDir.value = "Buscando dirección...";
+
+  fetch(`https://openstreetmap.org{lat}&lon=${lng}`)
+    .then(r => r.json())
+    .then(data => {
+      const calle = data.address?.road || data.address?.pedestrian || "";
+      const altura = data.address?.house_number || "";
+      const barrio = data.address?.suburb || data.address?.neighbourhood || data.address?.village || data.address?.town || "";
+      const dirTexto = [calle, altura, barrio].filter(Boolean).join(", ");
+      inputDir.value = dirTexto ? `${dirTexto} (GPS)` : `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+    })
+    .catch(() => {
+      inputDir.value = `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+    });
+}
+
+function usarUbicacionActual() {
+  if (!navigator.geolocation) {
+    alert("Tu navegador no soporta GPS.");
+    return;
+  }
+  const inputDir = document.getElementById("cust-address");
+  inputDir.value = "Obteniendo ubicación GPS...";
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      guardarCoordenadasYDireccion(lat, lng);
+
+      if (mapaCliente && pinCliente) {
+        mapaCliente.setView([lat, lng], 16);
+        pinCliente.setLatLng([lat, lng]);
+      }
+    },
+    () => {
+      inputDir.value = "";
+      alert("No pudimos acceder a tu ubicación. Revisá que el GPS esté activado o elegila en el mapa.");
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function toggleMapaCliente() {
+  const box = document.getElementById("cliente-mapa-box");
+  const visible = box.style.display === "block";
+  box.style.display = visible ? "none" : "block";
+
+  if (!visible) {
+    setTimeout(() => {
+      if (!mapaCliente) {
+        const latIni = -39.9269;
+        const lngIni = -68.3386;
+        mapaCliente = L.map("cliente-mapa").setView([latIni, lngIni], 15);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap"
+        }).addTo(mapaCliente);
+
+        pinCliente = L.marker([latIni, lngIni], { draggable: true }).addTo(mapaCliente);
+
+        pinCliente.on("dragend", function (e) {
+          const pos = e.target.getLatLng();
+          guardarCoordenadasYDireccion(pos.lat, pos.lng);
+        });
+
+        mapaCliente.on("click", function (e) {
+          pinCliente.setLatLng(e.latlng);
+          guardarCoordenadasYDireccion(e.latlng.lat, e.latlng.lng);
+        });
+      }
+      mapaCliente.invalidateSize();
+    }, 150);
+  }
+}
+
   </script>
 </body>
 </html>
