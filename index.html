@@ -921,9 +921,9 @@ function toggleMapaCliente() {
     if (!mapaDiv.dataset.cargado) {
       mapaDiv.dataset.cargado = "1";
       const p = window.location.protocol + "//";
-      const latIni = -39.9269;
-      const lngIni = -68.3386;
-      const urlMapa = p + "maps." + "google." + "com/maps?q=" + latIni + "," + lngIni + "&t=k&z=16&output=embed";
+      const latIni = -38.9675;
+      const lngIni = -68.1278;
+      const urlMapa = p + "maps." + "google." + "com/maps?q=" + latIni + "," + lngIni + "&z=15&output=embed";
 
       mapaDiv.innerHTML = `
         <div style="position:relative; width:100%; height:100%;">
