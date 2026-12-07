@@ -902,7 +902,7 @@ let watchId = null, simTimer = null, simStep = 0;
  if (role === "truck") { renderAdmin(); renderOrdersPanels(); }
       if (role === "delivery") { renderOrdersPanels(); }
     }
-    function updateEta(v) {
+ function updateEta(v) {
       state.eta = Number(v) || 30;
       document.getElementById("eta-display").textContent = state.eta;
       saveState();
@@ -1015,6 +1015,26 @@ let watchId = null, simTimer = null, simStep = 0;
       return map[status] || "🕒 Pendiente";
     }
 
+    function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
+      state.deliveryGps = {
+        lat: Number(lat),
+        lng: Number(lng),
+        status: statusText || "GPS Activo",
+        detail: detailText || "",
+        updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      saveState();
+      renderClientStatus();
+    }
+
+    if (typeof setGps === "function") {
+      const _setGpsOriginal = setGps;
+      setGps = function(lat, lng, statusText, detailText) {
+        _setGpsOriginal(lat, lng, statusText, detailText);
+        syncDeliveryGpsToClient(lat, lng, statusText, detailText);
+      };
+    }
+
     function renderClientStatus() {
       document.querySelectorAll("[data-eta]").forEach(el => {
         el.textContent = `${state.eta} min`;
@@ -1035,6 +1055,17 @@ let watchId = null, simTimer = null, simStep = 0;
 
       const orders = state.orders || [];
       const lastOrder = orders[0];
+      const gps = state.deliveryGps;
+      const mapsUrl = gps && !Number.isNaN(gps.lat) && !Number.isNaN(gps.lng)
+        ? `${window.location.protocol}//www.google.com/maps?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`
+        : "";
+
+      const gpsHtml = mapsUrl
+        ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #262626;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+             <span style="color:#a3a3a3;">🛵 Reparto: <strong style="color:#e5e5e5;">${gps.status}</strong>${gps.detail ? ` — ${gps.detail}` : ""} (${gps.updatedAt})</span>
+             <a href="${mapsUrl}" target="_blank" style="color:#38bdf8;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a>
+           </div>`
+        : "";
 
       if (!lastOrder) {
         box.innerHTML = `
@@ -1042,6 +1073,7 @@ let watchId = null, simTimer = null, simStep = 0;
             <span style="font-size:12px;color:#a3a3a3;">Demora estimada actual:</span>
             <strong style="font-size:13px;color:#facc15;">${state.eta} min</strong>
           </div>
+          ${gpsHtml}
         `;
         return;
       }
@@ -1055,8 +1087,38 @@ let watchId = null, simTimer = null, simStep = 0;
           <span>Total: <strong style="color:#facc15;">${fmt(lastOrder.total)}</strong> • ${lastOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</span>
           <span>Demora aprox.: <strong>${state.eta} min</strong></span>
         </div>
+        ${gpsHtml}
       `;
     }
+
+    function refreshAllViewsFromStorage() {
+      if (typeof loadState === "function") {
+        loadState();
+      }
+      const etaEl = document.getElementById("eta-display");
+      if (etaEl) etaEl.textContent = state.eta;
+      const truckEtaEl = document.getElementById("truck-eta");
+      if (truckEtaEl) truckEtaEl.value = String(state.eta);
+      renderPromo();
+      renderCats();
+      renderMenu();
+      renderCart();
+      renderOrdersPanels();
+      renderClientStatus();
+      if (typeof renderAdmin === "function") {
+        renderAdmin();
+      }
+    }
+
+    window.addEventListener("storage", () => {
+      refreshAllViewsFromStorage();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        refreshAllViewsFromStorage();
+      }
+    });
 
     document.getElementById("eta-display").textContent = state.eta;
     document.getElementById("truck-eta").value = String(state.eta);
