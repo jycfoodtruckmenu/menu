@@ -938,17 +938,46 @@ function reproducirSonidoCarrito() {
       document.getElementById("login-modal").classList.remove("hidden");
     }
     function closeLoginModal() { document.getElementById("login-modal").classList.add("hidden"); }
-    function submitLogin(e) {
+  function submitLogin(e) {
       e.preventDefault();
       const r = state.pendingRole;
-      if (!r) return;
-      if (document.getElementById("log-user").value.trim() === CREDS[r].user && document.getElementById("log-pass").value.trim() === CREDS[r].pass) {
-        state.unlocked[r] = true;
-        closeLoginModal();
-        switchRole(r);
-      } else {
-        document.getElementById("log-err").classList.remove("hidden");
+      const errEl = document.getElementById("log-err");
+      errEl.classList.add("hidden");
+
+      const userVal = document.getElementById("log-user").value.trim();
+      const passVal = document.getElementById("log-pass").value.trim();
+
+      console.log("Probando login:", { r, userVal, passVal, hasFirebaseLogin: typeof window.firebaseLogin });
+
+      if (!r) {
+        errEl.textContent = "No se detectó el rol (dueño o delivery).";
+        errEl.classList.remove("hidden");
+        return;
       }
+
+      if (!userVal || !passVal) {
+        errEl.textContent = "Completá el correo y la contraseña.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (typeof window.firebaseLogin !== "function") {
+        errEl.textContent = "Error: window.firebaseLogin no está cargada.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      window.firebaseLogin(userVal, passVal, r)
+        .then(() => {
+          state.unlocked[r] = true;
+          closeLoginModal();
+          switchRole(r);
+        })
+        .catch((err) => {
+          console.error("Error de Firebase Login:", err);
+          errEl.textContent = err?.code || err?.message || "Error al iniciar sesión.";
+          errEl.classList.remove("hidden");
+        });
     }
     function switchRole(role) {
       ["client", "truck", "delivery"].forEach(r => {
