@@ -224,54 +224,51 @@
           <div class="tot-row"><span>Envío:</span><span id="tot-ship" style="color:#facc15;font-weight:700;">$4.000</span></div>
           <div class="tot-final"><span>TOTAL A PAGAR:</span><span id="tot-final">$0</span></div>
         </div>
-       <form onsubmit="submitOrder(event)">
-         <div class="field"><label>Tu Nombre *</label><input type="text" id="cust-name" class="input" required placeholder="Ej: Martín Pérez" /></div>
-          <div class="field"><label>Teléfono / WhatsApp *</label><input type="tel" id="cust-phone" class="input" required placeholder="Ej: 2996 358652" /></div>
-        <div class="field" id="addr-group">
-            <label>Dirección o Referencia de entrega *</label>
-            <input type="text" id="cust-address" class="input" required placeholder="Ej: Casa rejas negras, manzana 4, o tocá el botón azul..." />
-            <input type="hidden" id="cust-coords" />
+   <form onsubmit="submitOrder(event)">
+      <div class="field"><label>Tu Nombre *</label><input type="text" id="cust-name" class="input" required placeholder="Ej: Martín Pérez" /></div>
+      <div class="field"><label>Teléfono / WhatsApp *</label><input type="tel" id="cust-phone" class="input" required placeholder="Ej: 2996 358652" /></div>
+      <div class="field" id="addr-group">
+        <label>Dirección o Referencia de entrega *</label>
+        <input type="text" id="cust-address" class="input" required placeholder="Ej: Casa rejas negras, manzana 4, o tocá el botón azul..." />
+        <input type="hidden" id="cust-coords" />
 
-            <button type="button" onclick="usarUbicacionActual()" style="width: 100%; margin-top: 8px; background: #2563EB; color: #fff; border: none; padding: 11px 12px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">
-              📍 Usar mi ubicación actual (GPS)
-            </button>
+        <button type="button" onclick="usarUbicacionActual()" style="width: 100%; margin-top: 8px; background: #2563EB; color: #fff; border: none; padding: 11px 12px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">
+          📍 Usar mi ubicación actual (GPS)
+        </button>
 
-            <div id="cliente-mapa-box" style="display: none; margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #34d399;">
-              <div style="background: #064e3b; color: #a7f3d0; font-size: 12px; padding: 6px 10px; text-align: center; font-weight: 700;">
-                ✅ ¡Ubicación capturada! Así nos aparece tu punto de entrega:
-              </div>
-              <div id="cliente-mapa" style="height: 190px; width: 100%;"></div>
-            </div>
+        <div id="cliente-mapa-box" style="display: none; margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #34d399;">
+          <div style="background: #064e3b; color: #a7f3d0; font-size: 12px; padding: 6px 10px; text-align: center; font-weight: 700;">
+            ✅ ¡Ubicación capturada! Así nos aparece tu punto de entrega:
           </div>
-          <div class="field">
-            <label>Forma de Pago *</label>
-            <div class="grid-3">
-              <button type="button" id="pay-cash" class="choice-btn active" onclick="setPayMethod('cash')">Efectivo</button>
-              <button type="button" id="pay-transfer" class="choice-btn" onclick="setPayMethod('transfer')">Transf.</button>
-              <button type="button" id="pay-mixed" class="choice-btn" onclick="setPayMethod('mixed')">Mixto</button>
-            </div>
-          </div>
-          <div id="box-cash" class="sub-box">
-            <label style="color:#fde047;font-weight:700;display:block;margin-bottom:4px;">¿Con cuánto abonás? (Vuelto)</label>
-            <input type="number" id="cash-bill" class="input" oninput="updateCashPreview()" placeholder="Ej: 50000" />
-            <p id="cash-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Ingresá el monto para calcular el cambio.</p>
-          </div>
-          <div id="box-transfer" class="sub-box hidden">
-            <p style="color:#38bdf8;font-weight:800;">Datos para Transferencia:</p>
+          <div id="cliente-mapa" style="height: 190px; width: 100%;"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Forma de Pago *</label>
+        <div class="grid-3">
+          <button type="button" id="pay-cash" class="choice-btn active" onclick="setPayMethod('cash')">Efectivo</button>
+          <button type="button" id="pay-transfer" class="choice-btn" onclick="setPayMethod('transfer')">Transf.</button>
+          <button type="button" id="pay-mixed" class="choice-btn" onclick="setPayMethod('mixed')">Mixto</button>
+        </div>
+      </div>
+      <div id="box-cash" class="sub-box">
+        <label style="color:#fde047;font-weight:700;display:block;margin-bottom:4px;">¿Con cuánto abonás? (Vuelto)</label>
+        <input type="number" id="cash-bill" class="input" oninput="updateCashPreview()" placeholder="Ej: 50000" />
+        <p id="cash-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Ingresá el monto para calcular el cambio.</p>
+      </div>
+      <div id="box-transfer" class="sub-box hidden">
+        <p style="color:#38bdf8;font-weight:800;">Datos para Transferencia:</p>
         <p style="margin-top:4px;">Alias: <strong style="color:#fff;">jycpizzas10</strong></p>
-          </div>
-          <div id="box-mixed" class="sub-box hidden">
-            <p style="color:#fbbf24;font-weight:800;margin-bottom:6px;">Pago Mixto (Transf. + Efectivo)</p>
-            <input type="number" id="mix-transfer" class="input" oninput="updateMixedPreview()" placeholder="Monto transferencia (Ej: 15000)" style="margin-bottom:6px;" />
-            <input type="number" id="mix-cash" class="input" oninput="updateMixedPreview()" placeholder="Billete efectivo (Ej: 20000)" />
-            <p id="mix-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Indicá cuánto transferís para calcular el resto.</p>
-          </div>
-          <div class="field"><label>Aclaraciones</label><input type="text" id="cust-notes" class="input" placeholder="Ej: Sin cebolla, timbre roto..." /></div>
-          <button type="submit" class="btn-gold" style="width:100%;padding:13px;font-size:14px;">ENVIAR PEDIDO POR WHATSAPP</button>
-        </form>
-      </aside>
-    </div>
-  </main>
+      </div>
+      <div id="box-mixed" class="sub-box hidden">
+        <p style="color:#fbbf24;font-weight:800;margin-bottom:6px;">Pago Mixto (Transf. + Efectivo)</p>
+        <input type="number" id="mix-transfer" class="input" oninput="updateMixedPreview()" placeholder="Monto transferencia (Ej: 15000)" style="margin-bottom:6px;" />
+        <input type="number" id="mix-cash" class="input" oninput="updateMixedPreview()" placeholder="Billete efectivo (Ej: 20000)" />
+        <p id="mix-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Indicá cuánto transferís para calcular el resto.</p>
+      </div>
+      <div class="field"><label>Aclaraciones</label><input type="text" id="cust-notes" class="input" placeholder="Ej: Sin cebolla, timbre roto..." /></div>
+      <button type="submit" class="btn-gold" style="width:100%;padding:13px;font-size:14px;">CONFIRMAR Y ENVIAR PEDIDO</button>
+    </form>
 
  <section id="view-truck" class="container hidden staff-only" data-staff-only="true">
     <div class="panel-box" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
