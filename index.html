@@ -273,10 +273,10 @@
     </div>
   </main>
 
- <section id="view-truck" class="container hidden">
+ <section id="view-truck" class="container hidden staff-only" data-staff-only="true">
     <div class="panel-box" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
       <div>
-   <h2 style="font-size:22px;font-weight:900;">PANEL DUEÑO <span style="color:#facc15;">J & C</span></h2>
+        <h2 style="font-size:22px;font-weight:900;">PANEL DUEÑO <span style="color:#facc15;">J & C</span></h2>
         <p style="font-size:12px;color:#a3a3a3;">Precios, ofertas, qué se vende y qué no, y libro contable.</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
@@ -305,7 +305,7 @@
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="field"><label>Descuento global (%)</label><input type="number" id="cfg-disc" class="input" min="0" max="90" value="0" /></div>
         <div class="field"><label>Texto de Oferta en Menú</label><input type="text" id="cfg-promo" class="input" placeholder="Ej: 15% OFF llevando 2 pizzas..." /></div>
-     </div>
+      </div>
 
       <button type="button" class="btn-gold" onclick="savePromo()">Guardar Oferta y Descuento</button>
     </div>
@@ -324,7 +324,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:800;">
           <span class="badge" style="color:#6ee7b7;">Ventas: <strong id="sum-sales">$0</strong></span>
           <span class="badge" style="color:#fca5a5;">Pérdidas: <strong id="sum-loss">$0</strong></span>
-      <span class="badge badge-gold">Neto: <strong id="sum-net">$0</strong></span>
+          <span class="badge badge-gold">Neto: <strong id="sum-net">$0</strong></span>
         </div>
       </div>
       <form onsubmit="addLedger(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;max-width:100%;">
