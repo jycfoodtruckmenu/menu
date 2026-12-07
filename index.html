@@ -399,6 +399,44 @@
       </form>
     </div>
   </div>
+ <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD_F8EPk7XmGQUagrqbm4rldNg_osw6AD4",
+    authDomain: "food-trukc-jyc.firebaseapp.com",
+    databaseURL: "https://food-trukc-jyc-default-rtdb.firebaseio.com",
+    projectId: "food-trukc-jyc",
+    storageBucket: "food-trukc-jyc.firebasestorage.app",
+    messagingSenderId: "437005324969",
+    appId: "1:437005324969:web:7319e332abcc54acd18fb8",
+    measurementId: "G-ZRQY1DRT7G"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const OWNER_EMAIL = "jbordon079@gmail.com";
+  const OWNER_UID = "Cz0pbvgySMfMUmd1yfG8jUeBHKf2";
+  const DELIVERY_EMAIL = "foodtruckjycdelivery@gmail.com";
+  const DELIVERY_UID = "MsTRhcnNv7eMLx9p1ZS2cfxSdGG3";
+
+  window.firebaseLogin = async function(email, password, requestedRole) {
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const u = cred.user;
+    const isOwner = u.uid === OWNER_UID || u.email === OWNER_EMAIL;
+    const isDelivery = u.uid === DELIVERY_UID || u.email === DELIVERY_EMAIL;
+
+    if (requestedRole === "truck" && !isOwner) {
+      throw new Error("Esta cuenta no tiene permiso para el panel del dueño.");
+    }
+    if (requestedRole === "delivery" && !isOwner && !isDelivery) {
+      throw new Error("Esta cuenta no tiene permiso para delivery.");
+    }
+    return isOwner ? "owner" : "delivery";
+  };
+</script>
   <script>
     const WHATSAPP_NUMBER = "5492996358652";
     const SHIPPING_COST = 4000;
