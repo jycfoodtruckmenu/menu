@@ -666,15 +666,39 @@ function reproducirSonidoCarrito() {
       const name = document.getElementById("cust-name").value.trim();
       const phone = document.getElementById("cust-phone").value.trim();
       const addr = document.getElementById("cust-address").value.trim();
+      const coords = (document.getElementById("cust-coords")?.value || "").trim();
       const notes = document.getElementById("cust-notes").value.trim();
       const { sub, disc, ship, total } = getTotals();
+
       state.cart.forEach(i => (i.ids || []).forEach(id => { const p = state.products.find(x => x.id === id); if (p) p.soldCount += i.qty; }));
-      state.ledger.unshift({ id: Date.now(), type: "sale", desc: `Pedido Web - ${name}`, amt: total, time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) });
+      
+      const hora = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      state.ledger.unshift({ id: Date.now(), type: "sale", desc: `Pedido Web - ${name}`, amt: total, time: hora });
+
+      if (!state.orders) state.orders = [];
+      const nuevoPedido = {
+        id: Date.now(),
+        time: hora,
+        name,
+        phone,
+        mode: state.mode,
+        addr: state.mode === "delivery" ? addr : "Retiro en el Local",
+        coords,
+        items: state.cart.map(i => `${i.qty}x ${i.name}`),
+        total,
+        pay: state.pay,
+        paid: false,
+        status: "pendiente",
+        notes
+      };
+      state.orders.unshift(nuevoPedido);
       saveState();
+
       const lines = [
         `*PEDIDO J & C FOOD TRUCK*`,
         `Cliente: ${name} (${phone})`,
         state.mode === "delivery" ? `Envío a: ${addr}` : `Retiro en el Local`,
+        coords ? `Ubicación GPS: ${coords}` : "",
         ``,
         ...state.cart.map(i => `• ${i.qty}x ${i.name} (${fmt(i.price * i.qty)})`),
         ``,
@@ -682,11 +706,14 @@ function reproducirSonidoCarrito() {
         disc > 0 ? `Descuento (${state.discPct}%): -${fmt(disc)}` : "",
         `Envío: ${fmt(ship)}`,
         `*TOTAL: ${fmt(total)}*`,
-        `Pago: ${state.pay === "cash" ? "Efectivo" : state.pay === "transfer" ? "Transferencia (JC.FOODTRUCK.MP)" : "Mixto"}`,
+        `Pago: ${state.pay === "cash" ? "Efectivo" : state.pay === "transfer" ? "Transferencia (jycpizzas10)" : "Mixto"}`,
         notes ? `Notas: ${notes}` : ""
       ].filter(Boolean).join("\n");
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`, "_blank");
+      
+      const p = window.location.protocol + "//";
+      window.open(`${p}wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`, "_blank");
     }
+
     function savePromo() {
       state.discPct = Math.max(0, Math.min(90, Number(document.getElementById("cfg-disc").value || 0)));
       state.promoTxt = document.getElementById("cfg-promo").value.trim();
