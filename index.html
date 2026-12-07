@@ -1022,13 +1022,13 @@ function reproducirSonidoCarrito() {
       }
     }
 
-    function getStatusLabel(status) {
+function getStatusLabel(status) {
       const map = {
         pendiente: "🕒 Pendiente de confirmación",
         cocina: "👨‍🍳 En cocina",
-        listo: "📦 Listo para retirar",
+        listo: "📦 Listo",
         camino: "🛵 En camino",
-        entregado: "✅ Entregado"
+        entregado: "✅ ¡Entregado! Gracias, que lo disfrutes."
       };
       return map[status] || "🕒 Pendiente";
     }
@@ -1072,7 +1072,9 @@ function reproducirSonidoCarrito() {
       }
 
       const orders = state.orders || [];
-      const lastOrder = orders[0];
+      let myId = null;
+      try { myId = Number(localStorage.getItem("jc_last_order_id") || 0) || null; } catch {}
+      const lastOrder = (myId ? orders.find(o => o.id === myId) : null) || orders[0];
       const gps = state.deliveryGps;
       const mapsUrl = gps && !Number.isNaN(gps.lat) && !Number.isNaN(gps.lng)
         ? `${window.location.protocol}//www.google.com/maps?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`
@@ -1099,7 +1101,7 @@ function reproducirSonidoCarrito() {
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <strong style="font-size:13px;color:#fff;">Tu último pedido — ${lastOrder.name}</strong>
-          <span style="font-size:12px;font-weight:700;color:#38bdf8;">${getStatusLabel(lastOrder.status)}</span>
+          <span style="font-size:12px;font-weight:700;color:${lastOrder.status === "entregado" ? "#34d399" : "#38bdf8"};">${getStatusLabel(lastOrder.status)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d4d4d8;">
           <span>Total: <strong style="color:#facc15;">${fmt(lastOrder.total)}</strong> • ${lastOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</span>
@@ -1108,7 +1110,6 @@ function reproducirSonidoCarrito() {
         ${gpsHtml}
       `;
     }
-
     function refreshAllViewsFromStorage() {
       if (typeof loadState === "function") {
         loadState();
