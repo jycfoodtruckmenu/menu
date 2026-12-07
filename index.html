@@ -400,8 +400,9 @@
     </div>
   </div>
  <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import { getDatabase, ref, set, get, push, update, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyD_F8EPk7XmGQUagrqbm4rldNg_osw6AD4",
@@ -416,6 +417,7 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const db = getDatabase(app);
 
   const OWNER_EMAIL = "jbordon079@gmail.com";
   const OWNER_UID = "Cz0pbvgySMfMUmd1yfG8jUeBHKf2";
@@ -435,6 +437,54 @@
       throw new Error("Esta cuenta no tiene permiso para delivery.");
     }
     return isOwner ? "owner" : "delivery";
+  };
+
+  // Funciones listas para usar desde tu código principal
+  window.fbSaveConfig = function(configData) {
+    return set(ref(db, "config"), configData);
+  };
+
+  window.fbWatchConfig = function(callback) {
+    return onValue(ref(db, "config"), (snap) => {
+      callback(snap.val());
+    });
+  };
+
+  window.fbCreateOrder = function(orderData) {
+    const newOrderRef = push(ref(db, "orders"));
+    return set(newOrderRef, {
+      ...orderData,
+      id: newOrderRef.key,
+      createdAt: Date.now()
+    });
+  };
+
+  window.fbUpdateOrder = function(orderId, patchData) {
+    return update(ref(db, `orders/${orderId}`), patchData);
+  };
+
+  window.fbWatchOrders = function(callback) {
+    return onValue(ref(db, "orders"), (snap) => {
+      const val = snap.val() || {};
+      const list = Object.values(val);
+      callback(list);
+    });
+  };
+
+  window.fbAddLedger = function(entryData) {
+    const newEntryRef = push(ref(db, "ledger"));
+    return set(newEntryRef, {
+      ...entryData,
+      id: newEntryRef.key,
+      createdAt: Date.now()
+    });
+  };
+
+  window.fbWatchLedger = function(callback) {
+    return onValue(ref(db, "ledger"), (snap) => {
+      const val = snap.val() || {};
+      callback(Object.values(val));
+    });
   };
 </script>
   <script>
