@@ -782,15 +782,6 @@ function reproducirSonidoCarrito() {
       if (!p) return;
       p.available = !p.available;
       saveState();
-      renderMenu();
-      toast("Precio actualizado");
-    }
-
-    function toggleAvail(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      p.available = !p.available;
-      saveState();
 renderMenu();
       renderAdmin();
     }
