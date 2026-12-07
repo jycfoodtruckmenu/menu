@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>J & C FOOD TRUCK - Menú Digital, Control y Delivery GPS</title>
-  <style>
+<style>
     #cliente-mapa, .leaflet-container { background: #e5e7eb !important; z-index: 1; }
     #cliente-mapa img, .leaflet-tile { max-width: none !important; max-height: none !important; }
     :root {
@@ -123,7 +123,20 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-card { background: #121212; border: 1px solid var(--gold); border-radius: 18px; max-width: 420px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .toast { position: fixed; top: 76px; right: 16px; background: #141414; border: 1px solid var(--gold); color: #fde047; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 80; max-width: calc(100vw - 32px); overflow-wrap: anywhere; }
-</style>
+    body.client-only .staff-only,
+    body.client-only [data-staff-only="true"] {
+      display: none !important;
+    }
+    .prod-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .prod-qty-badge {
+      background: #10b981;
+      color: #052e16;
+      border: 1px solid #6ee7b7;
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
