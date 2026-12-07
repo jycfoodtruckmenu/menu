@@ -1042,36 +1042,83 @@ function reproducirSonidoCarrito() {
         return;
       }
 
-      state.pendingRole = role;
-      const titleEl = document.getElementById("login-title");
-      const userEl = document.getElementById("log-user");
-      const passEl = document.getElementById("log-pass");
-      const errEl = document.getElementById("log-err");
-      const modalEl = document.getElementById("login-modal");
+    state.pendingRole = role;
+    const titleEl = document.getElementById("login-title");
+    const userEl = document.getElementById("log-user");
+    const passEl = document.getElementById("log-pass");
+    const errEl = document.getElementById("log-err");
+    const modalEl = document.getElementById("login-modal");
 
-      if (titleEl && typeof CREDS !== "undefined" && CREDS[role]) {
-        titleEl.textContent = CREDS[role].title;
-      }
-      if (userEl) userEl.value = "";
-      if (passEl) passEl.value = "";
-      if (errEl) errEl.classList.add("hidden");
-      if (modalEl) modalEl.classList.remove("hidden");
+    if (titleEl && typeof CREDS !== "undefined" && CREDS[role]) {
+      titleEl.textContent = CREDS[role].title;
     }
-    function closeLoginModal() { document.getElementById("login-modal").classList.add("hidden"); }
-function submitLogin(e) {
+    if (userEl) userEl.value = "";
+    if (passEl) passEl.value = "";
+    if (errEl) errEl.classList.add("hidden");
+    if (modalEl) modalEl.classList.remove("hidden");
+
+    function closeLoginModal() {
+      const modal = document.getElementById("login-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function submitLogin(e) {
       e.preventDefault();
       const r = state.pendingRole;
-      const errEl = document.getElementById("log-err");
-      errEl.classList.add("hidden");
+      const err = document.getElementById("log-err");
+      if (err) err.classList.add("hidden");
 
-      const userVal = document.getElementById("log-user").value.trim();
-      const passVal = document.getElementById("log-pass").value.trim();
+      const userVal = document.getElementById("log-user")?.value.trim() || "";
+      const passVal = document.getElementById("log-pass")?.value.trim() || "";
 
       if (!r) {
-        errEl.textContent = "No se detectó el rol.";
-        errEl.classList.remove("hidden");
+        if (err) {
+          err.textContent = "No se detectó el rol.";
+          err.classList.remove("hidden");
+        }
         return;
       }
+
+      if (!userVal || !passVal) {
+        if (err) {
+          err.textContent = "Completá el correo y la contraseña.";
+          err.classList.remove("hidden");
+        }
+        return;
+      }
+
+      try {
+        if (typeof window.firebaseLogin !== "function") {
+          throw new Error("La autenticación de Firebase no está lista.");
+        }
+
+        const user = await window.firebaseLogin(userVal, passVal, r);
+
+        state.staffAuth = {
+          loggedIn: true,
+          uid: user?.uid || "",
+          email: user?.email || userVal
+        };
+        state.unlocked = state.unlocked || {};
+        state.unlocked[r] = true;
+        if (r === "truck") {
+          state.unlocked.delivery = true;
+        }
+
+        document.body.classList.add("staff-logged-in");
+        document.body.classList.remove("client-only");
+        if (typeof saveState === "function") saveState();
+
+        closeLoginModal();
+        switchRole(r);
+        if (typeof toast === "function") toast("Sesión iniciada");
+      } catch (loginErr) {
+        if (err) {
+          err.textContent = loginErr?.message || "Credenciales inválidas.";
+          err.classList.remove("hidden");
+        }
+      }
+    }
 
       if (!userVal || !passVal) {
         errEl.textContent = "Completá el correo y la contraseña.";
