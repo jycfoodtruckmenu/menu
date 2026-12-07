@@ -680,7 +680,7 @@ function reproducirSonidoCarrito() {
       toast("Pizza 1/2 y 1/2 agregada");
     }
 
-    function submitOrder(e) {
+  function submitOrder(e) {
       e.preventDefault();
       if (!state.cart.length) { toast("Agregá al menos un producto."); return; }
       const name = document.getElementById("cust-name").value.trim();
@@ -726,7 +726,7 @@ function reproducirSonidoCarrito() {
         disc > 0 ? `Descuento (${state.discPct}%): -${fmt(disc)}` : "",
         `Envío: ${fmt(ship)}`,
         `*TOTAL: ${fmt(total)}*`,
-        `Pago: ${state.pay === "cash" ? "Efectivo" : state.pay === "transfer" ? "Transferencia (jycpizzas10)" : "Mixto"}`,
+        `Pago: ${state.pay === "cash" ? "Efectivo" : state.pay === "transfer" ? "Transferencia (jycpizzas10)" : "Mixto (Transf. jycpizzas10 + Efectivo)"}`,
         notes ? `Notas: ${notes}` : ""
       ].filter(Boolean).join("\n");
       
