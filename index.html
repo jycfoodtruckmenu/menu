@@ -1241,7 +1241,7 @@ function getStatusLabel(status) {
       if (typeof loadState === "function") {
         loadState();
       }
-      const etaEl = document.getElementById("eta-display");
+  const etaEl = document.getElementById("eta-display");
       if (etaEl) etaEl.textContent = state.eta;
       const truckEtaEl = document.getElementById("truck-eta");
       if (truckEtaEl) truckEtaEl.value = String(state.eta);
@@ -1274,6 +1274,41 @@ function getStatusLabel(status) {
     renderCart();
     renderOrdersPanels();
     renderClientStatus();
+
+    function initRealtimeSync() {
+      if (typeof window.fbWatchConfig === "function") {
+        window.fbWatchConfig((cfg) => {
+          if (!cfg) return;
+          if (Array.isArray(cfg.products)) state.products = cfg.products;
+          if (typeof cfg.eta !== "undefined") state.eta = cfg.eta;
+          if (typeof cfg.discPct !== "undefined") state.discPct = cfg.discPct;
+          if (typeof cfg.promoTxt !== "undefined") state.promoTxt = cfg.promoTxt;
+          saveState();
+          refreshAllViewsFromStorage();
+        });
+      }
+
+      if (typeof window.fbWatchOrders === "function") {
+        window.fbWatchOrders((ordersList) => {
+          state.orders = Array.isArray(ordersList)
+            ? ordersList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+            : [];
+          if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+          if (typeof renderClientStatus === "function") renderClientStatus();
+        });
+      }
+
+      if (typeof window.fbWatchLedger === "function") {
+        window.fbWatchLedger((ledgerList) => {
+          if (Array.isArray(ledgerList) && ledgerList.length) {
+            state.ledger = ledgerList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (typeof renderAdmin === "function") renderAdmin();
+          }
+        });
+      }
+    }
+
+    initRealtimeSync();
 
     let mapaCliente = null;
     let pinCliente = null;
