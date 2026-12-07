@@ -336,13 +336,13 @@
       <div id="ledger-list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;max-width:100%;"></div>
     </div>
   </section>
-  <section id="view-delivery" class="container hidden">
+  <section id="view-delivery" class="container hidden staff-only" data-staff-only="true">
     <div class="panel-box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
         <div>
           <h2 style="font-size:22px;font-weight:900;">APP <span style="color:#facc15;">DELIVERY GPS</span></h2>
           <p style="font-size:12px;color:#a3a3a3;">Seguimiento de ubicación en tiempo real para repartos.</p>
-  </div>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;max-width:100%;">
           <button type="button" class="btn-green" onclick="startRealGps()">Activar GPS Real</button>
           <button type="button" id="btn-sim" class="btn-gold" onclick="toggleSimGps()">Simular Ruta</button>
@@ -364,7 +364,6 @@
           <p style="font-size:12px;color:#a3a3a3;">No hay envíos pendientes en este momento.</p>
         </div>
       </div>
-
     </div>
   </section>
 
