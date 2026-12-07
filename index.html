@@ -1032,14 +1032,30 @@ function reproducirSonidoCarrito() {
       simTimer = setInterval(run, 3000);
     }
 
-    function requestRoleAccess(role) {
-      if (state.unlocked[role]) { switchRole(role); return; }
+  function requestRoleAccess(role) {
+      const hasSession =
+        document.body.classList.contains("staff-logged-in") ||
+        Boolean(state.staffAuth?.loggedIn);
+
+      if (hasSession && state.unlocked?.[role]) {
+        switchRole(role);
+        return;
+      }
+
       state.pendingRole = role;
-      document.getElementById("login-title").textContent = CREDS[role].title;
-      document.getElementById("log-user").value = "";
-      document.getElementById("log-pass").value = "";
-      document.getElementById("log-err").classList.add("hidden");
-      document.getElementById("login-modal").classList.remove("hidden");
+      const titleEl = document.getElementById("login-title");
+      const userEl = document.getElementById("log-user");
+      const passEl = document.getElementById("log-pass");
+      const errEl = document.getElementById("log-err");
+      const modalEl = document.getElementById("login-modal");
+
+      if (titleEl && typeof CREDS !== "undefined" && CREDS[role]) {
+        titleEl.textContent = CREDS[role].title;
+      }
+      if (userEl) userEl.value = "";
+      if (passEl) passEl.value = "";
+      if (errEl) errEl.classList.add("hidden");
+      if (modalEl) modalEl.classList.remove("hidden");
     }
     function closeLoginModal() { document.getElementById("login-modal").classList.add("hidden"); }
 function submitLogin(e) {
