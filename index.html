@@ -890,51 +890,23 @@ function usarUbicacionActual() {
       const lng = pos.coords.longitude;
       guardarCoordenadasYDireccion(lat, lng);
 
+      const box = document.getElementById("cliente-mapa-box");
       const mapaDiv = document.getElementById("cliente-mapa");
-      if (mapaDiv && mapaDiv.dataset.cargado) {
-        const p = window.location.protocol + "//";
-        const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&t=k&z=17&output=embed";
-        const iframe = mapaDiv.querySelector("iframe");
-        if (iframe) iframe.src = urlMapa;
-      }
+      box.style.display = "block";
+
+      const p = window.location.protocol + "//";
+      const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
+      mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
     },
     () => {
       inputDir.value = "";
-      alert("No pudimos acceder a tu ubicación. Revisá que el GPS esté activado o elegila en el mapa.");
+      alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );
 }
 
-function toggleMapaCliente() {
-  const box = document.getElementById("cliente-mapa-box");
-  const visible = box.style.display === "block";
-  box.style.display = visible ? "none" : "block";
-
-  if (!visible) {
-    const mapaDiv = document.getElementById("cliente-mapa");
-    if (!mapaDiv.dataset.cargado) {
-      mapaDiv.dataset.cargado = "1";
-      const p = window.location.protocol + "//";
-      const latIni = -38.9675;
-      const lngIni = -68.1278;
-      const urlMapa = p + "maps." + "google." + "com/maps?q=" + latIni + "," + lngIni + "&z=15&output=embed";
-
-      mapaDiv.innerHTML = `
-        <div style="position:relative; width:100%; height:100%;">
-          <iframe 
-            width="100%" 
-            height="100%" 
-            frameborder="0" 
-            style="border:0; display:block;"
-            src="${urlMapa}">
-          </iframe>
-        </div>
-      `;
-    }
-  }
-}
-
   </script>
 </body>
 </html>
+
