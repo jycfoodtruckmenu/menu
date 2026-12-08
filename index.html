@@ -1345,7 +1345,7 @@ function getStatusLabel(status) {
       if (typeof loadState === "function") {
         loadState();
       }
-  const etaEl = document.getElementById("eta-display");
+ const etaEl = document.getElementById("eta-display");
       if (etaEl) etaEl.textContent = state.eta;
       const truckEtaEl = document.getElementById("truck-eta");
       if (truckEtaEl) truckEtaEl.value = String(state.eta);
@@ -1412,7 +1412,11 @@ function getStatusLabel(status) {
       }
     }
 
-    initRealtimeSync();
+    if (document.readyState === "complete") {
+      initRealtimeSync();
+    } else {
+      window.addEventListener("load", initRealtimeSync);
+    }
 
     let mapaCliente = null;
     let pinCliente = null;
