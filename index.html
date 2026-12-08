@@ -889,9 +889,17 @@ state.cart = [];
   if (typeof renderMenu === "function") renderMenu();
   if (typeof renderOrdersPanels === "function") renderOrdersPanels();
   if (typeof renderClientStatus === "function") renderClientStatus();
+
+  const tracker = document.getElementById("client-order-tracker");
+  if (tracker) {
+    tracker.classList.remove("hidden");
+    tracker.style.display = "block";
+    tracker.style.scrollMarginTop = "84px";
+    tracker.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   toast("¡Pedido enviado al panel del local!");
 }
-
 
     function assignOrderDelivery(id, driverVal) {
       const ord = (state.orders || []).find(o => o.id === id);
