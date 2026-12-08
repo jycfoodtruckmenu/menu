@@ -1197,6 +1197,32 @@ state.cart = [];
       toast("Pedido archivado");
     }
 
+   function getOrderCode(order) {
+      if (order && order.code) return order.code;
+      const base = String((order && order.id) || Math.floor(100 + Math.random() * 899))
+        .replace(/[^a-zA-Z0-9]/g, "")
+        .toUpperCase()
+        .slice(-3)
+        .padStart(3, "7");
+      const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const suffix = letters[base.charCodeAt(0) % letters.length];
+      const code = `JC-${base}${suffix}`;
+      if (order) order.code = code;
+      return code;
+    }
+
+    function copyClientTrackingLink(orderId) {
+      const orders = (typeof state !== "undefined" && state.orders) ? state.orders : [];
+      const order = orders.find(o => String(o.id) === String(orderId));
+      const code = getOrderCode(order);
+      const baseUrl = window.location.href.split("#")[0].split("?")[0];
+      const link = `${baseUrl}?seguimiento=${encodeURIComponent(code)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(() => {});
+      }
+      alert("Link copiado: " + link);
+    }
+
     function renderOrdersPanels() {
       const orders = state.orders || [];
       const activos = orders.filter(o => o.status !== "entregado");
@@ -1208,11 +1234,13 @@ state.cart = [];
         if (!orders.length) {
           adminBox.innerHTML = `<p style="font-size:12px;color:#a3a3a3;">Todavía no hay pedidos cargados.</p>`;
         } else {
-          adminBox.innerHTML = orders.map(o => `
+          adminBox.innerHTML = orders.map(o => {
+            const code = getOrderCode(o);
+            return `
             <div style="background:#171717;border:1px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:10px;padding:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                 <div>
-                  <strong style="font-size:14px;color:#fff;">${o.name}</strong>
+                  <strong style="font-size:14px;color:#fff;">Pedido ${code} · ${o.name}</strong>
                   <span style="font-size:11px;color:#a3a3a3;"> • ${o.time} hs • ${o.phone}</span>
                 </div>
                 <button type="button" onclick="toggleOrderPaid('${o.id}')" style="background:${o.paid ? "#059669" : "#d97706"};color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">
@@ -1231,12 +1259,17 @@ state.cart = [];
                   <option value="camino" ${o.status === "camino" ? "selected" : ""}>🛵 En camino</option>
                   <option value="entregado" ${o.status === "entregado" ? "selected" : ""}>✅ Entregado</option>
                 </select>
-                <button type="button" onclick="deleteOrder('${o.id}')" style="background:#3f3f46;color:#d4d4d8;border:none;padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;">Borrar</button>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button type="button" onclick="copyClientTrackingLink('${o.id}')" style="background:#1e3a8a;color:#dbeafe;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🔗 Link cliente</button>
+                  <button type="button" onclick="deleteOrder('${o.id}')" style="background:#3f3f46;color:#d4d4d8;border:none;padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;">Borrar</button>
+                </div>
               </div>
             </div>
-          `).join("");
+          `;
+          }).join("");
         }
       }
+    }
 
       const delivBox = document.getElementById("delivery-orders-list");
       if (delivBox) {
