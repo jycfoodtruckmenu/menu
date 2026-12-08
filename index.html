@@ -1223,7 +1223,7 @@ state.cart = [];
       alert("Link copiado: " + link);
     }
 
-    function renderOrdersPanels() {
+  function renderOrdersPanels() {
       const orders = state.orders || [];
       const activos = orders.filter(o => o.status !== "entregado");
       const badge = document.getElementById("orders-count-badge");
@@ -1269,7 +1269,6 @@ state.cart = [];
           }).join("");
         }
       }
-    }
 
       const delivBox = document.getElementById("delivery-orders-list");
       if (delivBox) {
@@ -1282,7 +1281,7 @@ state.cart = [];
               <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
                 ${o.paid ? "✅ PAGADO (NO COBRAR)" : `⏳ PENDIENTE: COBRAR ${fmt(o.total)}`}
               </div>
-              <strong style="font-size:15px;color:#fff;display:block;">${o.name} (${o.phone})</strong>
+              <strong style="font-size:15px;color:#fff;display:block;">Pedido ${getOrderCode(o)} · ${o.name} (${o.phone})</strong>
               <p style="font-size:13px;color:#e5e5e5;margin:4px 0;">📍 ${o.addr}</p>
               <p style="font-size:12px;color:#a3a3a3;margin-bottom:8px;">${(o.items || []).join(" • ")}</p>
               ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
@@ -1296,8 +1295,7 @@ state.cart = [];
       }
     }
 
-
-function getStatusLabel(status) {
+    function getStatusLabel(status) {
       const map = {
         pendiente: "🕒 Pendiente de confirmación",
         cocina: "👨‍🍳 En cocina",
@@ -1373,9 +1371,10 @@ function getStatusLabel(status) {
         return;
       }
 
+      const lastCode = getOrderCode(lastOrder);
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong style="font-size:13px;color:#fff;">Tu último pedido — ${lastOrder.name}</strong>
+          <strong style="font-size:13px;color:#fff;">Pedido ${lastCode} — ${lastOrder.name}</strong>
           <span style="font-size:12px;font-weight:700;color:${lastOrder.status === "entregado" ? "#34d399" : "#38bdf8"};">${getStatusLabel(lastOrder.status)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d4d4d8;">
@@ -1385,11 +1384,12 @@ function getStatusLabel(status) {
         ${gpsHtml}
       `;
     }
+
     function refreshAllViewsFromStorage() {
       if (typeof loadState === "function") {
         loadState();
       }
- const etaEl = document.getElementById("eta-display");
+      const etaEl = document.getElementById("eta-display");
       if (etaEl) etaEl.textContent = state.eta;
       const truckEtaEl = document.getElementById("truck-eta");
       if (truckEtaEl) truckEtaEl.value = String(state.eta);
