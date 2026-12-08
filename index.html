@@ -1600,7 +1600,8 @@ function getStatusLabel(status) {
       }
 
       const targetOrder = findTrackedOrder();
-      const gps = state.deliveryGps;
+      const gps = state.
+       deliveryGps;
       const mapsUrl = gps && !Number.isNaN(gps.lat) && !Number.isNaN(gps.lng)
         ? `${window.location.protocol}//www.google.com/maps?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`
         : "";
@@ -1705,6 +1706,8 @@ function getStatusLabel(status) {
           state.orders = Array.isArray(ordersList)
             ? ordersList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
             : [];
+     javascript
+          : [];
           if (typeof renderOrdersPanels === "function") renderOrdersPanels();
           if (typeof renderClientStatus === "function") renderClientStatus();
         });
