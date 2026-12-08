@@ -1295,15 +1295,26 @@ state.cart = [];
       }
     }
 
-  function getStatusLabel(status) {
-      const map = {
+function getStatusLabel(status, order = null) {
+      const isPickup = order && order.mode === "pickup";
+      if (isPickup) {
+        const pickupMap = {
+          pendiente: "🕒 Recibido",
+          cocina: "👨‍🍳 En preparación",
+          listo: "📦 Listo para retirar en el local",
+          camino: "📦 Listo para retirar en el local",
+          entregado: "✅ Retirado · ¡Gracias! Que lo disfrutes."
+        };
+        return pickupMap[status] || "🕒 Recibido";
+      }
+      const deliveryMap = {
         pendiente: "🕒 Recibido",
         cocina: "👨‍🍳 En preparación",
         listo: "👨‍🍳 En preparación (listo para salir)",
         camino: "🛵 En camino",
         entregado: "✅ Entregado · ¡Gracias! Que lo disfrutes."
       };
-      return map[status] || "🕒 Recibido";
+      return deliveryMap[status] || "🕒 Recibido";
     }
 
     function getStepIndex(status) {
@@ -1329,9 +1340,13 @@ state.cart = [];
       return (myId ? orders.find(o => Number(o.id) === myId) : null) || orders[0] || null;
     }
 
-    function renderStepsBar(status) {
-      const steps = ["Recibido", "En preparación", "En camino", "Entregado"];
-      const activeIdx = getStepIndex(status);
+    function renderStepsBar(status, order = null) {
+      const isPickup = order && order.mode === "pickup";
+      const steps = isPickup
+        ? ["Recibido", "En preparación", "Listo para retirar", "Retirado"]
+        : ["Recibido", "En preparación", "En camino", "Entregado"];
+      let activeIdx = getStepIndex(status);
+      if (isPickup && status === "listo") activeIdx = 2;
       return `
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
           ${steps.map((label, idx) => {
