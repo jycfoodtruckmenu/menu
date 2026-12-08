@@ -873,36 +873,15 @@ function reproducirSonidoCarrito() {
     window.fbAddLedger(movimientoCaja).catch(() => {});
   }
 
-  state.cart = [];
+state.cart = [];
+  saveState();
   if (typeof renderCart === "function") renderCart();
   if (typeof renderMenu === "function") renderMenu();
   if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+  if (typeof renderClientStatus === "function") renderClientStatus();
   toast("¡Pedido enviado al panel del local!");
 }
 
-      saveState();
-      if (typeof renderOrdersPanels === "function") renderOrdersPanels();
-      if (typeof renderClientStatus === "function") renderClientStatus();
-
-      const lines = [
-        `*PEDIDO J & C FOOD TRUCK*`,
-        `Cliente: ${name} (${phone})`,
-        state.mode === "delivery" ? `Envío a: ${addr}` : `Retiro en el Local`,
-        coords ? `Ubicación GPS: ${coords}` : "",
-        ``,
-        ...state.cart.map(i => `• ${i.qty}x ${i.name} (${fmt(i.price * i.qty)})`),
-        ``,
-        `Subtotal: ${fmt(sub)}`,
-        disc > 0 ? `Descuento (${state.discPct}%): -${fmt(disc)}` : "",
-        `Envío: ${fmt(ship)}`,
-        `*TOTAL: ${fmt(total)}*`,
-        `Pago: ${state.pay === "cash" ? "Efectivo" : state.pay === "transfer" ? "Transferencia (jycpizzas10)" : "Mixto (Transf. jycpizzas10 + Efectivo)"}`,
-        notes ? `Notas: ${notes}` : ""
-      ].filter(Boolean).join("\n");
-
-      const p = window.location.protocol + "//";
-      window.open(`${p}wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`, "_blank");
-    }
 
     function assignOrderDelivery(id, driverVal) {
       const ord = (state.orders || []).find(o => o.id === id);
