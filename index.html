@@ -1506,7 +1506,161 @@ state.cart = [];
       renderPromo();
       renderCats();
       renderMenu();
- renderCart();
+function getStatusLabel(status) {
+      const map = {
+        pendiente: "🕒 Recibido",
+        cocina: "👨‍🍳 En preparación",
+        listo: "👨‍🍳 En preparación (listo para salir)",
+        camino: "🛵 En camino",
+        entregado: "✅ Entregado · ¡Gracias! Que lo disfrutes."
+      };
+      return map[status] || "🕒 Recibido";
+    }
+
+    function getStepIndex(status) {
+      if (status === "entregado") return 3;
+      if (status === "camino") return 2;
+      if (status === "cocina" || status === "listo") return 1;
+      return 0;
+    }
+
+    function findTrackedOrder() {
+      const orders = state.orders || [];
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
+        if (codeParam) {
+          const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
+          if (byCode) return byCode;
+        }
+      } catch {}
+
+      let myId = null;
+      try { myId = Number(localStorage.getItem("jc_last_order_id") || 0) || null; } catch {}
+      return (myId ? orders.find(o => Number(o.id) === myId) : null) || orders[0] || null;
+    }
+
+    function renderStepsBar(status) {
+      const steps = ["Recibido", "En preparación", "En camino", "Entregado"];
+      const activeIdx = getStepIndex(status);
+      return `
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
+          ${steps.map((label, idx) => {
+            const doneOrCurrent = idx <= activeIdx;
+            const isCurrent = idx === activeIdx;
+            return `
+              <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
+                <div style="height:4px;border-radius:999px;background:${doneOrCurrent ? "#facc15" : "#2b2b2b"};"></div>
+                <span style="font-size:11px;line-height:1.25;color:${isCurrent ? "#fde047" : doneOrCurrent ? "#e5e5e5" : "#737373"};font-weight:${isCurrent ? "800" : "600"};overflow-wrap:anywhere;">
+                  ${label}
+                </span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
+      state.deliveryGps = {
+        lat: Number(lat),
+        lng: Number(lng),
+        status: statusText || "GPS Activo",
+        detail: detailText || "",
+        updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      saveState();
+      renderClientStatus();
+    }
+
+    if (typeof setGps === "function") {
+      const _setGpsOriginal = setGps;
+      setGps = function(lat, lng, statusText, detailText) {
+        _setGpsOriginal(lat, lng, statusText, detailText);
+        syncDeliveryGpsToClient(lat, lng, statusText, detailText);
+      };
+    }
+
+    function renderClientStatus() {
+      document.querySelectorAll("[data-eta]").forEach(el => {
+        el.textContent = `${state.eta} min`;
+      });
+      const etaDirecto = document.getElementById("client-eta");
+      if (etaDirecto) etaDirecto.textContent = `${state.eta} min`;
+
+      const viewClient = document.getElementById("view-client");
+      if (!viewClient) return;
+
+      let box = document.getElementById("client-order-tracker");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "client-order-tracker";
+        box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:rgba(15,15,15,0.95);border:1px solid rgba(250,204,21,0.35);";
+        viewClient.prepend(box);
+      }
+
+      const targetOrder = findTrackedOrder();
+      const gps = state.deliveryGps;
+      const mapsUrl = gps && !Number.isNaN(gps.lat) && !Number.isNaN(gps.lng)
+        ? `${window.location.protocol}//www.google.com/maps?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`
+        : "";
+
+      const gpsHtml = mapsUrl
+        ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #262626;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+             <span style="color:#a3a3a3;">🛵 Reparto: <strong style="color:#e5e5e5;">${gps.status}</strong>${gps.detail ? ` — ${gps.detail}` : ""} (${gps.updatedAt})</span>
+             <a href="${mapsUrl}" target="_blank" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a>
+           </div>`
+        : "";
+
+      if (!targetOrder) {
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span>
+            <strong style="font-size:13px;color:#facc15;">${state.eta} min</strong>
+          </div>
+          ${gpsHtml}
+        `;
+        return;
+      }
+
+      const orderCode = getOrderCode(targetOrder);
+      const isDelivered = targetOrder.status === "entregado";
+      const closedNotice = isDelivered
+        ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">
+             ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
+           </div>`
+        : "";
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:15px;color:#fff;">Pedido ${orderCode}</strong>
+            <span style="font-size:12px;color:#a3a3a3;">· ${targetOrder.name}</span>
+          </div>
+          <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status)}</span>
+        </div>
+        ${renderStepsBar(targetOrder.status)}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d4d4d8;">
+          <span>Total: <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</span>
+          <span>Demora aprox.: <strong style="color:#fde047;">${state.eta} min</strong></span>
+        </div>
+        ${closedNotice}
+        ${gpsHtml}
+      `;
+    }
+
+    function refreshAllViewsFromStorage() {
+      if (typeof loadState === "function") {
+        loadState();
+      }
+      const etaEl = document.getElementById("eta-display");
+      if (etaEl) etaEl.textContent = state.eta;
+      const truckEtaEl = document.getElementById("truck-eta");
+      if (truckEtaEl) truckEtaEl.value = String(state.eta);
+      renderPromo();
+      renderCats();
+      renderMenu();
+      renderCart();
       renderOrdersPanels();
       renderClientStatus();
       if (typeof renderAdmin === "function") {
@@ -1581,7 +1735,6 @@ state.cart = [];
       document.getElementById("cust-coords").value = linkMaps;
       const inputDir = document.getElementById("cust-address");
       inputDir.value = "Buscando dirección...";
-
       const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lng;
       fetch(urlGeo)
         .then(r => r.json())
@@ -1604,17 +1757,14 @@ state.cart = [];
       }
       const inputDir = document.getElementById("cust-address");
       inputDir.value = "Obteniendo ubicación GPS...";
-
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
           guardarCoordenadasYDireccion(lat, lng);
-
           const box = document.getElementById("cliente-mapa-box");
           const mapaDiv = document.getElementById("cliente-mapa");
           box.style.display = "block";
-
           const p = window.location.protocol + "//";
           const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
           mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
@@ -1626,7 +1776,6 @@ state.cart = [];
         { enableHighAccuracy: true, timeout: 10000 }
       );
     }
-
   </script>
 </body>
 </html>
