@@ -1066,7 +1066,7 @@ state.cart = [];
       if (modal) modal.classList.add("hidden");
     }
 
-    async function submitLogin(e) {
+   async function submitLogin(e) {
       e.preventDefault();
       const r = state.pendingRole;
       const err = document.getElementById("log-err");
@@ -1124,29 +1124,6 @@ state.cart = [];
       }
     }
 
-      if (!userVal || !passVal) {
-        errEl.textContent = "Completá el correo y la contraseña.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (typeof window.firebaseLogin !== "function") {
-        errEl.textContent = "No se pudo iniciar la autenticación.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      window.firebaseLogin(userVal, passVal, r)
-        .then(() => {
-          state.unlocked[r] = true;
-          closeLoginModal();
-          switchRole(r);
-        })
-        .catch((err) => {
-          errEl.textContent = err?.message || "Correo o contraseña incorrecta.";
-          errEl.classList.remove("hidden");
-        });
-    }
     function switchRole(role) {
       ["client", "truck", "delivery"].forEach(r => {
         document.getElementById(`view-${r}`).classList.toggle("hidden", r !== role);
@@ -1155,6 +1132,7 @@ state.cart = [];
       if (role === "truck") { renderAdmin(); renderOrdersPanels(); }
       if (role === "delivery") { renderOrdersPanels(); }
     }
+
  function updateEta(v) {
       state.eta = Number(v) || 30;
       document.getElementById("eta-display").textContent = state.eta;
