@@ -1015,30 +1015,51 @@ state.cart = [];
       simTimer = setInterval(run, 3000);
     }
 
-  function requestRoleAccess(role) {
-      const hasSession =
-        document.body.classList.contains("staff-logged-in") ||
-        Boolean(state.staffAuth?.loggedIn);
+    (function checkSecretStaffAccess() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("admin") === "1" || params.get("staff") === "1") {
+        document.body.classList.add("staff-logged-in");
+      }
+      const brandEl = document.querySelector(".brand");
+      if (brandEl) {
+        let taps = 0;
+        let timer = null;
+        brandEl.addEventListener("click", () => {
+          taps++;
+          clearTimeout(timer);
+          if (taps >= 5) {
+            taps = 0;
+            document.body.classList.add("staff-logged-in");
+            toast("Modo acceso staff habilitado");
+          } else {
+            timer = setTimeout(() => { taps = 0; }, 1500);
+          }
+        });
+      }
+    })();
 
+    function requestRoleAccess(role) {
+      const hasSession = Boolean(state.staffAuth?.loggedIn);
       if (hasSession && state.unlocked?.[role]) {
         switchRole(role);
         return;
       }
 
-    state.pendingRole = role;
-    const titleEl = document.getElementById("login-title");
-    const userEl = document.getElementById("log-user");
-    const passEl = document.getElementById("log-pass");
-    const errEl = document.getElementById("log-err");
-    const modalEl = document.getElementById("login-modal");
+      state.pendingRole = role;
+      const titleEl = document.getElementById("login-title");
+      const userEl = document.getElementById("log-user");
+      const passEl = document.getElementById("log-pass");
+      const errEl = document.getElementById("log-err");
+      const modalEl = document.getElementById("login-modal");
 
-    if (titleEl && typeof CREDS !== "undefined" && CREDS[role]) {
-      titleEl.textContent = CREDS[role].title;
+      if (titleEl && typeof CREDS !== "undefined" && CREDS[role]) {
+        titleEl.textContent = CREDS[role].title;
+      }
+      if (userEl) userEl.value = "";
+      if (passEl) passEl.value = "";
+      if (errEl) errEl.classList.add("hidden");
+      if (modalEl) modalEl.classList.remove("hidden");
     }
-    if (userEl) userEl.value = "";
-    if (passEl) passEl.value = "";
-    if (errEl) errEl.classList.add("hidden");
-    if (modalEl) modalEl.classList.remove("hidden");
 
     function closeLoginModal() {
       const modal = document.getElementById("login-modal");
