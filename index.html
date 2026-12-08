@@ -1457,54 +1457,7 @@ state.cart = [];
       }
     }
 
-    function getStepIndex(status) {
-      if (status === "entregado") return 3;
-      if (status === "camino") return 2;
-      if (status === "cocina" || status === "listo") return 1;
-      return 0;
-    }
-
-    function findTrackedOrder() {
-      const orders = state.orders || [];
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
-        if (codeParam) {
-          const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
-          if (byCode) return byCode;
-        }
-      } catch {}
-
-      let myId = null;
-      try { myId = Number(localStorage.getItem("jc_last_order_id") || 0) || null; } catch {}
-      return (myId ? orders.find(o => Number(o.id) === myId) : null) || orders[0] || null;
-    }
-
-    function renderStepsBar(status) {
-      const steps = ["Recibido", "En preparación", "En camino", "Entregado"];
-      const activeIdx = getStepIndex(status);
-      return `
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
-          ${steps.map((label, idx) => {
-            const doneOrCurrent = idx <= activeIdx;
-            const isCurrent = idx === activeIdx;
-            return `
-              <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
-                <div style="height:4px;border-radius:999px;background:${doneOrCurrent ? "#facc15" : "#2b2b2b"};"></div>
-                <span style="font-size:11px;line-height:1.25;color:${isCurrent ? "#fde047" : doneOrCurrent ? "#e5e5e5" : "#737373"};font-weight:${isCurrent ? "800" : "600"};overflow-wrap:anywhere;">
-                  ${label}
-                </span>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
-    }
-
-    function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
-      state.deliveryGps = {
-        lat: Number(lat),
-        lng: Number(lng),
+  
         status: statusText || "GPS Activo",
         detail: detailText || "",
         updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
