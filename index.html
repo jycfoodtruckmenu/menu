@@ -1597,11 +1597,10 @@ function getStatusLabel(status) {
         box.id = "client-order-tracker";
         box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:rgba(15,15,15,0.95);border:1px solid rgba(250,204,21,0.35);";
         viewClient.prepend(box);
-      }
+}
 
       const targetOrder = findTrackedOrder();
-      const gps = state.
-       deliveryGps;
+      const gps = state.deliveryGps;
       const mapsUrl = gps && !Number.isNaN(gps.lat) && !Number.isNaN(gps.lng)
         ? `${window.location.protocol}//www.google.com/maps?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`
         : "";
@@ -1628,7 +1627,7 @@ function getStatusLabel(status) {
       const isDelivered = targetOrder.status === "entregado";
       const closedNotice = isDelivered
         ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">
-             ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
+        ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
            </div>`
         : "";
 
