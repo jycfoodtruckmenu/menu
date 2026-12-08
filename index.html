@@ -675,6 +675,29 @@ function reproducirSonidoCarrito() {
     oscilador.stop(audioCtx.currentTime + 0.25);
   } catch (e) {}
 }
+  const _defaultDocTitle = document.title;
+    let _titleBlinkTimer = null;
+
+    function alertarPestanaPedido(status = "") {
+      try {
+        const msg = status === "entregado"
+          ? "✅ ¡Pedido entregado! - J & C FOOD TRUCK"
+          : "🔔 ¡Pedido actualizado! - J & C FOOD TRUCK";
+        document.title = msg;
+        clearInterval(_titleBlinkTimer);
+        let alt = false;
+        _titleBlinkTimer = setInterval(() => {
+          document.title = alt ? msg : _defaultDocTitle;
+          alt = !alt;
+        }, 1200);
+      } catch (e) {}
+    }
+
+    function restaurarTituloPestana() {
+      clearInterval(_titleBlinkTimer);
+      _titleBlinkTimer = null;
+      document.title = _defaultDocTitle;
+    } 
 function reproducirSonidoEstado(status = "") {
       try {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1456,6 +1479,12 @@ function getStatusLabel(status, order = null) {
 const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
     if (window._lastTrackedStatus && window._lastTrackedStatus !== _prevStatusKey && window._lastTrackedStatus.startsWith(`${targetOrder.id}:`)) {
       reproducirSonidoEstado(targetOrder.status);
+     if (document.hidden) alertarPestanaPedido(targetOrder.status);
+     document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        restaurarTituloPestana();
+      }
+    });
     }
     window._lastTrackedStatus = _prevStatusKey;
       box.innerHTML = `
