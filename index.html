@@ -1076,7 +1076,7 @@ state.cart = [];
       if (modal) modal.classList.add("hidden");
     }
 
-   async function submitLogin(e) {
+  async function submitLogin(e) {
       e.preventDefault();
       const r = state.pendingRole;
       const err = document.getElementById("log-err");
@@ -1106,25 +1106,26 @@ state.cart = [];
           throw new Error("La autenticación de Firebase no está lista.");
         }
 
-        const user = await window.firebaseLogin(userVal, passVal, r);
+        const roleFromFirebase = await window.firebaseLogin(userVal, passVal, r);
+        const esDueno = roleFromFirebase === "owner" || userVal.toLowerCase() === "jbordon079@gmail.com";
 
         state.staffAuth = {
           loggedIn: true,
-          uid: user?.uid || "",
-          email: user?.email || userVal
+          role: esDueno ? "owner" : "delivery",
+          email: userVal
         };
         state.unlocked = state.unlocked || {};
-        state.unlocked[r] = true;
-        if (r === "truck") {
-          state.unlocked.delivery = true;
-        }
+        state.unlocked.truck = esDueno;
+        state.unlocked.delivery = true;
 
         document.body.classList.add("staff-logged-in");
         document.body.classList.remove("client-only");
+        const tabTruck = document.getElementById("tab-truck");
+        if (tabTruck) tabTruck.style.setProperty("display", esDueno ? "inline-flex" : "none", "important");
         if (typeof saveState === "function") saveState();
 
         closeLoginModal();
-        switchRole(r);
+        switchRole(esDueno ? r : "delivery");
         if (typeof toast === "function") toast("Sesión iniciada");
       } catch (loginErr) {
         if (err) {
