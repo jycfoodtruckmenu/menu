@@ -1152,10 +1152,13 @@ state.cart = [];
       toast(`Demora: ${state.eta} min`);
     }
 
-    function toggleOrderPaid(id) {
-      const ord = (state.orders || []).find(o => o.id === id);
+       function toggleOrderPaid(id) {
+      const ord = (state.orders || []).find(o => String(o.id) === String(id));
       if (!ord) return;
       ord.paid = !ord.paid;
+      if (typeof window.fbUpdateOrder === "function") {
+        window.fbUpdateOrder(ord.id, { paid: ord.paid }).catch(() => {});
+      }
       saveState();
       renderOrdersPanels();
       renderClientStatus();
@@ -1163,9 +1166,12 @@ state.cart = [];
     }
 
     function changeOrderStatus(id, newStatus) {
-      const ord = (state.orders || []).find(o => o.id === id);
+      const ord = (state.orders || []).find(o => String(o.id) === String(id));
       if (!ord) return;
       ord.status = newStatus;
+      if (typeof window.fbUpdateOrder === "function") {
+        window.fbUpdateOrder(ord.id, { status: ord.status }).catch(() => {});
+      }
       saveState();
       renderOrdersPanels();
       renderClientStatus();
@@ -1173,7 +1179,10 @@ state.cart = [];
     }
 
     function deleteOrder(id) {
-      state.orders = (state.orders || []).filter(o => o.id !== id);
+      state.orders = (state.orders || []).filter(o => String(o.id) !== String(id));
+      if (typeof window.fbUpdateOrder === "function") {
+        window.fbUpdateOrder(id, null).catch(() => {});
+      }
       saveState();
       renderOrdersPanels();
       renderClientStatus();
@@ -1198,23 +1207,23 @@ state.cart = [];
                   <strong style="font-size:14px;color:#fff;">${o.name}</strong>
                   <span style="font-size:11px;color:#a3a3a3;"> • ${o.time} hs • ${o.phone}</span>
                 </div>
-                <button type="button" onclick="toggleOrderPaid(${o.id})" style="background:${o.paid ? "#059669" : "#d97706"};color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">
+                <button type="button" onclick="toggleOrderPaid('${o.id}')" style="background:${o.paid ? "#059669" : "#d97706"};color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">
                   ${o.paid ? "✅ PAGADO" : "⏳ PENDIENTE"}
                 </button>
               </div>
-              <p style="font-size:12px;color:#e5e5e5;margin-bottom:4px;">${o.items.join(" • ")}</p>
+              <p style="font-size:12px;color:#e5e5e5;margin-bottom:4px;">${(o.items || []).join(" • ")}</p>
               <p style="font-size:12px;color:#facc15;font-weight:700;margin-bottom:4px;">Total: ${fmt(o.total)} (${o.pay === "cash" ? "Efectivo" : o.pay === "transfer" ? "Transf." : "Mixto"})</p>
               <p style="font-size:12px;color:#a3a3a3;margin-bottom:8px;">📍 ${o.addr} ${o.coords ? `<a href="${o.coords}" target="_blank" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
               ${o.notes ? `<p style="font-size:11px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <select onchange="changeOrderStatus(${o.id}, this.value)" class="input" style="width:auto;padding:5px 8px;font-size:12px;">
+                <select onchange="changeOrderStatus('${o.id}', this.value)" class="input" style="width:auto;padding:5px 8px;font-size:12px;">
                   <option value="pendiente" ${o.status === "pendiente" ? "selected" : ""}>🕒 Pendiente</option>
                   <option value="cocina" ${o.status === "cocina" ? "selected" : ""}>👨‍🍳 En cocina</option>
                   <option value="listo" ${o.status === "listo" ? "selected" : ""}>📦 Listo para retirar</option>
                   <option value="camino" ${o.status === "camino" ? "selected" : ""}>🛵 En camino</option>
                   <option value="entregado" ${o.status === "entregado" ? "selected" : ""}>✅ Entregado</option>
                 </select>
-                <button type="button" onclick="deleteOrder(${o.id})" style="background:#3f3f46;color:#d4d4d8;border:none;padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;">Borrar</button>
+                <button type="button" onclick="deleteOrder('${o.id}')" style="background:#3f3f46;color:#d4d4d8;border:none;padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;">Borrar</button>
               </div>
             </div>
           `).join("");
@@ -1234,17 +1243,18 @@ state.cart = [];
               </div>
               <strong style="font-size:15px;color:#fff;display:block;">${o.name} (${o.phone})</strong>
               <p style="font-size:13px;color:#e5e5e5;margin:4px 0;">📍 ${o.addr}</p>
-              <p style="font-size:12px;color:#a3a3a3;margin-bottom:8px;">${o.items.join(" • ")}</p>
+              <p style="font-size:12px;color:#a3a3a3;margin-bottom:8px;">${(o.items || []).join(" • ")}</p>
               ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 ${o.coords ? `<a href="${o.coords}" target="_blank" style="flex:1;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS del cliente</a>` : ""}
-                <button type="button" onclick="changeOrderStatus(${o.id}, 'entregado')" style="flex:1;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Marcar Entregado</button>
+                <button type="button" onclick="changeOrderStatus('${o.id}', 'entregado')" style="flex:1;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Marcar Entregado</button>
               </div>
             </div>
           `).join("");
         }
       }
     }
+
 
 function getStatusLabel(status) {
       const map = {
