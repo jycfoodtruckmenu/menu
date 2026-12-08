@@ -675,7 +675,26 @@ function reproducirSonidoCarrito() {
     oscilador.stop(audioCtx.currentTime + 0.25);
   } catch (e) {}
 }
-
+function reproducirSonidoEstado(status = "") {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ahora = audioCtx.currentTime;
+        const notas = status === "entregado" ? [523.25, 659.25, 783.99] : [659.25, 880];
+        notas.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          const t0 = ahora + idx * 0.11;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.14, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.24);
+        });
+      } catch (e) {}
+    }
     function addProd(id) {
       reproducirSonidoCarrito();
 
