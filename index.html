@@ -1453,7 +1453,11 @@ function getStatusLabel(status, order = null) {
              ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
            </div>`
         : "";
-
+const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
+    if (window._lastTrackedStatus && window._lastTrackedStatus !== _prevStatusKey && window._lastTrackedStatus.startsWith(`${targetOrder.id}:`)) {
+      reproducirSonidoEstado(targetOrder.status);
+    }
+    window._lastTrackedStatus = _prevStatusKey;
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <div>
