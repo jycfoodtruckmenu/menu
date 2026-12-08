@@ -97,7 +97,7 @@
     .prod-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #222; min-width: 0; max-width: 100%; }
     .price { font-size: 17px; font-weight: 900; color: var(--gold); }
     .cart-card { background: rgba(15, 15, 15, 0.96); border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 18px; padding: 18px; position: sticky; top: 82px; width: 100%; max-width: 100%; min-width: 0; }
-    .cart-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #262626; margin-bottom: 12px; }
+   .cart-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #262626; margin-bottom: 12px; }
     .pill-gold { background: var(--gold); color: #000; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 99px; }
     .cart-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; min-width: 0; }
     .cart-item { background: #181818; border: 1px solid #2a2a2a; border-radius: 11px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%; }
@@ -115,7 +115,7 @@
     .field { margin-bottom: 10px; min-width: 0; max-width: 100%; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: #d4d4d4; margin-bottom: 4px; }
     .sub-box { background: #171717; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 11px; padding: 10px; margin-bottom: 10px; font-size: 12px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-    .panel-box { background: rgba(15, 15, 15, 0.95); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 18px; padding: 18px; margin-bottom: 18px; width: 100%; max-width: 100%; min-width: 0; }
+    .panel-box { background: rgba(15, 15, 15, 0.95); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 18px; padding: 14px; margin-bottom: 14px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
     .admin-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; max-width: 100%; min-width: 0; }
     .admin-item { background: #171717; border: 1px solid #2a2a2a; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; max-width: 100%; }
     .btn-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
@@ -127,13 +127,22 @@
     [data-staff-only="true"] {
       display: none !important;
     }
-    body.staff-logged-in .staff-only,
-    body.staff-logged-in [data-staff-only="true"] {
+    body.staff-logged-in button.staff-only {
       display: inline-flex !important;
+    }
+    body.staff-logged-in section.staff-only:not(.hidden) {
+      display: block !important;
+      width: 100% !important;
     }
     body.client-only .staff-only,
     body.client-only [data-staff-only="true"] {
       display: none !important;
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .admin-item { flex-direction: column; align-items: stretch; gap: 8px; }
+      .admin-item > div:last-child { justify-content: space-between; width: 100%; }
+      .admin-item input.input { flex: 1; width: auto !important; }
     }
     .prod-top {
       display: flex;
@@ -158,6 +167,7 @@
       box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
     }
   </style>
+
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
