@@ -1441,9 +1441,9 @@ function getStatusLabel(status, order = null) {
             <strong style="font-size:15px;color:#fff;">Pedido ${orderCode}</strong>
             <span style="font-size:12px;color:#a3a3a3;">· ${targetOrder.name}</span>
           </div>
-          <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status)}</span>
+         <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status, targetOrder)}</span>
         </div>
-        ${renderStepsBar(targetOrder.status)}
+        ${renderStepsBar(targetOrder.status, targetOrder)}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d4d4d8;">
           <span>Total: <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</span>
           <span>Demora aprox.: <strong style="color:#fde047;">${state.eta} min</strong></span>
