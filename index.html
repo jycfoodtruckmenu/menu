@@ -802,6 +802,35 @@ function reproducirSonidoEstado(status = "") {
       document.getElementById("tot-final").textContent = fmt(total);
       updateCashPreview();
       updateMixedPreview();
+     const mobBar = document.getElementById("mobile-cart-bar");
+  const mobTotal = document.getElementById("mob-bar-total");
+  const mobCount = document.getElementById("mob-bar-count");
+  if (mobBar && mobTotal && mobCount) {
+    mobTotal.textContent = fmt(total);
+    mobCount.textContent = `${count} ${count === 1 ? "ítem" : "ítems"}`;
+    mobBar.classList.toggle("hidden", count === 0);
+  }
+     function openMobileCartModal() {
+  const modal = document.getElementById("mobile-cart-modal");
+  const body = document.getElementById("mobile-cart-body");
+  const cartCard = document.querySelector("#view-client .cart-card");
+  if (!modal || !body || !cartCard) return;
+  while (cartCard.firstChild) {
+    body.appendChild(cartCard.firstChild);
+  }
+  modal.classList.remove("hidden");
+}
+
+function closeMobileCartModal() {
+  const modal = document.getElementById("mobile-cart-modal");
+  const body = document.getElementById("mobile-cart-body");
+  const cartCard = document.querySelector("#view-client .cart-card");
+  if (!modal || !body || !cartCard) return;
+  while (body.firstChild) {
+    cartCard.appendChild(body.firstChild);
+  }
+  modal.classList.add("hidden");
+}
     }
 
     function setDeliveryMode(m) {
