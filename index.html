@@ -1012,13 +1012,15 @@ function syncModalTrackingView() {
 
 function resetAndCloseOrderModal() {
   clientModalTrackingOrderId = null;
+  const modal = document.getElementById("mobile-cart-modal");
+  if (modal) modal.classList.add("hidden");
   const form = document.querySelector("#view-client .cart-card form");
   if (form) form.reset();
   const mapBox = document.getElementById("cliente-mapa-box");
   if (mapBox) mapBox.style.display = "none";
   setPayMethod("cash");
-  closeMobileCartModal();
-  renderCart();
+  try { closeMobileCartModal(); } catch (err) {}
+  try { renderCart(); } catch (err) {}
 }
 
 function submitOrder(e) {
