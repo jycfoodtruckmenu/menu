@@ -1799,6 +1799,8 @@ function refreshAllViewsFromStorage() {
   if (typeof renderOrdersPanels === "function") renderOrdersPanels();
   renderClientStatus();
   if (typeof renderAdmin === "function") renderAdmin();
+}
+
 window.addEventListener("storage", refreshAllViewsFromStorage);
 
 document.addEventListener("visibilitychange", () => {
@@ -1820,6 +1822,7 @@ function initRealtimeSync() {
       refreshAllViewsFromStorage();
     });
   }
+}
   if (typeof window.fbWatchOrders === "function") {
     window.fbWatchOrders((ordersList) => {
       state.orders = Array.isArray(ordersList)
