@@ -1633,16 +1633,17 @@ function getStatusLabel(status, order = null) {
         box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:rgba(15,15,15,0.95);border:1px solid rgba(250,204,21,0.35);";
         viewClient.prepend(box);
       }
-      const targetOrder = findTrackedOrder();
+     const targetOrder = findTrackedOrder();
       const gps = state.deliveryGps;
-      const mapsUrl = gps && !Number.isNaN(gps.lat) && !Number.isNaN(gps.lng)
-        ? `${window.location.protocol}//www.google.com/maps?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`
+      const lat = Number(gps?.lat);
+      const lng = Number(gps?.lng);
+      const mapsUrl = Number.isFinite(lat) && Number.isFinite(lng)
+        ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`
         : "";
-
       const gpsHtml = mapsUrl
         ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #262626;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
-             <span style="color:#a3a3a3;">🛵 Reparto: <strong style="color:#e5e5e5;">${gps.status}</strong>${gps.detail ? ` — ${gps.detail}` : ""} (${gps.updatedAt})</span>
-             <a href="${mapsUrl}" target="_blank" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a>
+             <span style="color:#a3a3a3;">🛵 Reparto: <strong style="color:#e5e5e5;">${gps.status || "GPS"}</strong>${gps.detail ? ` — ${gps.detail}` : ""} ${gps.updatedAt ? `(${gps.updatedAt})` : ""}</span>
+             <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a>
            </div>`
         : "";
 
