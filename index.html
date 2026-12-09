@@ -923,25 +923,48 @@ function closeMobileCartModal() {
       if (!canGarlic) document.getElementById("half-garlic").checked = false;
     }
 
- function addHalfPizza() {
-      const id1 = document.getElementById("half-1").value;
-      const id2 = document.getElementById("half-2").value;
-      const p1 = state.products.find(p => p.id === id1);
-      const p2 = state.products.find(p => p.id === id2);
-      if (!p1 || !p2) return;
-      const price = round100((p1.price + p2.price) / 2);
-      const g = (GARLIC_IDS.includes(id1) || GARLIC_IDS.includes(id2)) && document.getElementById("half-garlic").checked;
-      const name = `Pizza 1/2 ${p1.name.replace(/^Pizza\s+/i, "")} + 1/2 ${p2.name.replace(/^Pizza\s+/i, "")}${g ? " (con ajo opcional)" : ""}`;
-      const key = `half_${id1}_${id2}_${g ? "g" : "n"}`;
-      const ex = state.cart.find(i => i.key === key);
-      if (ex) ex.qty += 1;
-      else state.cart.push({ key, ids: [id1, id2], name, price, qty: 1 });
-      closeHalfModal();
-      renderCart();
-      renderMenu();
-      toast("Pizza 1/2 y 1/2 agregada");
-    }
+ function finalizeAddHalfPizza(id1, id2, p1, p2, price, withGarlic) {
+  const name = `Pizza 1/2 ${p1.name.replace(/^Pizza\s+/i, "")} + 1/2 ${p2.name.replace(/^Pizza\s+/i, "")}${withGarlic ? " (con ajo)" : " (sin ajo)"}`;
+  const key = `half_${id1}_${id2}_${withGarlic ? "g" : "n"}`;
+  const ex = state.cart.find(i => i.key === key);
+  if (ex) ex.qty += 1;
+  else state.cart.push({ key, ids: [id1, id2], name, price, qty: 1 });
+  closeHalfModal();
+  renderCart();
+  renderMenu();
+  toast("Pizza 1/2 y 1/2 agregada");
+}
 
+function addHalfPizza() {
+  const id1 = document.getElementById("half-1").value;
+  const id2 = document.getElementById("half-2").value;
+  const p1 = state.products.find(p => p.id === id1);
+  const p2 = state.products.find(p => p.id === id2);
+  if (!p1 || !p2) return;
+  const price = round100((p1.price + p2.price) / 2);
+  const canGarlic = GARLIC_IDS.includes(id1) || GARLIC_IDS.includes(id2);
+  if (canGarlic) {
+    const existing = document.getElementById("half-garlic-choice-modal");
+    if (existing) existing.remove();
+    window._pendingHalfGarlic = { id1, id2, p1, p2, price };
+    const modal = document.createElement("div");
+    modal.id = "half-garlic-choice-modal";
+    modal.className = "modal-backdrop";
+    modal.innerHTML = `
+      <div class="modal-card" style="max-width:380px;text-align:center;">
+        <h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">¿CON AJO O SIN AJO?</h3>
+        <p style="font-size:14px;color:#f5f5f5;margin-bottom:16px;">Mitad y mitad con variedad de ajo</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" class="btn-dark" onclick="(function(){const d=window._pendingHalfGarlic;window._pendingHalfGarlic=null;const m=document.getElementById('half-garlic-choice-modal');if(m)m.remove();if(d)finalizeAddHalfPizza(d.id1,d.id2,d.p1,d.p2,d.price,false);})()" style="padding:14px;font-size:16px;font-weight:800;border-color:#525252;">SIN AJO</button>
+          <button type="button" class="btn-gold" onclick="(function(){const d=window._pendingHalfGarlic;window._pendingHalfGarlic=null;const m=document.getElementById('half-garlic-choice-modal');if(m)m.remove();if(d)finalizeAddHalfPizza(d.id1,d.id2,d.p1,d.p2,d.price,true);})()" style="padding:14px;font-size:16px;font-weight:900;">CON AJO</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    return;
+  }
+  finalizeAddHalfPizza(id1, id2, p1, p2, price, false);
+}
 let clientModalTrackingOrderId = null;
 function renderPickupMapBox(order) {
   if (!order || order.mode !== "pickup") return "";
