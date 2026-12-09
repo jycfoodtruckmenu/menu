@@ -1034,7 +1034,8 @@ function submitOrder(e) {
   const addr = document.getElementById("cust-address").value.trim();
   const coords = (document.getElementById("cust-coords")?.value || "").trim();
   const notes = document.getElementById("cust-notes").value.trim();
-  const { sub, disc, ship, total } = getTotals();
+  const { total } = getTotals();
+
   state.cart.forEach((i) =>
     (i.ids || []).forEach((id) => {
       const p = state.products.find((x) => x.id === id);
@@ -1047,7 +1048,7 @@ function submitOrder(e) {
     minute: "2-digit",
   });
 
- const movimientoCaja = {
+  const movimientoCaja = {
     id: Date.now(),
     type: "sale",
     desc: `Pedido Web - ${name}`,
@@ -1084,6 +1085,37 @@ function submitOrder(e) {
       toast("Pedido guardado local; revisá conexión con el panel.");
     });
   }
+
+  const orderTrackerBox = document.getElementById("client-order-tracker");
+  if (orderTrackerBox) {
+    orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
+    orderTrackerBox.classList.remove("hidden");
+    orderTrackerBox.style.display = "block";
+  }
+
+  state.cart = [];
+  saveState();
+
+  if (typeof renderCart === "function") renderCart();
+  if (typeof renderMenu === "function") renderMenu();
+  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+  if (typeof renderClientStatus === "function") renderClientStatus();
+
+  const modal = document.getElementById("mobile-cart-modal");
+  const body = document.getElementById("mobile-cart-body");
+  const isMobileView = window.matchMedia && window.matchMedia("(max-width: 920px)").matches;
+
+  if (isMobileView && modal && body) {
+    clientModalTrackingOrderId = nuevoPedido.id;
+    modal.classList.remove("hidden");
+    body.innerHTML = renderOrderTrackerCard(nuevoPedido);
+  } else if (orderTrackerBox) {
+    orderTrackerBox.style.scrollMarginTop = "84px";
+    orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  toast("¡Pedido enviado al panel del local!");
+}
  const orderTrackerBox = document.getElementById("client-order-tracker");
 if (orderTrackerBox) orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
 state.cart = [];
