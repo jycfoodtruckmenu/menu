@@ -1822,6 +1822,24 @@ function initRealtimeSync() {
       refreshAllViewsFromStorage();
     });
   }
+  if (typeof window.fbWatchOrders === "function") {
+    window.fbWatchOrders((ordersList) => {
+      state.orders = Array.isArray(ordersList)
+        ? ordersList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        : [];
+      if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+      renderClientStatus();
+      if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+    });
+  }
+  if (typeof window.fbWatchLedger === "function") {
+    window.fbWatchLedger((ledgerList) => {
+      if (Array.isArray(ledgerList) && ledgerList.length) {
+        state.ledger = ledgerList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (typeof renderAdmin === "function") renderAdmin();
+      }
+    });
+  }
 }
   if (typeof window.fbWatchOrders === "function") {
     window.fbWatchOrders((ordersList) => {
