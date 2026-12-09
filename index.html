@@ -1694,6 +1694,8 @@ function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
   };
   saveState();
   renderClientStatus();
+}
+
 if (typeof setGps === "function") {
   const _setGpsOriginal = setGps;
   setGps = function(lat, lng, statusText, detailText) {
