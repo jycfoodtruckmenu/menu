@@ -1409,42 +1409,51 @@ state.cart = [];
       toast(`Demora: ${state.eta} min`);
     }
 
-       function toggleOrderPaid(id) {
-      const ord = (state.orders || []).find(o => String(o.id) === String(id));
-      if (!ord) return;
-      ord.paid = !ord.paid;
-      if (typeof window.fbUpdateOrder === "function") {
-        window.fbUpdateOrder(ord.id, { paid: ord.paid }).catch(() => {});
-      }
-      saveState();
-      renderOrdersPanels();
-      renderClientStatus();
-      toast(ord.paid ? "Marcado como PAGADO" : "Marcado como PENDIENTE");
+      function toggleOrderPaid(id) {
+    const ord = (state.orders || []).find(o => String(o.id) === String(id));
+    if (!ord) return;
+    ord.paid = !ord.paid;
+    if (typeof window.fbUpdateOrder === "function") {
+      window.fbUpdateOrder(ord.id, { paid: ord.paid }).catch((err) => {
+        console.error("Error actualizando pago en Firebase:", err);
+      });
     }
+    saveState();
+    renderOrdersPanels();
+    renderClientStatus();
+    if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+    toast(ord.paid ? "Marcado como PAGADO" : "Marcado como PENDIENTE");
+  }
 
-    function changeOrderStatus(id, newStatus) {
-      const ord = (state.orders || []).find(o => String(o.id) === String(id));
-      if (!ord) return;
-      ord.status = newStatus;
-      if (typeof window.fbUpdateOrder === "function") {
-        window.fbUpdateOrder(ord.id, { status: ord.status }).catch(() => {});
-      }
-      saveState();
-      renderOrdersPanels();
-      renderClientStatus();
-      toast("Estado actualizado");
+  function changeOrderStatus(id, newStatus) {
+    const ord = (state.orders || []).find(o => String(o.id) === String(id));
+    if (!ord) return;
+    ord.status = newStatus;
+    if (typeof window.fbUpdateOrder === "function") {
+      window.fbUpdateOrder(ord.id, { status: ord.status }).catch((err) => {
+        console.error("Error actualizando estado en Firebase:", err);
+      });
     }
+    saveState();
+    renderOrdersPanels();
+    renderClientStatus();
+    if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+    toast("Estado actualizado");
+  }
 
-    function deleteOrder(id) {
-      state.orders = (state.orders || []).filter(o => String(o.id) !== String(id));
-      if (typeof window.fbUpdateOrder === "function") {
-        window.fbUpdateOrder(id, null).catch(() => {});
-      }
-      saveState();
-      renderOrdersPanels();
-      renderClientStatus();
-      toast("Pedido archivado");
+  function deleteOrder(id) {
+    state.orders = (state.orders || []).filter(o => String(o.id) !== String(id));
+    if (typeof window.fbUpdateOrder === "function") {
+      window.fbUpdateOrder(id, null).catch((err) => {
+        console.error("Error borrando pedido en Firebase:", err);
+      });
     }
+    saveState();
+    renderOrdersPanels();
+    renderClientStatus();
+    if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+    toast("Pedido archivado");
+  }
 
    function getOrderCode(order) {
       if (order && order.code) return order.code;
