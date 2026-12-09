@@ -1121,84 +1121,56 @@ function submitOrder(e) {
 
   toast("¡Pedido enviado al panel del local!");
 }
- const orderTrackerBox = document.getElementById("client-order-tracker");
-if (orderTrackerBox) orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
-state.cart = [];
+
+function assignOrderDelivery(id, driverVal) {
+  const ord = (state.orders || []).find(o => o.id === id);
+  if (!ord) return;
+  ord.assignedDelivery = driverVal || "sin_asignar";
+
+  if (typeof window.fbUpdateOrder === "function") {
+    window.fbUpdateOrder(ord.id, { assignedDelivery: ord.assignedDelivery }).catch(() => {});
+  }
+
   saveState();
-  if (typeof renderCart === "function") renderCart();
-  if (typeof renderMenu === "function") renderMenu();
   if (typeof renderOrdersPanels === "function") renderOrdersPanels();
   if (typeof renderClientStatus === "function") renderClientStatus();
-
-  const modal = document.getElementById("mobile-cart-modal");
-  const body = document.getElementById("mobile-cart-body");
-  const isMobileView = window.matchMedia && window.matchMedia("(max-width: 920px)").matches;
-  if (isMobileView && modal && body) {
-    clientModalTrackingOrderId = nuevoPedido.id;
-    modal.classList.remove("hidden");
-    body.innerHTML = renderOrderTrackerCard(nuevoPedido);
-  } else {
-    const tracker = document.getElementById("client-order-tracker");
-    if (tracker) {
-      tracker.classList.remove("hidden");
-      tracker.style.display = "block";
-      tracker.style.scrollMarginTop = "84px";
-      tracker.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-  toast("¡Pedido enviado al panel del local!");
+  toast(ord.assignedDelivery === "sin_asignar" ? "Delivery desasignado" : `Asignado a ${ord.assignedDelivery}`);
 }
 
+function savePromo() {
+  state.discPct = Math.max(0, Math.min(90, Number(document.getElementById("cfg-disc").value || 0)));
+  state.promoTxt = document.getElementById("cfg-promo").value.trim();
+  saveState();
+  renderPromo();
+  renderCart();
+  toast("Oferta y descuento guardados");
+}
 
-    function assignOrderDelivery(id, driverVal) {
-      const ord = (state.orders || []).find(o => o.id === id);
-      if (!ord) return;
-      ord.assignedDelivery = driverVal || "sin_asignar";
+function updatePrice(id, val) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  p.price = Math.max(0, Number(val || 0));
+  saveState();
+  renderMenu();
+  toast("Precio actualizado");
+}
 
-      if (typeof window.fbUpdateOrder === "function") {
-        window.fbUpdateOrder(ord.id, { assignedDelivery: ord.assignedDelivery }).catch(() => {});
-      }
+function toggleAvail(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  p.available = !p.available;
+  saveState();
+  renderMenu();
+  renderAdmin();
+}
 
-      saveState();
-      if (typeof renderOrdersPanels === "function") renderOrdersPanels();
-      if (typeof renderClientStatus === "function") renderClientStatus();
-      toast(ord.assignedDelivery === "sin_asignar" ? "Delivery desasignado" : `Asignado a ${ord.assignedDelivery}`);
-    }
-
-    function savePromo() {
-      state.discPct = Math.max(0, Math.min(90, Number(document.getElementById("cfg-disc").value || 0)));
-      state.promoTxt = document.getElementById("cfg-promo").value.trim();
-      saveState();
-      renderPromo();
-      renderCart();
-      toast("Oferta y descuento guardados");
-    }
-
-    function updatePrice(id, val) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      p.price = Math.max(0, Number(val || 0));
-      saveState();
-      renderMenu();
-      toast("Precio actualizado");
-    }
-
-    function toggleAvail(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      p.available = !p.available;
-      saveState();
-      renderMenu();
-      renderAdmin();
-    }
-
-    function renderAdmin() {
-      document.getElementById("cfg-disc").value = state.discPct || 0;
-      document.getElementById("cfg-promo").value = state.promoTxt || "";
-      const sold = state.products.filter(p => p.soldCount > 0).length;
-      document.getElementById("admin-sales-info").textContent = `Vendidos: ${sold} • Sin ventas: ${state.products.length - sold}`;
-      document.getElementById("admin-products").innerHTML = state.products.map(p => `
-        <div class="admin-item">
+function renderAdmin() {
+  document.getElementById("cfg-disc").value = state.discPct || 0;
+  document.getElementById("cfg-promo").value = state.promoTxt || "";
+  const sold = state.products.filter(p => p.soldCount > 0).length;
+  document.getElementById("admin-sales-info").textContent = `Vendidos: ${sold} • Sin ventas: ${state.products.length - sold}`;
+  document.getElementById("admin-products").innerHTML = state.products.map(p => `
+    <div class="admin-item">
           <div style="min-width:0;">
             <strong style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</strong>
             <small style="color:#a3a3a3;">${p.cat} • Vendidos: ${p.soldCount}</small>
@@ -1643,7 +1615,7 @@ function getStatusLabel(status, order = null) {
       };
     }
 
-    function renderClientStatus() {
+ function renderClientStatus() {
       document.querySelectorAll("[data-eta]").forEach(el => {
         el.textContent = `${state.eta} min`;
       });
@@ -1660,7 +1632,6 @@ function getStatusLabel(status, order = null) {
         box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:rgba(15,15,15,0.95);border:1px solid rgba(250,204,21,0.35);";
         viewClient.prepend(box);
       }
-
       const targetOrder = findTrackedOrder();
       const gps = state.deliveryGps;
       const mapsUrl = gps && !Number.isNaN(gps.lat) && !Number.isNaN(gps.lng)
@@ -1685,22 +1656,23 @@ function getStatusLabel(status, order = null) {
         return;
       }
 
-      const orderCode = getOrderCode(targetOrder);
-      const isDelivered = targetOrder.status === "entregado";
-      const closedNotice = isDelivered
-        ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">
-             ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
-           </div>`
-        : "";
-const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
+   const orderCode = getOrderCode(targetOrder);
+    const isDelivered = targetOrder.status === "entregado";
+    const pickupMapHtml = typeof renderPickupMapBox === "function" ? renderPickupMapBox(targetOrder) : "";
+    const closedNotice = isDelivered
+      ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">
+           ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
+         </div>`
+      : "";
+    const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
     if (window._lastTrackedStatus && window._lastTrackedStatus !== _prevStatusKey && window._lastTrackedStatus.startsWith(`${targetOrder.id}:`)) {
       reproducirSonidoEstado(targetOrder.status);
-     if (document.hidden) alertarPestanaPedido(targetOrder.status);
-     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        restaurarTituloPestana();
-      }
-    });
+      if (document.hidden) alertarPestanaPedido(targetOrder.status);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          restaurarTituloPestana();
+        }
+      });
     }
     window._lastTrackedStatus = _prevStatusKey;
       box.innerHTML = `
