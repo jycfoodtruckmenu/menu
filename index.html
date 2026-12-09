@@ -912,7 +912,7 @@ function closeMobileCartModal() {
       toast("Pizza 1/2 y 1/2 agregada");
     }
 
-  let clientModalTrackingOrderId = null;
+let clientModalTrackingOrderId = null;
 function renderPickupMapBox(order) {
   if (!order || order.mode !== "pickup") return "";
   const query = "2V69+XF Las Perlas, Río Negro";
@@ -923,11 +923,11 @@ function renderPickupMapBox(order) {
     <div style="margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(250,204,21,0.4);background:#121212;">
       <div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#1c1917;font-size:12px;">
         <span style="color:#fde047;font-weight:800;">📍 Retiro en el Local · ${query}</span>
-        <a href="${openUrl}" target="_blank" rel="noopener noreferrer" style="background:#facc15;color:#000;text-decoration:none;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11px;">Abrir en Google Maps</a>
+        <a href="${openUrl}" rel="noopener noreferrer" style="background:#facc15;color:#000;text-decoration:none;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11px;">Abrir en Google Maps</a>
       </div>
-      <div style="height:185px;width:100%;">
-        <iframe width="100%" height="100%" frameborder="0" style="border:0;display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${embedUrl}"></iframe>
-      </div>
+      <a href="${openUrl}" rel="noopener noreferrer" style="display:block;height:185px;width:100%;text-decoration:none;">
+        <iframe width="100%" height="100%" frameborder="0" style="border:0;display:block;pointer-events:none;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${embedUrl}"></iframe>
+      </a>
     </div>
   `;
 }
