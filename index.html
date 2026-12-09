@@ -545,45 +545,41 @@ window.fbAddLedger = function(entryData) {
     };
     const GARLIC_IDS = ["p3", "p8"];
 
-    const CATALOG = [
-      { id: "p1", name: "Pizza Mozzarella", cat: "Pizzas", price: 19000, desc: "Salsa de Tomate, Mozzarella, Orégano y Aceitunas" },
-      { id: "p2", name: "Pizza Fugazzetta", cat: "Pizzas", price: 19500, desc: "Salsa de Tomate, Mozzarella, Cebolla, Orégano y Aceitunas" },
-      { id: "p3", name: "Pizza Napolitana Tomate", cat: "Pizzas", price: 20000, desc: "Salsa de Tomate, Mozzarella, Rodajas de tomate, Orégano y Aceitunas" },
-      { id: "p4", name: "Pizza Prosciutto", cat: "Pizzas", price: 20500, desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Orégano y Aceitunas" },
-      { id: "p5", name: "Pizza Especial", cat: "Pizzas", price: 21000, desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Morrón, Orégano y Aceitunas" },
-      { id: "p6", name: "Pizza Calabresa", cat: "Pizzas", price: 21000, desc: "Salsa de Tomate, Calabresa, Mozzarella, Orégano y Aceitunas" },
-      { id: "p7", name: "Pizza Bacón", cat: "Pizzas", price: 21500, desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Orégano y Aceitunas" },
-      { id: "p8", name: "Pizza Calabresa Napolitana", cat: "Pizzas", price: 22000, desc: "Salsa de Tomate, Calabresa, Mozzarella, Rodajas de Tomate, Orégano y Aceitunas" },
-      { id: "p9", name: "Pizza Roquefort", cat: "Pizzas", price: 22500, desc: "Salsa de tomate, Mozzarella, Roquefort, Orégano y Aceitunas" },
-      { id: "p10", name: "Pizza Bacón con Fritos", cat: "Pizzas", price: 22500, desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Huevos fritos, Orégano y Aceitunas" },
-      { id: "p11", name: "Pizza Especial de Fritos", cat: "Pizzas", price: 24000, desc: "Salsa de Tomate, Mozzarella, Papas Fritas, Huevos fritos y Orégano" },
-
-      { id: "h1", name: "Hamburguesa Completa + Papas (1 Persona)", cat: "Hamburguesas", price: 15000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y huevo frito + Papas" },
-   { id: "h2", name: "Hamburguesa Cheddar y Bacón (1 Persona)", cat: "Hamburguesas", price: 15000, desc: "Pan, Hamburguesa, Cheddar, Panceta Ahumada, Cebolla, huevo frito + Papas" },
-      { id: "h3", name: "Doble Hamburguesa + Papas", cat: "Hamburguesas", price: 17000, desc: "Doble hamburguesa con papas fritas" },
-      { id: "h4", name: "Hamburguesa Familiar", cat: "Hamburguesas", price: 42000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos" },
-      { id: "h5", name: "Hamburpizza", cat: "Hamburguesas", price: 47000, desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos", optLabel: "Cobertura", opts: ["Muzza", "Napolitana", "Calabresa", "Morrón"] },
-
-      { id: "l1", name: "Lomito Bacón y Cheddar + Papas", cat: "Lomitos", price: 19000, desc: "Pan, Lomito, Cheddar, Panceta Ahumada, cebolla y huevo frito + papas fritas" },
-      { id: "l2", name: "Lomito Completo + Papas", cat: "Lomitos", price: 19000, desc: "Pan, Lechuga, Tomate, Lomito, Jamón Cocido, Mozzarella y Huevo Frito + papas fritas" },
-      { id: "l3", name: "Lomito Bacón y Cheddar XL + Papas (2 Personas)", cat: "Lomitos", price: 32000, desc: "Pan, Lomito, Panceta Ahumada, Cheddar, Cebolla y 2 Huevos Frito + papas fritas" },
-      { id: "l4", name: "Lomito Completo XL + Papas (2 Personas)", cat: "Lomitos", price: 32000, desc: "Pan, Lechuga, Tomate, Lomito, Jamón Cocido, Mozzarella y 2 Huevos Frito + papas fritas" },
-
-      { id: "pa1", name: "Bandeja de Papas", cat: "Papas y Acompañamientos", price: 14000, desc: "Bandeja de papas fritas" },
-      { id: "pa2", name: "Bandeja de Papas con Huevos Fritos", cat: "Papas y Acompañamientos", price: 15000, desc: "Bandeja de papas fritas con huevos fritos" },
-      { id: "pa3", name: "Bandeja de Papas con Cheddar", cat: "Papas y Acompañamientos", price: 16000, desc: "Bandeja de papas fritas con cheddar" },
-      { id: "pa4", name: "Bandeja de Papas Huevos y Muzza", cat: "Papas y Acompañamientos", price: 17000, desc: "Bandeja de papas fritas con huevos y mozzarella" },
-      { id: "pa5", name: "Bandeja de Papas Bacón y Cheddar", cat: "Papas y Acompañamientos", price: 17500, desc: "Bandeja de papas fritas con bacón y cheddar" },
-
-      { id: "po1", name: "Pollo al Spiedo con Ensalada", cat: "Pollo al Spiedo", price: 32000, desc: "Pollo al spiedo acompañado con ensalada" },
-      { id: "po2", name: "Pollo al Spiedo con Papas", cat: "Pollo al Spiedo", price: 35000, desc: "Pollo al spiedo acompañado con papas" },
-{ id: "b1", name: "Gaseosa 500 ml", cat: "Bebidas", price: 3500, desc: "Coca Cola o Sprite 500 ml", optLabel: "Sabor", opts: ["Coca Cola 500 ml", "Sprite 500 ml"] },
-      { id: "b2", name: "Heineken 710 cm³", cat: "Bebidas", price: 8000, desc: "Cerveza Heineken 710 cm³" },
-      { id: "b3", name: "Sprite 1.5 L", cat: "Bebidas", price: 8000, desc: "Gaseosa Sprite 1.5 litros" },
-      { id: "b4", name: "Coca Cola 1.5 L", cat: "Bebidas", price: 8000, desc: "Gaseosa Coca Cola 1.5 litros" },
-      { id: "b5", name: "Corona 710 cm³", cat: "Bebidas", price: 9000, desc: "Cerveza Corona 710 cm³" },
-      { id: "b6", name: "Patagonia 730 cm³", cat: "Bebidas", price: 9000, desc: "Cerveza Patagonia 730 cm³", optLabel: "Variedad", opts: ["Amber Lager", "24/7"] }
-    ];
+const CATALOG = [
+  { id: "p1", name: "Pizza Mozzarella", cat: "Pizzas", price: 19000, img: "", desc: "Salsa de Tomate, Mozzarella, Orégano y Aceitunas" },
+  { id: "p2", name: "Pizza Fugazzetta", cat: "Pizzas", price: 19500, img: "", desc: "Salsa de Tomate, Mozzarella, Cebolla, Orégano y Aceitunas" },
+  { id: "p3", name: "Pizza Napolitana Tomate", cat: "Pizzas", price: 20000, img: "", desc: "Salsa de Tomate, Mozzarella, Rodajas de tomate, Orégano y Aceitunas" },
+  { id: "p4", name: "Pizza Prosciutto", cat: "Pizzas", price: 20500, img: "", desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Orégano y Aceitunas" },
+  { id: "p5", name: "Pizza Especial", cat: "Pizzas", price: 21000, img: "", desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Morrón, Orégano y Aceitunas" },
+  { id: "p6", name: "Pizza Calabresa", cat: "Pizzas", price: 21000, img: "", desc: "Salsa de Tomate, Calabresa, Mozzarella, Orégano y Aceitunas" },
+  { id: "p7", name: "Pizza Bacón", cat: "Pizzas", price: 21500, img: "", desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Orégano y Aceitunas" },
+  { id: "p8", name: "Pizza Calabresa Napolitana", cat: "Pizzas", price: 22000, img: "", desc: "Salsa de Tomate, Calabresa, Mozzarella, Rodajas de Tomate, Orégano y Aceitunas" },
+  { id: "p9", name: "Pizza Roquefort", cat: "Pizzas", price: 22500, img: "", desc: "Salsa de tomate, Mozzarella, Roquefort, Orégano y Aceitunas" },
+  { id: "p10", name: "Pizza Bacón con Fritos", cat: "Pizzas", price: 22500, img: "", desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Huevos fritos, Orégano y Aceitunas" },
+  { id: "p11", name: "Pizza Especial de Fritos", cat: "Pizzas", price: 24000, img: "", desc: "Salsa de Tomate, Mozzarella, Papas Fritas, Huevos fritos y Orégano" },
+  { id: "h1", name: "Hamburguesa Completa + Papas (1 Persona)", cat: "Hamburguesas", price: 15000, img: "", desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y huevo frito + Papas" },
+  { id: "h2", name: "Hamburguesa Cheddar y Bacón (1 Persona)", cat: "Hamburguesas", price: 15000, img: "", desc: "Pan, Hamburguesa, Cheddar, Panceta Ahumada, Cebolla, huevo frito + Papas" },
+  { id: "h3", name: "Doble Hamburguesa + Papas", cat: "Hamburguesas", price: 17000, img: "", desc: "Doble hamburguesa con papas fritas" },
+  { id: "h4", name: "Hamburguesa Familiar", cat: "Hamburguesas", price: 42000, img: "", desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos" },
+  { id: "h5", name: "Hamburpizza", cat: "Hamburguesas", price: 47000, img: "", desc: "Pan, Lechuga, Tomate, Hamburguesa, Jamón Cocido, Mozzarella y Huevos Fritos", optLabel: "Cobertura", opts: ["Muzza", "Napolitana", "Calabresa", "Morrón"] },
+  { id: "l1", name: "Lomito Bacón y Cheddar + Papas", cat: "Lomitos", price: 19000, img: "", desc: "Pan, Lomito, Cheddar, Panceta Ahumada, cebolla y huevo frito + papas fritas" },
+  { id: "l2", name: "Lomito Completo + Papas", cat: "Lomitos", price: 19000, img: "", desc: "Pan, Lechuga, Tomate, Lomito, Jamón Cocido, Mozzarella y Huevo Frito + papas fritas" },
+  { id: "l3", name: "Lomito Bacón y Cheddar XL + Papas (2 Personas)", cat: "Lomitos", price: 32000, img: "", desc: "Pan, Lomito, Panceta Ahumada, Cheddar, Cebolla y 2 Huevos Frito + papas fritas" },
+  { id: "l4", name: "Lomito Completo XL + Papas (2 Personas)", cat: "Lomitos", price: 32000, img: "", desc: "Pan, Lechuga, Tomate, Lomito, Jamón Cocido, Mozzarella y 2 Huevos Frito + papas fritas" },
+  { id: "pa1", name: "Bandeja de Papas", cat: "Papas y Acompañamientos", price: 14000, img: "", desc: "Bandeja de papas fritas" },
+  { id: "pa2", name: "Bandeja de Papas con Huevos Fritos", cat: "Papas y Acompañamientos", price: 15000, img: "", desc: "Bandeja de papas fritas con huevos fritos" },
+  { id: "pa3", name: "Bandeja de Papas con Cheddar", cat: "Papas y Acompañamientos", price: 16000, img: "", desc: "Bandeja de papas fritas con cheddar" },
+  { id: "pa4", name: "Bandeja de Papas Huevos y Muzza", cat: "Papas y Acompañamientos", price: 17000, img: "", desc: "Bandeja de papas fritas con huevos y mozzarella" },
+  { id: "pa5", name: "Bandeja de Papas Bacón y Cheddar", cat: "Papas y Acompañamientos", price: 17500, img: "", desc: "Bandeja de papas fritas con bacón y cheddar" },
+  { id: "po1", name: "Pollo al Spiedo con Ensalada", cat: "Pollo al Spiedo", price: 32000, img: "", desc: "Pollo al spiedo acompañado con ensalada" },
+  { id: "po2", name: "Pollo al Spiedo con Papas", cat: "Pollo al Spiedo", price: 35000, img: "", desc: "Pollo al spiedo acompañado con papas" },
+  { id: "b1", name: "Gaseosa 500 ml", cat: "Bebidas", price: 3500, img: "", desc: "Coca Cola o Sprite 500 ml", optLabel: "Sabor", opts: ["Coca Cola 500 ml", "Sprite 500 ml"] },
+  { id: "b2", name: "Heineken 710 cm³", cat: "Bebidas", price: 8000, img: "", desc: "Cerveza Heineken 710 cm³" },
+  { id: "b3", name: "Sprite 1.5 L", cat: "Bebidas", price: 8000, img: "", desc: "Gaseosa Sprite 1.5 litros" },
+  { id: "b4", name: "Coca Cola 1.5 L", cat: "Bebidas", price: 8000, img: "", desc: "Gaseosa Coca Cola 1.5 litros" },
+  { id: "b5", name: "Corona 710 cm³", cat: "Bebidas", price: 9000, img: "", desc: "Cerveza Corona 710 cm³" },
+  { id: "b6", name: "Patagonia 730 cm³", cat: "Bebidas", price: 9000, img: "", desc: "Cerveza Patagonia 730 cm³", optLabel: "Variedad", opts: ["Amber Lager", "24/7"] }
+];
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch {}
     let state = {
