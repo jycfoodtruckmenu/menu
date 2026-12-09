@@ -1,18 +1,17 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
- 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>J & C FOOD TRUCK - Menú Digital, Control y Delivery GPS</title>
-<style>
+  <style>
     #cliente-mapa, .leaflet-container { background: #e5e7eb !important; z-index: 1; }
     #cliente-mapa img, .leaflet-tile { max-width: none !important; max-height: none !important; }
     :root {
       --bg-dark: #0b0b0d;
       --surface: #141418;
       --surface-2: #1c1c22;
-      --border: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.09);
       --gold: #facc15;
       --text: #f5f5f7;
       --muted: #9ca3af;
@@ -31,8 +30,8 @@
       min-height: 100vh;
       background-color: var(--bg-dark);
       background-image:
-        linear-gradient(to bottom, rgba(11, 11, 13, 0.88), rgba(11, 11, 13, 0.96)),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 16px),
+        linear-gradient(to bottom, rgba(11, 11, 13, 0.86), rgba(11, 11, 13, 0.96)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 2px, transparent 2px, transparent 16px),
         url('./IMG_4274.jpeg');
       background-size: cover, auto, cover;
       background-position: center;
@@ -42,43 +41,44 @@
     .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; min-width: 0; }
     header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(14, 14, 17, 0.96);
-      border-bottom: 1px solid rgba(250, 204, 21, 0.25);
+      background: rgba(13, 13, 16, 0.96);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.22);
       backdrop-filter: blur(10px);
       padding: 10px 0;
       max-width: 100%;
     }
-    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; max-width: 100%; }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 100%; }
-    .brand img { width: 50px; height: 50px; border-radius: 13px; object-fit: cover; border: 1.5px solid rgba(250, 204, 21, 0.65); background: #000; flex-shrink: 0; }
-    .brand h1 { font-size: 20px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; max-width: 100%; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; max-width: 100%; }
+    .brand img { width: 48px; height: 48px; border-radius: 13px; object-fit: cover; border: 1.5px solid rgba(250, 204, 21, 0.65); background: #000; flex-shrink: 0; }
+    .brand h1 { font-size: 19px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
     .brand h1 span { color: var(--gold); }
     .brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .nav-roles { display: flex; flex-wrap: wrap; gap: 6px; background: var(--surface); padding: 4px; border-radius: 12px; border: 1px solid var(--border); max-width: 100%; min-width: 0; }
-    .nav-btn { border: none; background: transparent; color: #d4d4d8; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .nav-btn { border: none; background: transparent; color: #d4d4d8; padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .nav-btn.active { background: var(--gold); color: #000; }
-    main, section { padding: 20px 0 40px; max-width: 100%; min-width: 0; }
+    main, section { padding: 16px 0 36px; max-width: 100%; min-width: 0; }
     .promo-banner {
       background: linear-gradient(90deg, rgba(250,204,21,0.16), rgba(202,138,4,0.08));
-      border: 1px solid rgba(250, 204, 21, 0.55); border-radius: 14px; padding: 11px 16px; margin-bottom: 16px;
+      border: 1px solid rgba(250, 204, 21, 0.55); border-radius: 14px; padding: 11px 16px; margin-bottom: 14px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; color: #fde047; max-width: 100%; min-width: 0;
     }
     .hero-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; margin-bottom: 18px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      background: linear-gradient(145deg, rgba(22, 22, 27, 0.96), rgba(15, 15, 19, 0.98));
+      border: 1px solid rgba(250, 204, 21, 0.24);
+      border-radius: 18px; padding: 16px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); max-width: 100%; min-width: 0;
     }
-    .hero-left { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; flex: 1 1 260px; min-width: 0; max-width: 100%; }
-    .hero-left img { width: 76px; height: 76px; border-radius: 16px; object-fit: cover; border: 1.5px solid rgba(250, 204, 21, 0.65); background: #000; flex-shrink: 0; }
-    .hero-left h2 { color: var(--gold); font-size: 22px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; }
-    .hero-left p { font-size: 13px; color: #d4d4d8; margin-top: 4px; line-height: 1.45; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; max-width: 100%; min-width: 0; }
-    .badge { background: var(--surface-2); border: 1px solid var(--border); padding: 6px 11px; border-radius: 9px; font-size: 12px; color: #e5e5e5; text-decoration: none; max-width: 100%; overflow-wrap: anywhere; }
+    .hero-left { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; flex: 1 1 260px; min-width: 0; max-width: 100%; }
+    .hero-left img { width: 68px; height: 68px; border-radius: 15px; object-fit: cover; border: 1.5px solid rgba(250, 204, 21, 0.65); background: #000; flex-shrink: 0; }
+    .hero-left h2 { color: var(--gold); font-size: 20px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; }
+    .hero-left p { font-size: 12.5px; color: #d4d4d8; margin-top: 3px; line-height: 1.4; }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; max-width: 100%; min-width: 0; }
+    .badge { background: var(--surface-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 11.5px; color: #e5e5e5; text-decoration: none; max-width: 100%; overflow-wrap: anywhere; }
     .badge-gold { border-color: rgba(250, 204, 21, 0.45); color: #fde047; font-weight: 700; }
-    .eta-box { background: var(--surface-2); border: 1px solid rgba(250, 204, 21, 0.35); padding: 12px 16px; border-radius: 14px; text-align: left; flex: 1 1 140px; min-width: 0; max-width: 100%; }
-    .eta-box small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .eta-box strong { font-size: 17px; color: var(--gold); }
+    .eta-box { background: var(--surface-2); border: 1px solid rgba(250, 204, 21, 0.35); padding: 10px 14px; border-radius: 13px; text-align: left; flex: 0 0 auto; min-width: 120px; max-width: 100%; }
+    .eta-box small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .eta-box strong { font-size: 15px; color: var(--gold); }
     .layout-grid { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 22px; align-items: start; width: 100%; max-width: 100%; min-width: 0; }
     .layout-grid > * { min-width: 0; max-width: 100%; }
     @media (max-width: 920px) {
@@ -98,20 +98,20 @@
     .search-bar .input { flex: 1 1 180px; min-width: 0; max-width: 100%; }
     .btn-gold { background: var(--gold); color: #000; border: none; padding: 10px 16px; border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; max-width: 100%; transition: background-color 0.15s ease, transform 0.15s ease; }
     .btn-gold:hover { background: #fde047; }
-    .btn-dark { background: var(--surface); color: #d4d4d8; border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; max-width: 100%; transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease; }
-    .btn-dark:hover { border-color: rgba(255, 255, 255, 0.18); color: #fff; }
-    .btn-dark.active { background: var(--gold); color: #000; border-color: var(--gold); }
+  .btn-dark { background: var(--surface); color: #d4d4d8; border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; max-width: 100%; transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease; }
+    .btn-dark:hover { border-color: rgba(250, 204, 21, 0.35); color: #fff; }
+    .btn-dark.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 800; }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; margin-bottom: 14px; width: 100%; max-width: 100%; min-width: 0; }
     .menu-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; max-width: 100%; min-width: 0; }
-    .prod-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; max-width: 100%; transition: border-color 0.2s ease, transform 0.2s ease; }
+    .prod-card { background: linear-gradient(155deg, rgba(22, 22, 27, 0.96), rgba(16, 16, 20, 0.98)); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 11px; width: 100%; min-width: 0; max-width: 100%; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32); transition: border-color 0.2s ease, transform 0.2s ease; }
     .prod-card:hover { border-color: rgba(250, 204, 21, 0.42); }
     .prod-card.sold-out { opacity: 0.55; border-color: #451a1a; }
-    .cat-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(250, 204, 21, 0.12); color: var(--gold); padding: 3px 8px; border-radius: 6px; }
-    .prod-card h4 { font-size: 16px; font-weight: 800; margin-top: 6px; overflow-wrap: anywhere; }
+    .cat-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(250, 204, 21, 0.13); color: var(--gold); padding: 3px 9px; border-radius: 999px; }
+    .prod-card h4 { font-size: 16px; font-weight: 800; margin-top: 6px; overflow-wrap: anywhere; color: #fff; }
     .prod-card p { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere; }
     .prod-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); min-width: 0; max-width: 100%; }
     .price { font-size: 17px; font-weight: 900; color: var(--gold); }
-    .cart-card { background: var(--surface); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 18px; padding: 18px; position: sticky; top: 82px; max-height: calc(100vh - 96px); overflow-y: auto; width: 100%; max-width: 100%; min-width: 0; }
+    .cart-card { background: linear-gradient(160deg, rgba(22, 22, 27, 0.98), rgba(15, 15, 19, 0.99)); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 18px; padding: 18px; position: sticky; top: 82px; max-height: calc(100vh - 96px); overflow-y: auto; width: 100%; max-width: 100%; min-width: 0; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
     .cart-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .pill-gold { background: var(--gold); color: #000; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 99px; }
     .cart-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; min-width: 0; }
@@ -122,7 +122,7 @@
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-width: 0; max-width: 100%; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; max-width: 100%; }
     .choice-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); padding: 9px 6px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-    .choice-btn.active { border: 1.5px solid var(--gold); background: rgba(250, 204, 21, 0.14); color: #fde047; }
+    .choice-btn.active { border: 1.5px solid var(--gold); background: rgba(250, 204, 21, 0.15); color: #fde047; }
     .totals-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 12px 0; font-size: 13px; display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
     .tot-row { display: flex; justify-content: space-between; gap: 8px; color: #bdbdc7; }
     .tot-final { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 900; color: #fff; padding-top: 8px; border-top: 1px solid var(--border); }
@@ -176,13 +176,12 @@
       line-height: 1.3;
       flex-shrink: 0;
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
-    }
+  }
     .prod-card.in-cart {
       border-color: #10b981;
       box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
     }
   </style>
-
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
@@ -265,11 +264,11 @@
             <input type="text" id="cust-address" class="input" required placeholder="Ej: Casa rejas negras, manzana 4, o tocá el botón azul..." />
             <input type="hidden" id="cust-coords" />
 
-            <button type="button" onclick="usarUbicacionActual()" style="width: 100%; margin-top: 8px; background: #2563EB; color: #fff; border: none; padding: 11px 12px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">
+            <button type="button" onclick="usarUbicacionActual()" style="width: 100%; margin-top: 8px; background: #2563EB; color: #fff; border: 1px solid rgba(96, 165, 250, 0.45); padding: 11px 12px; border-radius: 10px; font-weight: 800; font-size: 13.5px; cursor: pointer;">
               📍 Usar mi ubicación actual (GPS)
             </button>
 
-            <div id="cliente-mapa-box" style="display: none; margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #34d399;">
+            <div id="cliente-mapa-box" style="display: none; margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid #34d399;">
               <div style="background: #064e3b; color: #a7f3d0; font-size: 12px; padding: 6px 10px; text-align: center; font-weight: 700;">
                 ✅ ¡Ubicación capturada! Así nos aparece tu punto de entrega:
               </div>
@@ -278,53 +277,52 @@
           </div>
           <div class="field">
             <label>Forma de Pago *</label>
-            <div class="grid-3">
+        <div class="grid-3">
               <button type="button" id="pay-cash" class="choice-btn active" onclick="setPayMethod('cash')">Efectivo</button>
               <button type="button" id="pay-transfer" class="choice-btn" onclick="setPayMethod('transfer')">Transf.</button>
               <button type="button" id="pay-mixed" class="choice-btn" onclick="setPayMethod('mixed')">Mixto</button>
             </div>
           </div>
           <div id="box-cash" class="sub-box">
-     <label style="color:#fde047;font-weight:700;display:block;margin-bottom:4px;">¿Con cuánto abonás? (Vuelto)</label>
-      <input type="number" id="cash-bill" class="input" oninput="updateCashPreview()" placeholder="Ej: 50000" />
-      <p id="cash-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Ingresá el monto para calcular el cambio.</p>
-      </div>
-      <div id="box-transfer" class="sub-box hidden">
-        <p style="color:#38bdf8;font-weight:800;">Datos para Transferencia:</p>
-        <p style="margin-top:4px;">Alias: <strong style="color:#fff;">jycpizzas10</strong></p>
-      </div>
-      <div id="box-mixed" class="sub-box hidden">
-        <p style="color:#fbbf24;font-weight:800;margin-bottom:6px;">Pago Mixto (Transf. + Efectivo)</p>
-        <input type="number" id="mix-transfer" class="input" oninput="updateMixedPreview()" placeholder="Monto transferencia (Ej: 15000)" style="margin-bottom:6px;" />
-        <input type="number" id="mix-cash" class="input" oninput="updateMixedPreview()" placeholder="Billete efectivo (Ej: 20000)" />
-        <p id="mix-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Indicá cuánto transferís para calcular el resto.</p>
-      </div>
-      <div class="field"><label>Aclaraciones</label><input type="text" id="cust-notes" class="input" placeholder="Ej: Sin cebolla, timbre roto..." /></div>
-      <button type="submit" class="btn-gold" style="width:100%;padding:13px;font-size:14px;">CONFIRMAR Y ENVIAR PEDIDO</button>
-    </form>
-    </aside>
-  </div>
-  <div id="mobile-cart-bar" class="mobile-cart-bar hidden">
-    <div class="mobile-cart-info">
-      <strong id="mob-bar-total">$0</strong>
-      <span id="mob-bar-count">0 ítems</span>
+            <label style="color:#fde047;font-weight:700;display:block;margin-bottom:4px;">¿Con cuánto abonás? (Vuelto)</label>
+            <input type="number" id="cash-bill" class="input" oninput="updateCashPreview()" placeholder="Ej: 50000" />
+            <p id="cash-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Ingresá el monto para calcular el cambio.</p>
+          </div>
+          <div id="box-transfer" class="sub-box hidden">
+            <p style="color:#38bdf8;font-weight:800;">Datos para Transferencia:</p>
+            <p style="margin-top:4px;">Alias: <strong style="color:#fff;">jycpizzas10</strong></p>
+          </div>
+          <div id="box-mixed" class="sub-box hidden">
+            <p style="color:#fbbf24;font-weight:800;margin-bottom:6px;">Pago Mixto (Transf. + Efectivo)</p>
+            <input type="number" id="mix-transfer" class="input" oninput="updateMixedPreview()" placeholder="Monto transferencia (Ej: 15000)" style="margin-bottom:6px;" />
+            <input type="number" id="mix-cash" class="input" oninput="updateMixedPreview()" placeholder="Billete efectivo (Ej: 20000)" />
+            <p id="mix-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Indicá cuánto transferís para calcular el resto.</p>
+          </div>
+          <div class="field"><label>Aclaraciones</label><input type="text" id="cust-notes" class="input" placeholder="Ej: Sin cebolla, timbre roto..." /></div>
+          <button type="submit" class="btn-gold" style="width:100%;padding:13px;font-size:14px;border-radius:12px;">CONFIRMAR Y ENVIAR PEDIDO</button>
+        </form>
+      </aside>
     </div>
-    <button type="button" class="btn-gold" onclick="openMobileCartModal()">Ver Pedido y Finalizar</button>
-  </div>
-
-  <div id="mobile-cart-modal" class="modal-backdrop hidden">
-    <div class="modal-card mobile-modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-        <h3 style="color:#facc15;font-weight:900;">TU PEDIDO</h3>
-        <button type="button" class="btn-dark" onclick="closeMobileCartModal()">X</button>
+    <div id="mobile-cart-bar" class="mobile-cart-bar hidden">
+      <div class="mobile-cart-info">
+        <strong id="mob-bar-total">$0</strong>
+        <span id="mob-bar-count">0 ítems</span>
       </div>
-      <div id="mobile-cart-body"></div>
+      <button type="button" class="btn-gold" onclick="openMobileCartModal()">Ver Pedido y Finalizar</button>
     </div>
-  </div>
-</main>
 
+    <div id="mobile-cart-modal" class="modal-backdrop hidden">
+      <div class="modal-card mobile-modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <h3 style="color:#facc15;font-weight:900;">TU PEDIDO</h3>
+          <button type="button" class="btn-dark" onclick="closeMobileCartModal()">X</button>
+        </div>
+        <div id="mobile-cart-body"></div>
+      </div>
+    </div>
+  </main>
 
-<section id="view-truck" class="container hidden staff-only" data-staff-only="true">
+  <section id="view-truck" class="container hidden staff-only" data-staff-only="true">
     <div class="panel-box" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
       <div>
         <h2 style="font-size:22px;font-weight:900;">PANEL DUEÑO <span style="color:#facc15;">J & C</span></h2>
@@ -378,7 +376,7 @@
           <span class="badge badge-gold">Neto: <strong id="sum-net">$0</strong></span>
         </div>
       </div>
-      <form onsubmit="addLedger(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;max-width:100%;">
+     <form onsubmit="addLedger(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;max-width:100%;">
         <select id="led-type" class="input" style="min-width:0;"><option value="sale">Venta (+)</option><option value="loss">Pérdida (-)</option></select>
         <input type="text" id="led-desc" class="input" style="min-width:0;" required placeholder="Concepto..." />
         <input type="number" id="led-amt" class="input" style="min-width:0;" required min="1" placeholder="Monto $" />
@@ -404,7 +402,7 @@
         <div class="sub-box" style="min-width:0;max-width:100%;overflow-wrap:anywhere;"><small style="color:#9ca3af;display:block;">Coordenadas</small><strong id="gps-coords">Sin señal</strong></div>
         <div class="sub-box" style="min-width:0;max-width:100%;overflow-wrap:anywhere;"><small style="color:#9ca3af;display:block;">Actualización</small><strong id="gps-time" style="color:#34d399;">—</strong></div>
       </div>
-      <div class="sub-box" style="text-align:center;padding:24px;max-width:100%;margin-bottom:14px;">
+      <div class="sub-box" style="text-align:center;padding:24px;max-width:100%;margin-bottom:14px;border-radius:14px;">
         <p id="gps-desc" style="color:#d4d4d8;margin-bottom:8px;">Activá el GPS Real o iniciá Simular Ruta para seguir el reparto.</p>
         <a id="gps-link" href="#" class="hidden" style="color:#facc15;font-weight:800;">Abrir en Google Maps</a>
       </div>
@@ -424,7 +422,7 @@
         <h3 style="color:#facc15;font-weight:900;min-width:0;max-width:100%;overflow-wrap:anywhere;">ARMAR PIZZA 1/2 Y 1/2</h3>
         <button type="button" class="btn-dark" onclick="closeHalfModal()">X</button>
       </div>
-    <div class="field"><label>Primera mitad</label><select id="half-1" class="input" onchange="updateHalfModal()"></select></div>
+      <div class="field"><label>Primera mitad</label><select id="half-1" class="input" onchange="updateHalfModal()"></select></div>
       <div class="field"><label>Segunda mitad</label><select id="half-2" class="input" onchange="updateHalfModal()"></select></div>
       <div id="half-garlic-box" class="sub-box hidden">
         <label style="color:#fde047;font-weight:700;cursor:pointer;display:flex;align-items:flex-start;gap:8px;min-width:0;max-width:100%;"><input type="checkbox" id="half-garlic" /> Agregar ajo opcional (Napolitana / Calabresa Napolitana)</label>
@@ -432,7 +430,7 @@
       <div class="sub-box" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:900;font-size:15px;min-width:0;max-width:100%;">
         <span>Precio final redondeado:</span><span id="half-price" style="color:#facc15;">$0</span>
       </div>
-      <button type="button" class="btn-gold" style="width:100%;padding:12px;" onclick="addHalfPizza()">Agregar Pizza 1/2 y 1/2</button>
+      <button type="button" class="btn-gold" style="width:100%;padding:12px;border-radius:12px;" onclick="addHalfPizza()">Agregar Pizza 1/2 y 1/2</button>
     </div>
   </div>
 
@@ -446,7 +444,7 @@
         <div class="field"><label>Correo electrónico</label><input type="email" id="log-user" class="input" autocomplete="username" required /></div>
         <div class="field"><label>Contraseña</label><input type="password" id="log-pass" class="input" autocomplete="current-password" required /></div>
         <p id="log-err" class="hidden" style="color:#f87171;font-size:12px;font-weight:700;margin-bottom:8px;">Usuario o contraseña incorrecta.</p>
-        <button type="submit" class="btn-gold" style="width:100%;padding:11px;">Ingresar</button>
+        <button type="submit" class="btn-gold" style="width:100%;padding:11px;border-radius:12px;">Ingresar</button>
       </form>
     </div>
   </div>
@@ -580,7 +578,7 @@
       { id: "pa3", name: "Bandeja de Papas con Cheddar", cat: "Papas y Acompañamientos", price: 16000, img: "", desc: "Bandeja de papas fritas con cheddar" },
       { id: "pa4", name: "Bandeja de Papas Huevos y Muzza", cat: "Papas y Acompañamientos", price: 17000, img: "", desc: "Bandeja de papas fritas con huevos y mozzarella" },
       { id: "pa5", name: "Bandeja de Papas Bacón y Cheddar", cat: "Papas y Acompañamientos", price: 17500, img: "", desc: "Bandeja de papas fritas con bacón y cheddar" },
-      { id: "po1", name: "Pollo al Spiedo con Ensalada", cat: "Pollo al Spiedo", price: 32000, img: "", desc: "Pollo al spiedo acompañado con ensalada" },
+    { id: "po1", name: "Pollo al Spiedo con Ensalada", cat: "Pollo al Spiedo", price: 32000, img: "", desc: "Pollo al spiedo acompañado con ensalada" },
       { id: "po2", name: "Pollo al Spiedo con Papas", cat: "Pollo al Spiedo", price: 35000, img: "", desc: "Pollo al spiedo acompañado con papas" },
       { id: "b1", name: "Gaseosa 500 ml", cat: "Bebidas", price: 3500, img: "", desc: "Coca Cola o Sprite 500 ml", optLabel: "Sabor", opts: ["Coca Cola 500 ml", "Sprite 500 ml"] },
       { id: "b2", name: "Heineken 710 cm³", cat: "Bebidas", price: 8000, img: "", desc: "Cerveza Heineken 710 cm³" },
@@ -624,163 +622,163 @@
     }
 
     function renderPromo() {
-  const b = document.getElementById("promo-banner");
-    if (!state.discPct && !state.promoTxt) { b.classList.add("hidden"); return; }
-    b.classList.remove("hidden");
-    document.getElementById("promo-banner-text").textContent = state.promoTxt || "Promoción activa en J & C Food Truck";
-    const pill = document.getElementById("promo-discount-pill");
-    pill.textContent = state.discPct > 0 ? `${state.discPct}% OFF` : "PROMO";
-  }
-
-  function renderCats() {
-    const cats = ["Todas", "Pizzas", "Hamburguesas", "Lomitos", "Papas y Acompañamientos", "Pollo al Spiedo", "Bebidas"];
-    document.getElementById("category-tabs").innerHTML = cats.map(c =>
-      `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
-    ).join("");
-  }
-  function setCat(c) { state.cat = c; renderCats(); renderMenu(); }
-
-  function getProductCartQty(prodId) {
-    return state.cart.reduce((sum, item) => {
-      if (Array.isArray(item.ids) && item.ids.includes(prodId)) {
-        return sum + (Number(item.qty) || 0);
-      }
-      return sum;
-    }, 0);
-  }
-
-  function renderMenu() {
-    const q = (document.getElementById("menu-search").value || "").toLowerCase().trim();
-    const list = state.products.filter(
-      p => (state.cat === "Todas" || p.cat === state.cat) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
-    );
-    const grid = document.getElementById("menu-grid");
-    if (!list.length) {
-      grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:#9ca3af;">No hay productos con ese filtro.</div>`;
-      return;
+      const b = document.getElementById("promo-banner");
+      if (!state.discPct && !state.promoTxt) { b.classList.add("hidden"); return; }
+      b.classList.remove("hidden");
+      document.getElementById("promo-banner-text").textContent = state.promoTxt || "Promoción activa en J & C Food Truck";
+      const pill = document.getElementById("promo-discount-pill");
+      pill.textContent = state.discPct > 0 ? `${state.discPct}% OFF` : "PROMO";
     }
-    grid.innerHTML = list.map(p => {
-      const ok = p.available !== false;
-      const inCartQty = getProductCartQty(p.id);
-      const imgSrc = String(p.img || "").trim();
-      const imgHtml = imgSrc
-        ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid rgba(250,204,21,0.3);background:#181818;flex-shrink:0;" />`
-        : "";
-      const optHtml = p.opts
-        ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select></div>`
-        : "";
-      return `
-        <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
-          <div style="display:flex;align-items:flex-start;gap:12px;">
-            ${imgHtml}
-            <div style="min-width:0;flex:1;">
-              <div class="prod-top">
-                <div>
-                  <span class="cat-tag">${p.cat}</span>
-                  ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
+
+    function renderCats() {
+      const cats = ["Todas", "Pizzas", "Hamburguesas", "Lomitos", "Papas y Acompañamientos", "Pollo al Spiedo", "Bebidas"];
+      document.getElementById("category-tabs").innerHTML = cats.map(c =>
+        `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+    function setCat(c) { state.cat = c; renderCats(); renderMenu(); }
+
+    function getProductCartQty(prodId) {
+      return state.cart.reduce((sum, item) => {
+        if (Array.isArray(item.ids) && item.ids.includes(prodId)) {
+          return sum + (Number(item.qty) || 0);
+        }
+        return sum;
+      }, 0);
+    }
+
+    function renderMenu() {
+      const q = (document.getElementById("menu-search").value || "").toLowerCase().trim();
+      const list = state.products.filter(
+        p => (state.cat === "Todas" || p.cat === state.cat) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
+      );
+      const grid = document.getElementById("menu-grid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:#9ca3af;">No hay productos con ese filtro.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const ok = p.available !== false;
+        const inCartQty = getProductCartQty(p.id);
+        const imgSrc = String(p.img || "").trim();
+        const imgHtml = imgSrc
+          ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid rgba(250,204,21,0.3);background:#181818;flex-shrink:0;" />`
+          : "";
+        const optHtml = p.opts
+          ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select></div>`
+          : "";
+        return `
+          <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              ${imgHtml}
+              <div style="min-width:0;flex:1;">
+                <div class="prod-top">
+                  <div>
+                    <span class="cat-tag">${p.cat}</span>
+                    ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
+                  </div>
                 </div>
-              </div>
               <h4>${p.name}</h4>
-              <p>${p.desc}</p>
-              ${optHtml}
+                <p>${p.desc}</p>
+                ${optHtml}
+              </div>
             </div>
-          </div>
-          <div class="prod-footer">
-            <span class="price">${fmt(p.price)}</span>
-            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
-              ${inCartQty > 0 ? `<span class="prod-qty-badge" style="background-color: #EA580C; color: #FFFFFF; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; display: inline-block; box-shadow: 0 2px 5px rgba(234, 88, 12, 0.35);">${inCartQty} en carrito</span>` : ""}
-              ${ok ? `<button type="button" class="btn-gold" onclick="addProd('${p.id}')">+ Agregar</button>` : `<span style="font-size:12px;color:#f87171;font-weight:700;">No disponible</span>`}
+            <div class="prod-footer">
+              <span class="price">${fmt(p.price)}</span>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+                ${inCartQty > 0 ? `<span class="prod-qty-badge" style="background-color: #EA580C; color: #FFFFFF; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; display: inline-block; box-shadow: 0 2px 5px rgba(234, 88, 12, 0.35);">${inCartQty} en carrito</span>` : ""}
+                ${ok ? `<button type="button" class="btn-gold" onclick="addProd('${p.id}')">+ Agregar</button>` : `<span style="font-size:12px;color:#f87171;font-weight:700;">No disponible</span>`}
+              </div>
             </div>
-          </div>
-        </article>
-      `;
-    }).join("");
-  }
+          </article>
+        `;
+      }).join("");
+    }
 
-  function reproducirSonidoCarrito() {
-    try {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const oscilador = audioCtx.createOscillator();
-      const ganancia = audioCtx.createGain();
+    function reproducirSonidoCarrito() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscilador = audioCtx.createOscillator();
+        const ganancia = audioCtx.createGain();
 
-      oscilador.type = 'sine';
-      oscilador.frequency.setValueAtTime(587.33, audioCtx.currentTime);
-      oscilador.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+        oscilador.type = 'sine';
+        oscilador.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        oscilador.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
 
-      ganancia.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      ganancia.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+        ganancia.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        ganancia.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
 
-      oscilador.connect(ganancia);
-      ganancia.connect(audioCtx.destination);
+        oscilador.connect(ganancia);
+        ganancia.connect(audioCtx.destination);
 
-      oscilador.start();
-      oscilador.stop(audioCtx.currentTime + 0.25);
-    } catch (e) {}
-  }
+        oscilador.start();
+        oscilador.stop(audioCtx.currentTime + 0.25);
+      } catch (e) {}
+    }
 
-  const _defaultDocTitle = document.title;
-  let _titleBlinkTimer = null;
+    const _defaultDocTitle = document.title;
+    let _titleBlinkTimer = null;
 
-  function alertarPestanaPedido(status = "") {
-    try {
-      const msg = status === "entregado"
-  ? "✅ ¡Pedido entregado! - J & C FOOD TRUCK"
-        : "🔔 ¡Pedido actualizado! - J & C FOOD TRUCK";
-      document.title = msg;
+    function alertarPestanaPedido(status = "") {
+      try {
+        const msg = status === "entregado"
+          ? "✅ ¡Pedido entregado! - J & C FOOD TRUCK"
+          : "🔔 ¡Pedido actualizado! - J & C FOOD TRUCK";
+        document.title = msg;
+        clearInterval(_titleBlinkTimer);
+        let alt = false;
+        _titleBlinkTimer = setInterval(() => {
+          document.title = alt ? msg : _defaultDocTitle;
+          alt = !alt;
+        }, 1200);
+      } catch (e) {}
+    }
+
+    function restaurarTituloPestana() {
       clearInterval(_titleBlinkTimer);
-      let alt = false;
-      _titleBlinkTimer = setInterval(() => {
-        document.title = alt ? msg : _defaultDocTitle;
-        alt = !alt;
-      }, 1200);
-    } catch (e) {}
-  }
+      _titleBlinkTimer = null;
+      document.title = _defaultDocTitle;
+    }
 
-  function restaurarTituloPestana() {
-    clearInterval(_titleBlinkTimer);
-    _titleBlinkTimer = null;
-    document.title = _defaultDocTitle;
-  }
+    function reproducirSonidoEstado(status = "") {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ahora = audioCtx.currentTime;
+        const notas = status === "entregado" ? [523.25, 659.25, 783.99] : [659.25, 880];
+        notas.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          const t0 = ahora + idx * 0.11;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.14, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.24);
+        });
+      } catch (e) {}
+    }
 
-  function reproducirSonidoEstado(status = "") {
-    try {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const ahora = audioCtx.currentTime;
-      const notas = status === "entregado" ? [523.25, 659.25, 783.99] : [659.25, 880];
-      notas.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        const t0 = ahora + idx * 0.11;
-        osc.frequency.setValueAtTime(freq, t0);
-        gain.gain.setValueAtTime(0.14, t0);
-        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t0);
-        osc.stop(t0 + 0.24);
-      });
-    } catch (e) {}
-  }
+    let pendingGarlicItem = null;
 
-  let pendingGarlicItem = null;
+    function finalizeAddProd(id, optVal, withGarlic) {
+      const p = state.products.find(x => x.id === id);
+      if (!p || p.available === false) return;
+      const label = `${p.name}${optVal ? ` (${optVal})` : ""}${withGarlic ? " (con ajo)" : " (sin ajo)"}`;
+      const key = `${id}_${optVal}_${withGarlic ? "g" : "n"}`;
+      const ex = state.cart.find(i => i.key === key);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ key, ids: [id], name: label, price: p.price, qty: 1 });
+      renderCart();
+      renderMenu();
+      toast(`Agregado: ${label}`);
+    }
 
-  function finalizeAddProd(id, optVal, withGarlic) {
-    const p = state.products.find(x => x.id === id);
-    if (!p || p.available === false) return;
-    const label = `${p.name}${optVal ? ` (${optVal})` : ""}${withGarlic ? " (con ajo)" : " (sin ajo)"}`;
-    const key = `${id}_${optVal}_${withGarlic ? "g" : "n"}`;
-    const ex = state.cart.find(i => i.key === key);
-    if (ex) ex.qty += 1;
-    else state.cart.push({ key, ids: [id], name: label, price: p.price, qty: 1 });
-    renderCart();
-    renderMenu();
-    toast(`Agregado: ${label}`);
-  }
-
-  function chooseGarlicOption(withGarlic) {
-    const box = document.getElementById("garlic-choice-modal");
-    const item = pendingGarlicItem;
+    function chooseGarlicOption(withGarlic) {
+      const box = document.getElementById("garlic-choice-modal");
+      const item = pendingGarlicItem;
     pendingGarlicItem = null;
     if (box) box.remove();
     if (!item) return;
@@ -876,6 +874,7 @@ function getTotals() {
     }
     modal.classList.remove("hidden");
   }
+
   function closeMobileCartModal() {
     const modal = document.getElementById("mobile-cart-modal");
     const body = document.getElementById("mobile-cart-body");
@@ -925,9 +924,10 @@ function getTotals() {
     document.getElementById("half-2").innerHTML = opts;
     if (pizzas.length > 1) document.getElementById("half-2").selectedIndex = 1;
     document.getElementById("half-garlic").checked = false;
-  updateHalfModal();
+    updateHalfModal();
     document.getElementById("half-modal").classList.remove("hidden");
   }
+
   function closeHalfModal() { document.getElementById("half-modal").classList.add("hidden"); }
 
   function updateHalfModal() {
@@ -984,7 +984,9 @@ function getTotals() {
     }
     finalizeAddHalfPizza(id1, id2, p1, p2, price, false);
   }
+
   let clientModalTrackingOrderId = null;
+
   function renderPickupMapBox(order) {
     if (!order || order.mode !== "pickup") return "";
     const query = "Food Truck J & C Las Perlas Río Negro";
@@ -1003,6 +1005,7 @@ function getTotals() {
       </div>
     `;
   }
+
   function renderOrderTrackerCard(targetOrder) {
     const gps = state.deliveryGps;
     const lat = Number(gps?.lat);
@@ -1026,309 +1029,313 @@ function getTotals() {
             <strong style="font-size:14px;color:#facc15;">${formatEtaRange(state.eta)} min</strong>
           </div>
           ${gpsHtml}
-     </div>
+        </div>
+      `;
+    }
+
+    const orderCode = getOrderCode(targetOrder);
+    const isDelivered = targetOrder.status === "entregado";
+    const payLabel =
+      targetOrder.pay === "cash"
+        ? "Efectivo"
+        : targetOrder.pay === "transfer"
+        ? "Transferencia"
+        : "Mixto";
+
+    const transferBox =
+      (targetOrder.pay === "transfer" || targetOrder.pay === "mixed") && !targetOrder.paid
+        ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:12px;color:#e0f2fe;">
+            <strong style="color:#38bdf8;">Datos para Transferencia:</strong>
+            <div style="margin-top:4px;">Alias: <strong style="color:#fff;">jycpizzas10</strong></div>
+            <div>Titular: <strong style="color:#fff;">Juan Jose Bordon</strong></div>
+          </div>`
+        : "";
+
+    const closedNotice = isDelivered
+      ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">
+          ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
+        </div>`
+      : "";
+    const pickupMapHtml = renderPickupMapBox(targetOrder);
+    return `
+      <div style="padding:14px;border-radius:14px;background:#1c1c22;border:1px solid rgba(250,204,21,0.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+         <span style="display:block;font-size:11px;color:#34d399;font-weight:800;">✅ PEDIDO ENVIADO AL LOCAL</span>
+            <strong style="font-size:16px;color:#fff;">Pedido ${orderCode}</strong>
+            <span style="font-size:12px;color:#9ca3af;">· ${targetOrder.name}</span>
+          </div>
+          <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status, targetOrder)}</span>
+        </div>
+        ${renderStepsBar(targetOrder.status, targetOrder)}
+        <div style="font-size:12px;color:#d4d4d8;margin-top:8px;line-height:1.45;">
+          <div><strong>Entrega:</strong> ${targetOrder.mode === "delivery" ? `Con Envío — ${targetOrder.addr}` : "Retiro en el Local"}</div>
+          <div><strong>Total:</strong> <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> (${payLabel}) • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</div>
+          <div><strong>Demora aprox.:</strong> <strong style="color:#fde047;">${formatEtaRange(state.eta)} min</strong></div>
+        </div>
+        ${transferBox}
+        ${closedNotice}
+        ${pickupMapHtml}
+        ${gpsHtml}
+        <button type="button" class="btn-gold" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;" onclick="resetAndCloseOrderModal()">Cerrar y hacer otro pedido</button>
+      </div>
     `;
   }
 
-  const orderCode = getOrderCode(targetOrder);
-  const isDelivered = targetOrder.status === "entregado";
-  const payLabel =
-    targetOrder.pay === "cash"
-      ? "Efectivo"
-      : targetOrder.pay === "transfer"
-      ? "Transferencia"
-      : "Mixto";
-
-  const transferBox =
-    (targetOrder.pay === "transfer" || targetOrder.pay === "mixed") && !targetOrder.paid
-      ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:12px;color:#e0f2fe;">
-          <strong style="color:#38bdf8;">Datos para Transferencia:</strong>
-          <div style="margin-top:4px;">Alias: <strong style="color:#fff;">jycpizzas10</strong></div>
-          <div>Titular: <strong style="color:#fff;">Juan Jose Bordon</strong></div>
-        </div>`
-      : "";
-
-  const closedNotice = isDelivered
-    ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">
-        ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
-      </div>`
-    : "";
-  const pickupMapHtml = renderPickupMapBox(targetOrder);
-  return `
-    <div style="padding:14px;border-radius:14px;background:#1c1c22;border:1px solid rgba(250,204,21,0.35);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <span style="display:block;font-size:11px;color:#34d399;font-weight:800;">✅ PEDIDO ENVIADO AL LOCAL</span>
-          <strong style="font-size:16px;color:#fff;">Pedido ${orderCode}</strong>
-          <span style="font-size:12px;color:#9ca3af;">· ${targetOrder.name}</span>
-        </div>
-        <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status, targetOrder)}</span>
-      </div>
-      ${renderStepsBar(targetOrder.status, targetOrder)}
-      <div style="font-size:12px;color:#d4d4d8;margin-top:8px;line-height:1.45;">
-        <div><strong>Entrega:</strong> ${targetOrder.mode === "delivery" ? `Con Envío — ${targetOrder.addr}` : "Retiro en el Local"}</div>
-        <div><strong>Total:</strong> <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> (${payLabel}) • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</div>
-        <div><strong>Demora aprox.:</strong> <strong style="color:#fde047;">${formatEtaRange(state.eta)} min</strong></div>
-      </div>
-      ${transferBox}
-      ${closedNotice}
-      ${pickupMapHtml}
-      ${gpsHtml}
-      <button type="button" class="btn-gold" style="width:100%;margin-top:14px;padding:12px;" onclick="resetAndCloseOrderModal()">Cerrar y hacer otro pedido</button>
-    </div>
-  `;
-}
-
-function syncModalTrackingView() {
-  if (!clientModalTrackingOrderId) return;
-  const modal = document.getElementById("mobile-cart-modal");
-  const body = document.getElementById("mobile-cart-body");
-  if (!modal || !body || modal.classList.contains("hidden")) return;
-  const ord = (state.orders || []).find((o) => String(o.id) === String(clientModalTrackingOrderId)) || findTrackedOrder();
-  body.innerHTML = renderOrderTrackerCard(ord);
-}
-
-function resetAndCloseOrderModal() {
-  clientModalTrackingOrderId = null;
-  const modal = document.getElementById("mobile-cart-modal");
-  if (modal) modal.classList.add("hidden");
-  const form = document.querySelector("#view-client .cart-card form");
-  if (form) form.reset();
-  const mapBox = document.getElementById("cliente-mapa-box");
-  if (mapBox) mapBox.style.display = "none";
-  setPayMethod("cash");
-  try { closeMobileCartModal(); } catch (err) {}
-  try { renderCart(); } catch (err) {}
-}
-
-function submitOrder(e) {
-  e.preventDefault();
-  if (!state.cart.length) {
-    toast("Agregá al menos un producto.");
-    return;
+  function syncModalTrackingView() {
+    if (!clientModalTrackingOrderId) return;
+    const modal = document.getElementById("mobile-cart-modal");
+    const body = document.getElementById("mobile-cart-body");
+    if (!modal || !body || modal.classList.contains("hidden")) return;
+    const ord = (state.orders || []).find((o) => String(o.id) === String(clientModalTrackingOrderId)) || findTrackedOrder();
+    body.innerHTML = renderOrderTrackerCard(ord);
   }
-  const name = document.getElementById("cust-name").value.trim();
-  const phone = document.getElementById("cust-phone").value.trim();
-  const addr = document.getElementById("cust-address").value.trim();
-  const coords = (document.getElementById("cust-coords")?.value || "").trim();
-  const notes = document.getElementById("cust-notes").value.trim();
-  const { total } = getTotals();
 
-  state.cart.forEach((i) =>
-    (i.ids || []).forEach((id) => {
-      const p = state.products.find((x) => x.id === id);
-      if (p) p.soldCount += i.qty;
-    })
-  );
+  function resetAndCloseOrderModal() {
+    clientModalTrackingOrderId = null;
+    const modal = document.getElementById("mobile-cart-modal");
+    if (modal) modal.classList.add("hidden");
+    const form = document.querySelector("#view-client .cart-card form");
+    if (form) form.reset();
+    const mapBox = document.getElementById("cliente-mapa-box");
+    if (mapBox) mapBox.style.display = "none";
+    setPayMethod("cash");
+    try { closeMobileCartModal(); } catch (err) {}
+    try { renderCart(); } catch (err) {}
+  }
 
-  const hora = new Date().toLocaleTimeString("es-AR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  function submitOrder(e) {
+    e.preventDefault();
+    if (!state.cart.length) {
+      toast("Agregá al menos un producto.");
+      return;
+    }
+    const name = document.getElementById("cust-name").value.trim();
+    const phone = document.getElementById("cust-phone").value.trim();
+    const addr = document.getElementById("cust-address").value.trim();
+    const coords = (document.getElementById("cust-coords")?.value || "").trim();
+    const notes = document.getElementById("cust-notes").value.trim();
+    const { total } = getTotals();
 
-  const movimientoCaja = {
-   id: Date.now(),
-    type: "sale",
-    desc: `Pedido Web - ${name}`,
-    amt: total,
-    time: hora,
-  };
-  state.ledger.unshift(movimientoCaja);
+    state.cart.forEach((i) =>
+      (i.ids || []).forEach((id) => {
+        const p = state.products.find((x) => x.id === id);
+        if (p) p.soldCount += i.qty;
+      })
+    );
 
-  if (!state.orders) state.orders = [];
-  const nuevoPedido = {
-    id: Date.now(),
-    time: hora,
-    name,
-    phone,
-    mode: state.mode,
-    addr: state.mode === "delivery" ? addr : "Retiro en el Local",
-    coords,
-    items: state.cart.map((i) => `${i.qty}x ${i.name}`),
-    total,
-    pay: state.pay,
-    paid: false,
-    status: "pendiente",
-    assignedDelivery: "sin_asignar",
-    notes,
-  };
-
-  try {
-    localStorage.setItem("jc_last_order_id", String(nuevoPedido.id));
-  } catch {}
-
-  if (typeof window.fbCreateOrder === "function") {
-    window.fbCreateOrder(nuevoPedido).catch((err) => {
-      console.error("Error guardando pedido en Firebase:", err);
-      toast("Pedido guardado local; revisá conexión con el panel.");
+    const hora = new Date().toLocaleTimeString("es-AR", {
+      hour: "2-digit",
+      minute: "2-digit",
     });
+
+    const movimientoCaja = {
+      id: Date.now(),
+      type: "sale",
+      desc: `Pedido Web - ${name}`,
+      amt: total,
+      time: hora,
+    };
+    state.ledger.unshift(movimientoCaja);
+
+    if (!state.orders) state.orders = [];
+    const nuevoPedido = {
+      id: Date.now(),
+      time: hora,
+      name,
+      phone,
+      mode: state.mode,
+      addr: state.mode === "delivery" ? addr : "Retiro en el Local",
+      coords,
+      items: state.cart.map((i) => `${i.qty}x ${i.name}`),
+      total,
+      pay: state.pay,
+      paid: false,
+      status: "pendiente",
+      assignedDelivery: "sin_asignar",
+      notes,
+    };
+
+    try {
+      localStorage.setItem("jc_last_order_id", String(nuevoPedido.id));
+    } catch {}
+
+    if (typeof window.fbCreateOrder === "function") {
+     window.fbCreateOrder(nuevoPedido).catch((err) => {
+        console.error("Error guardando pedido en Firebase:", err);
+        toast("Pedido guardado local; revisá conexión con el panel.");
+      });
+    }
+
+    const orderTrackerBox = document.getElementById("client-order-tracker");
+    if (orderTrackerBox) {
+      orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
+      orderTrackerBox.classList.remove("hidden");
+      orderTrackerBox.style.display = "block";
+    }
+
+    state.cart = [];
+    saveState();
+
+    if (typeof renderCart === "function") renderCart();
+    if (typeof renderMenu === "function") renderMenu();
+    if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+    if (typeof renderClientStatus === "function") renderClientStatus();
+
+    const modal = document.getElementById("mobile-cart-modal");
+    const body = document.getElementById("mobile-cart-body");
+    const isMobileView = window.matchMedia && window.matchMedia("(max-width: 920px)").matches;
+
+    if (isMobileView && modal && body) {
+      clientModalTrackingOrderId = nuevoPedido.id;
+      modal.classList.remove("hidden");
+      body.innerHTML = renderOrderTrackerCard(nuevoPedido);
+    } else if (orderTrackerBox) {
+      orderTrackerBox.style.scrollMarginTop = "84px";
+      orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    toast("¡Pedido enviado al panel del local!");
   }
 
-  const orderTrackerBox = document.getElementById("client-order-tracker");
-  if (orderTrackerBox) {
-    orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
-    orderTrackerBox.classList.remove("hidden");
-    orderTrackerBox.style.display = "block";
+  function assignOrderDelivery(id, driverVal) {
+    const ord = (state.orders || []).find(o => o.id === id);
+    if (!ord) return;
+    ord.assignedDelivery = driverVal || "sin_asignar";
+
+    if (typeof window.fbUpdateOrder === "function") {
+      window.fbUpdateOrder(ord.id, { assignedDelivery: ord.assignedDelivery }).catch(() => {});
+    }
+
+    saveState();
+    if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+    if (typeof renderClientStatus === "function") renderClientStatus();
+    toast(ord.assignedDelivery === "sin_asignar" ? "Delivery desasignado" : `Asignado a ${ord.assignedDelivery}`);
   }
 
-  state.cart = [];
-  saveState();
-
-  if (typeof renderCart === "function") renderCart();
-  if (typeof renderMenu === "function") renderMenu();
-  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
-  if (typeof renderClientStatus === "function") renderClientStatus();
-
-  const modal = document.getElementById("mobile-cart-modal");
-  const body = document.getElementById("mobile-cart-body");
-  const isMobileView = window.matchMedia && window.matchMedia("(max-width: 920px)").matches;
-
-  if (isMobileView && modal && body) {
-    clientModalTrackingOrderId = nuevoPedido.id;
-    modal.classList.remove("hidden");
-    body.innerHTML = renderOrderTrackerCard(nuevoPedido);
-  } else if (orderTrackerBox) {
-    orderTrackerBox.style.scrollMarginTop = "84px";
-    orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+  function savePromo() {
+    state.discPct = Math.max(0, Math.min(90, Number(document.getElementById("cfg-disc").value || 0)));
+    state.promoTxt = document.getElementById("cfg-promo").value.trim();
+    saveState();
+    renderPromo();
+    renderCart();
+    toast("Oferta y descuento guardados");
   }
 
-  toast("¡Pedido enviado al panel del local!");
-}
-
-function assignOrderDelivery(id, driverVal) {
-  const ord = (state.orders || []).find(o => o.id === id);
-  if (!ord) return;
-  ord.assignedDelivery = driverVal || "sin_asignar";
-
-  if (typeof window.fbUpdateOrder === "function") {
-    window.fbUpdateOrder(ord.id, { assignedDelivery: ord.assignedDelivery }).catch(() => {});
+  function updatePrice(id, val) {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return;
+    p.price = Math.max(0, Number(val || 0));
+    saveState();
+    renderMenu();
+    toast("Precio actualizado");
   }
 
-  saveState();
-  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
-  if (typeof renderClientStatus === "function") renderClientStatus();
-  toast(ord.assignedDelivery === "sin_asignar" ? "Delivery desasignado" : `Asignado a ${ord.assignedDelivery}`);
-}
+  function toggleAvail(id) {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return;
+    p.available = !p.available;
+    saveState();
+    renderMenu();
+    renderAdmin();
+  }
 
-function savePromo() {
-  state.discPct = Math.max(0, Math.min(90, Number(document.getElementById("cfg-disc").value || 0)));
-  state.promoTxt = document.getElementById("cfg-promo").value.trim();
-  saveState();
-  renderPromo();
-  renderCart();
-  toast("Oferta y descuento guardados");
-}
-
-function updatePrice(id, val) {
-  const p = state.products.find(x => x.id === id);
-  if (!p) return;
-  p.price = Math.max(0, Number(val || 0));
-  saveState();
-  renderMenu();
-  toast("Precio actualizado");
-}
-function toggleAvail(id) {
-  const p = state.products.find(x => x.id === id);
-  if (!p) return;
-  p.available = !p.available;
-  saveState();
-  renderMenu();
-  renderAdmin();
-}
-
-function renderAdmin() {
-  document.getElementById("cfg-disc").value = state.discPct || 0;
-  document.getElementById("cfg-promo").value = state.promoTxt || "";
-  const sold = state.products.filter(p => p.soldCount > 0).length;
-  document.getElementById("admin-sales-info").textContent = `Vendidos: ${sold} • Sin ventas: ${state.products.length - sold}`;
-  document.getElementById("admin-products").innerHTML = state.products.map(p => `
-    <div class="admin-item">
-      <div style="min-width:0;">
-        <strong style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</strong>
-        <small style="color:#9ca3af;">${p.cat} • Vendidos: ${p.soldCount}</small>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-        <input type="number" value="${p.price}" onchange="updatePrice('${p.id}',this.value)" class="input" style="width:82px;max-width:100%;padding:5px 8px;font-size:12px;" />
-        <button type="button" class="${p.available ? "btn-green" : "btn-red"}" onclick="toggleAvail('${p.id}')">${p.available ? "Vendo" : "No vendo"}</button>
-      </div>
-    </div>
-  `).join("");
-  renderLedger();
-}
-
-function addLedger(e) {
-  e.preventDefault();
-  const type = document.getElementById("led-type").value;
-  const desc = document.getElementById("led-desc").value.trim();
-  const amt = Math.max(0, Number(document.getElementById("led-amt").value || 0));
-  if (!desc || !amt) return;
-  state.ledger.unshift({ id: Date.now(), type, desc, amt, time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) });
-  document.getElementById("led-desc").value = "";
-  document.getElementById("led-amt").value = "";
-  saveState();
-  renderLedger();
-  toast("Movimiento cargado");
-}
-
-function renderLedger() {
-  const sales = state.ledger.filter(x => x.type === "sale").reduce((a, b) => a + b.amt, 0);
-  const loss = state.ledger.filter(x => x.type === "loss").reduce((a, b) => a + b.amt, 0);
-  document.getElementById("sum-sales").textContent = fmt(sales);
-  document.getElementById("sum-loss").textContent = fmt(loss);
-  document.getElementById("sum-net").textContent = fmt(sales - loss);
-  const box = document.getElementById("ledger-list");
-  box.innerHTML = !state.ledger.length
-    ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:12px;">Sin movimientos todavía.</p>`
-    : state.ledger.map(x => `
-      <div class="admin-item" style="padding:8px 12px;">
-        <span style="font-size:12px;min-width:0;flex:1;overflow-wrap:anywhere;"><strong style="color:${x.type === "sale" ? "#34d399" : "#f87171"};">${x.type === "sale" ? "VENTA" : "PÉRDIDA"}</strong> — ${x.desc} <small style="color:#9ca3af;">(${x.time})</small></span>
-        <strong style="font-size:12px;flex-shrink:0;color:${x.type === "sale" ? "#6ee7b7" : "#fca5a5"};">${x.type === "sale" ? "+" : "-"}${fmt(x.amt)}</strong>
+  function renderAdmin() {
+    document.getElementById("cfg-disc").value = state.discPct || 0;
+    document.getElementById("cfg-promo").value = state.promoTxt || "";
+    const sold = state.products.filter(p => p.soldCount > 0).length;
+    document.getElementById("admin-sales-info").textContent = `Vendidos: ${sold} • Sin ventas: ${state.products.length - sold}`;
+    document.getElementById("admin-products").innerHTML = state.products.map(p => `
+      <div class="admin-item">
+        <div style="min-width:0;">
+          <strong style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</strong>
+          <small style="color:#9ca3af;">${p.cat} • Vendidos: ${p.soldCount}</small>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <input type="number" value="${p.price}" onchange="updatePrice('${p.id}',this.value)" class="input" style="width:82px;max-width:100%;padding:5px 8px;font-size:12px;" />
+          <button type="button" class="${p.available ? "btn-green" : "btn-red"}" onclick="toggleAvail('${p.id}')">${p.available ? "Vendo" : "No vendo"}</button>
+        </div>
       </div>
     `).join("");
-}
-
-let watchId = null, simTimer = null, simStep = 0;
-const ROUTE = [
-  { lat: -38.9516, lng: -68.0591, txt: "Salida desde J & C Food Truck" },
-  { lat: -38.9532, lng: -68.0620, txt: "En camino hacia destino" },
-  { lat: -38.9554, lng: -68.0655, txt: "Llegando al domicilio del cliente" }
-];
-function setGps(lat, lng, st, desc) {
-  document.getElementById("gps-stat").textContent = st;
-  document.getElementById("gps-coords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-  document.getElementById("gps-time").textContent = new Date().toLocaleTimeString("es-AR");
-  document.getElementById("gps-desc").textContent = desc;
-  const a = document.getElementById("gps-link");
-  a.href = `https://www.google.com/maps?q=${lat},${lng}`;
-  a.classList.remove("hidden");
-  if (typeof syncDeliveryGpsToClient === "function") {
-    syncDeliveryGpsToClient(lat, lng, st, desc);
+    renderLedger();
   }
-}
-function startRealGps() {
-  if (simTimer) { clearInterval(simTimer); simTimer = null; }
-  if (!navigator.geolocation) { toast("Sin soporte GPS"); return; }
-  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-  document.getElementById("gps-stat").textContent = "Buscando señal...";
-  watchId = navigator.geolocation.watchPosition(
-    p => setGps(p.coords.latitude, p.coords.longitude, "GPS Real Activo", `Precisión: ${Math.round(p.coords.accuracy)} m`),
-    e => setGps(-38.9516, -68.0591, "Permiso denegado", e.message || "Activá la ubicación"),
-    { enableHighAccuracy: true }
-  );
-}
-function toggleSimGps() {
-  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
-  const btn = document.getElementById("btn-sim");
-  if (simTimer) { clearInterval(simTimer); simTimer = null; btn.textContent = "Simular Ruta"; document.getElementById("gps-stat").textContent = "Pausado"; return; }
-  btn.textContent = "Detener Ruta";
-  const run = () => { const pt = ROUTE[simStep++ % ROUTE.length]; setGps(pt.lat, pt.lng, "Ruta Simulada Activa", pt.txt); };
-  run();
-  simTimer = setInterval(run, 3000);
-}
 
-(function checkSecretStaffAccess() {
-  const params = new URLSearchParams(window.location.search);
-      if (params.get("admin") === "1" || params.get("staff") === "1") {
+  function addLedger(e) {
+e.preventDefault();
+    const type = document.getElementById("led-type").value;
+    const desc = document.getElementById("led-desc").value.trim();
+    const amt = Math.max(0, Number(document.getElementById("led-amt").value || 0));
+    if (!desc || !amt) return;
+    state.ledger.unshift({ id: Date.now(), type, desc, amt, time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) });
+    document.getElementById("led-desc").value = "";
+    document.getElementById("led-amt").value = "";
+    saveState();
+    renderLedger();
+    toast("Movimiento cargado");
+  }
+
+  function renderLedger() {
+    const sales = state.ledger.filter(x => x.type === "sale").reduce((a, b) => a + b.amt, 0);
+    const loss = state.ledger.filter(x => x.type === "loss").reduce((a, b) => a + b.amt, 0);
+    document.getElementById("sum-sales").textContent = fmt(sales);
+    document.getElementById("sum-loss").textContent = fmt(loss);
+    document.getElementById("sum-net").textContent = fmt(sales - loss);
+    const box = document.getElementById("ledger-list");
+    box.innerHTML = !state.ledger.length
+      ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:12px;">Sin movimientos todavía.</p>`
+      : state.ledger.map(x => `
+        <div class="admin-item" style="padding:8px 12px;">
+          <span style="font-size:12px;min-width:0;flex:1;overflow-wrap:anywhere;"><strong style="color:${x.type === "sale" ? "#34d399" : "#f87171"};">${x.type === "sale" ? "VENTA" : "PÉRDIDA"}</strong> — ${x.desc} <small style="color:#9ca3af;">(${x.time})</small></span>
+          <strong style="font-size:12px;flex-shrink:0;color:${x.type === "sale" ? "#6ee7b7" : "#fca5a5"};">${x.type === "sale" ? "+" : "-"}${fmt(x.amt)}</strong>
+        </div>
+      `).join("");
+  }
+
+  let watchId = null, simTimer = null, simStep = 0;
+  const ROUTE = [
+    { lat: -38.9516, lng: -68.0591, txt: "Salida desde J & C Food Truck" },
+    { lat: -38.9532, lng: -68.0620, txt: "En camino hacia destino" },
+    { lat: -38.9554, lng: -68.0655, txt: "Llegando al domicilio del cliente" }
+  ];
+
+  function setGps(lat, lng, st, desc) {
+    document.getElementById("gps-stat").textContent = st;
+    document.getElementById("gps-coords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    document.getElementById("gps-time").textContent = new Date().toLocaleTimeString("es-AR");
+    document.getElementById("gps-desc").textContent = desc;
+    const a = document.getElementById("gps-link");
+    a.href = `https://www.google.com/maps?q=${lat},${lng}`;
+    a.classList.remove("hidden");
+    if (typeof syncDeliveryGpsToClient === "function") {
+      syncDeliveryGpsToClient(lat, lng, st, desc);
+    }
+  }
+
+  function startRealGps() {
+    if (simTimer) { clearInterval(simTimer); simTimer = null; }
+    if (!navigator.geolocation) { toast("Sin soporte GPS"); return; }
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    document.getElementById("gps-stat").textContent = "Buscando señal...";
+    watchId = navigator.geolocation.watchPosition(
+      p => setGps(p.coords.latitude, p.coords.longitude, "GPS Real Activo", `Precisión: ${Math.round(p.coords.accuracy)} m`),
+      e => setGps(-38.9516, -68.0591, "Permiso denegado", e.message || "Activá la ubicación"),
+      { enableHighAccuracy: true }
+    );
+  }
+
+  function toggleSimGps() {
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    const btn = document.getElementById("btn-sim");
+    if (simTimer) { clearInterval(simTimer); simTimer = null; btn.textContent = "Simular Ruta"; document.getElementById("gps-stat").textContent = "Pausado"; return; }
+    btn.textContent = "Detener Ruta";
+    const run = () => { const pt = ROUTE[simStep++ % ROUTE.length]; setGps(pt.lat, pt.lng, "Ruta Simulada Activa", pt.txt); };
+    run();
+    simTimer = setInterval(run, 3000);
+  }
+
+  (function checkSecretStaffAccess() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") === "1" || params.get("staff") === "1") {
       document.body.classList.add("staff-logged-in");
     }
     const brandEl = document.querySelector(".brand");
@@ -1354,7 +1361,7 @@ function toggleSimGps() {
     if (hasSession && state.unlocked?.[role]) {
       switchRole(role);
       return;
-    }
+  }
 
     state.pendingRole = role;
     const titleEl = document.getElementById("login-title");
@@ -1453,7 +1460,8 @@ function toggleSimGps() {
     if (mins === 60) return "55 a 65";
     return `${Math.max(5, mins - 5)} a ${mins + 5}`;
   }
-  function updateEta(v) {
+
+function updateEta(v) {
     state.eta = Number(v) || 30;
     const rango = formatEtaRange(state.eta);
     document.getElementById("eta-display").textContent = rango;
@@ -1461,6 +1469,7 @@ function toggleSimGps() {
     renderClientStatus();
     toast(`Demora: ${rango} min`);
   }
+
   function toggleOrderPaid(id) {
     const ord = (state.orders || []).find(o => String(o.id) === String(id));
     if (!ord) return;
@@ -1514,207 +1523,207 @@ function toggleSimGps() {
       .toUpperCase()
       .slice(-3)
       .padStart(3, "7");
-    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-    const suffix = letters[base.charCodeAt(0) % letters.length];
-    const code = `JC-${base}${suffix}`;
-    if (order) order.code = code;
-    return code;
+   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const suffix = letters[base.charCodeAt(0) % letters.length];
+  const code = `JC-${base}${suffix}`;
+  if (order) order.code = code;
+  return code;
+}
+
+function copyClientTrackingLink(orderId) {
+  const orders = (typeof state !== "undefined" && state.orders) ? state.orders : [];
+  const order = orders.find(o => String(o.id) === String(orderId));
+  const code = getOrderCode(order);
+  const baseUrl = window.location.href.split("#")[0].split("?")[0];
+  const link = `${baseUrl}?seguimiento=${encodeURIComponent(code)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).catch(() => {});
   }
+  alert("Link copiado: " + link);
+}
 
-  function copyClientTrackingLink(orderId) {
-    const orders = (typeof state !== "undefined" && state.orders) ? state.orders : [];
-    const order = orders.find(o => String(o.id) === String(orderId));
-    const code = getOrderCode(order);
-    const baseUrl = window.location.href.split("#")[0].split("?")[0];
-    const link = `${baseUrl}?seguimiento=${encodeURIComponent(code)}`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(link).catch(() => {});
-    }
-    alert("Link copiado: " + link);
-  }
+function renderOrdersPanels() {
+  const orders = state.orders || [];
+  const activos = orders.filter(o => o.status !== "entregado");
+  const badge = document.getElementById("orders-count-badge");
+  if (badge) badge.textContent = `${activos.length} activo${activos.length === 1 ? "" : "s"}`;
 
-  function renderOrdersPanels() {
-    const orders = state.orders || [];
-    const activos = orders.filter(o => o.status !== "entregado");
-    const badge = document.getElementById("orders-count-badge");
-    if (badge) badge.textContent = `${activos.length} activo${activos.length === 1 ? "" : "s"}`;
-
-    const adminBox = document.getElementById("admin-orders-list");
-    if (adminBox) {
-      if (!orders.length) {
-        adminBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">Todavía no hay pedidos cargados.</p>`;
-      } else {
-        adminBox.innerHTML = orders.map(o => {
-          const code = getOrderCode(o);
-          return `
-            <div style="background:#1c1c22;border:1px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:10px;padding:12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                <div>
-                  <strong style="font-size:14px;color:#fff;">Pedido ${code} · ${o.name}</strong>
-                  <span style="font-size:11px;color:#9ca3af;"> • ${o.time} hs • ${o.phone}</span>
-                </div>
-                <button type="button" onclick="toggleOrderPaid('${o.id}')" style="background:${o.paid ? "#059669" : "#d97706"};color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">
-                  ${o.paid ? "✅ PAGADO" : "⏳ PENDIENTE"}
-                </button>
+  const adminBox = document.getElementById("admin-orders-list");
+  if (adminBox) {
+    if (!orders.length) {
+      adminBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">Todavía no hay pedidos cargados.</p>`;
+    } else {
+      adminBox.innerHTML = orders.map(o => {
+        const code = getOrderCode(o);
+        return `
+          <div style="background:#1c1c22;border:1px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:10px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <div>
+                <strong style="font-size:14px;color:#fff;">Pedido ${code} · ${o.name}</strong>
+                <span style="font-size:11px;color:#9ca3af;"> • ${o.time} hs • ${o.phone}</span>
               </div>
-              <p style="font-size:12px;color:#e5e5e7;margin-bottom:4px;">${(o.items || []).join(" • ")}</p>
-              <p style="font-size:12px;color:#facc15;font-weight:700;margin-bottom:4px;">Total: ${fmt(o.total)} (${o.pay === "cash" ? "Efectivo" : o.pay === "transfer" ? "Transf." : "Mixto"})</p>
-              <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
-              ${o.notes ? `<p style="font-size:11px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <select onchange="changeOrderStatus('${o.id}', this.value)" class="input" style="width:auto;padding:5px 8px;font-size:12px;">
-                  <option value="pendiente" ${o.status === "pendiente" ? "selected" : ""}>🕒 Pendiente</option>
-                  <option value="cocina" ${o.status === "cocina" ? "selected" : ""}>👨‍🍳 En cocina</option>
-                  <option value="listo" ${o.status === "listo" ? "selected" : ""}>📦 Listo para retirar</option>
-                  <option value="camino" ${o.status === "camino" ? "selected" : ""}>🛵 En camino</option>
-                  <option value="entregado" ${o.status === "entregado" ? "selected" : ""}>✅ Entregado</option>
-                </select>
-                <div style="display:flex;gap:6px;align-items:center;">
-                  <button type="button" onclick="copyClientTrackingLink('${o.id}')" style="background:#1e3a8a;color:#dbeafe;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🔗 Link cliente</button>
-                  <button type="button" onclick="deleteOrder('${o.id}')" style="background:#3f3f46;color:#d4d4d8;border:none;padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;">Borrar</button>
-                </div>
+              <button type="button" onclick="toggleOrderPaid('${o.id}')" style="background:${o.paid ? "#059669" : "#d97706"};color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">
+                ${o.paid ? "✅ PAGADO" : "⏳ PENDIENTE"}
+              </button>
+            </div>
+            <p style="font-size:12px;color:#e5e5e7;margin-bottom:4px;">${(o.items || []).join(" • ")}</p>
+            <p style="font-size:12px;color:#facc15;font-weight:700;margin-bottom:4px;">Total: ${fmt(o.total)} (${o.pay === "cash" ? "Efectivo" : o.pay === "transfer" ? "Transf." : "Mixto"})</p>
+            <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
+            ${o.notes ? `<p style="font-size:11px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select onchange="changeOrderStatus('${o.id}', this.value)" class="input" style="width:auto;padding:5px 8px;font-size:12px;">
+                <option value="pendiente" ${o.status === "pendiente" ? "selected" : ""}>🕒 Pendiente</option>
+                <option value="cocina" ${o.status === "cocina" ? "selected" : ""}>👨‍🍳 En cocina</option>
+                <option value="listo" ${o.status === "listo" ? "selected" : ""}>📦 Listo para retirar</option>
+                <option value="camino" ${o.status === "camino" ? "selected" : ""}>🛵 En camino</option>
+                <option value="entregado" ${o.status === "entregado" ? "selected" : ""}>✅ Entregado</option>
+              </select>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" onclick="copyClientTrackingLink('${o.id}')" style="background:#1e3a8a;color:#dbeafe;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🔗 Link cliente</button>
+                <button type="button" onclick="deleteOrder('${o.id}')" style="background:#3f3f46;color:#d4d4d8;border:none;padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;">Borrar</button>
               </div>
-            </div>
-          `;
-        }).join("");
-      }
-    }
-
-    const delivBox = document.getElementById("delivery-orders-list");
-    if (delivBox) {
-      const envios = orders.filter(o => o.mode === "delivery" && o.status !== "entregado");
-      if (!envios.length) {
-        delivBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">No hay envíos pendientes en este momento.</p>`;
-      } else {
-        delivBox.innerHTML = envios.map(o => `
-          <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;">
-            <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
-              ${o.paid ? "✅ PAGADO (NO COBRAR)" : `⏳ PENDIENTE: COBRAR ${fmt(o.total)}`}
-            </div>
-            <strong style="font-size:15px;color:#fff;display:block;">Pedido ${getOrderCode(o)} · ${o.name} (${o.phone})</strong>
-            <p style="font-size:13px;color:#e5e5e7;margin:4px 0;">📍 ${o.addr}</p>
-            <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">${(o.items || []).join(" • ")}</p>
-            ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS del cliente</a>` : ""}
-              <button type="button" onclick="changeOrderStatus('${o.id}', 'entregado')" style="flex:1;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Marcar Entregado</button>
             </div>
           </div>
-        `).join("");
-      }
+        `;
+      }).join("");
     }
   }
 
-  function getStatusLabel(status, order = null) {
-    const isPickup = order && order.mode === "pickup";
-    if (isPickup) {
-      const pickupMap = {
-        pendiente: "🕒 Recibido",
-        cocina: "👨‍🍳 En preparación",
-        listo: "📦 Listo para retirar en el local",
-        camino: "📦 Listo para retirar en el local",
-        entregado: "✅ Retirado · ¡Gracias! Que lo disfrutes."
-      };
-      return pickupMap[status] || "🕒 Recibido";
+  const delivBox = document.getElementById("delivery-orders-list");
+  if (delivBox) {
+    const envios = orders.filter(o => o.mode === "delivery" && o.status !== "entregado");
+    if (!envios.length) {
+      delivBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">No hay envíos pendientes en este momento.</p>`;
+    } else {
+      delivBox.innerHTML = envios.map(o => `
+        <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;">
+          <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
+            ${o.paid ? "✅ PAGADO (NO COBRAR)" : `⏳ PENDIENTE: COBRAR ${fmt(o.total)}`}
+          </div>
+          <strong style="font-size:15px;color:#fff;display:block;">Pedido ${getOrderCode(o)} · ${o.name} (${o.phone})</strong>
+          <p style="font-size:13px;color:#e5e5e7;margin:4px 0;">📍 ${o.addr}</p>
+          <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">${(o.items || []).join(" • ")}</p>
+          ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS del cliente</a>` : ""}
+            <button type="button" onclick="changeOrderStatus('${o.id}', 'entregado')" style="flex:1;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Marcar Entregado</button>
+          </div>
+        </div>
+      `).join("");
     }
-    const deliveryMap = {
+  }
+}
+
+function getStatusLabel(status, order = null) {
+  const isPickup = order && order.mode === "pickup";
+  if (isPickup) {
+    const pickupMap = {
       pendiente: "🕒 Recibido",
       cocina: "👨‍🍳 En preparación",
-      listo: "👨‍🍳 En preparación (listo para salir)",
-      camino: "🛵 En camino",
-      entregado: "✅ Entregado · ¡Gracias! Que lo disfrutes."
-    };
-    return deliveryMap[status] || "🕒 Recibido";
+      listo: "📦 Listo para retirar en el local",
+      camino: "📦 Listo para retirar en el local",
+      entregado: "✅ Retirado · ¡Gracias! Que lo disfrutes."
+  };
+    return pickupMap[status] || "🕒 Recibido";
   }
+  const deliveryMap = {
+    pendiente: "🕒 Recibido",
+    cocina: "👨‍🍳 En preparación",
+    listo: "👨‍🍳 En preparación (listo para salir)",
+    camino: "🛵 En camino",
+    entregado: "✅ Entregado · ¡Gracias! Que lo disfrutes."
+  };
+  return deliveryMap[status] || "🕒 Recibido";
+}
 
-  function getStepIndex(status) {
-    if (status === "entregado") return 3;
-    if (status === "camino") return 2;
-    if (status === "cocina" || status === "listo") return 1;
-   return 0;
-  }
+function getStepIndex(status) {
+  if (status === "entregado") return 3;
+  if (status === "camino") return 2;
+  if (status === "cocina" || status === "listo") return 1;
+  return 0;
+}
 
-  function findTrackedOrder() {
-    const orders = state.orders || [];
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
-      if (codeParam) {
-        const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
-        if (byCode) return byCode;
-      }
-    } catch {}
-
-    let myId = null;
-    try { myId = Number(localStorage.getItem("jc_last_order_id") || 0) || null; } catch {}
-    return (myId ? orders.find(o => Number(o.id) === myId) : null) || orders[0] || null;
-  }
-
-  function renderStepsBar(status, order = null) {
-    const isPickup = order && order.mode === "pickup";
-    const steps = isPickup
-      ? ["Recibido", "En preparación", "Listo para retirar", "Retirado"]
-      : ["Recibido", "En preparación", "En camino", "Entregado"];
-    let activeIdx = getStepIndex(status);
-    if (isPickup && status === "listo") activeIdx = 2;
-    return `
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
-        ${steps.map((label, idx) => {
-          const doneOrCurrent = idx <= activeIdx;
-          const isCurrent = idx === activeIdx;
-          return `
-            <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
-              <div style="height:4px;border-radius:999px;background:${doneOrCurrent ? "#facc15" : "#2c2c34"};"></div>
-              <span style="font-size:11px;line-height:1.25;color:${isCurrent ? "#fde047" : doneOrCurrent ? "#e5e5e7" : "#71717a"};font-weight:${isCurrent ? "800" : "600"};overflow-wrap:anywhere;">
-                ${label}
-              </span>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    `;
-  }
-
-  function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
-    state.deliveryGps = {
-      lat: Number(lat),
-      lng: Number(lng),
-      status: statusText || "GPS Activo",
-      detail: detailText || "",
-      updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    };
-    saveState();
-    renderClientStatus();
-  }
-
-  if (typeof setGps === "function") {
-    const _setGpsOriginal = setGps;
-    setGps = function(lat, lng, statusText, detailText) {
-      _setGpsOriginal(lat, lng, statusText, detailText);
-      syncDeliveryGpsToClient(lat, lng, statusText, detailText);
-    };
-  }
-
-  function renderClientStatus() {
-    document.querySelectorAll("[data-eta]").forEach(el => {
-      el.textContent = `${formatEtaRange(state.eta)} min`;
-    });
-    const etaDirecto = document.getElementById("client-eta");
-    if (etaDirecto) etaDirecto.textContent = `${formatEtaRange(state.eta)} min`;
-
-    const viewClient = document.getElementById("view-client");
-    if (!viewClient) return;
-
-    let box = document.getElementById("client-order-tracker");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "client-order-tracker";
-      box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:#1c1c22;border:1px solid rgba(250,204,21,0.35);";
-      viewClient.prepend(box);
+function findTrackedOrder() {
+  const orders = state.orders || [];
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
+    if (codeParam) {
+      const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
+      if (byCode) return byCode;
     }
-    const targetOrder = findTrackedOrder();
-    if (targetOrder && targetOrder.status === "entregado") {
-      try { localStorage.removeItem("jc_last_order_id"); } catch {}
+  } catch {}
+
+  let myId = null;
+  try { myId = Number(localStorage.getItem("jc_last_order_id") || 0) || null; } catch {}
+  return (myId ? orders.find(o => Number(o.id) === myId) : null) || orders[0] || null;
+}
+
+function renderStepsBar(status, order = null) {
+  const isPickup = order && order.mode === "pickup";
+  const steps = isPickup
+    ? ["Recibido", "En preparación", "Listo para retirar", "Retirado"]
+    : ["Recibido", "En preparación", "En camino", "Entregado"];
+  let activeIdx = getStepIndex(status);
+  if (isPickup && status === "listo") activeIdx = 2;
+  return `
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
+      ${steps.map((label, idx) => {
+        const doneOrCurrent = idx <= activeIdx;
+        const isCurrent = idx === activeIdx;
+        return `
+          <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
+            <div style="height:4px;border-radius:999px;background:${doneOrCurrent ? "#facc15" : "#2c2c34"};"></div>
+            <span style="font-size:11px;line-height:1.25;color:${isCurrent ? "#fde047" : doneOrCurrent ? "#e5e5e7" : "#71717a"};font-weight:${isCurrent ? "800" : "600"};overflow-wrap:anywhere;">
+              ${label}
+            </span>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
+  state.deliveryGps = {
+    lat: Number(lat),
+    lng: Number(lng),
+    status: statusText || "GPS Activo",
+    detail: detailText || "",
+    updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  };
+  saveState();
+  renderClientStatus();
+}
+
+if (typeof setGps === "function") {
+  const _setGpsOriginal = setGps;
+  setGps = function(lat, lng, statusText, detailText) {
+    _setGpsOriginal(lat, lng, statusText, detailText);
+    syncDeliveryGpsToClient(lat, lng, statusText, detailText);
+  };
+}
+
+function renderClientStatus() {
+  document.querySelectorAll("[data-eta]").forEach(el => {
+    el.textContent = `${formatEtaRange(state.eta)} min`;
+  });
+  const etaDirecto = document.getElementById("client-eta");
+  if (etaDirecto) etaDirecto.textContent = `${formatEtaRange(state.eta)} min`;
+
+  const viewClient = document.getElementById("view-client");
+  if (!viewClient) return;
+
+  let box = document.getElementById("client-order-tracker");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "client-order-tracker";
+    box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:#1c1c22;border:1px solid rgba(250,204,21,0.35);";
+    viewClient.prepend(box);
+  }
+  const targetOrder = findTrackedOrder();
+  if (targetOrder && targetOrder.status === "entregado") {
+   try { localStorage.removeItem("jc_last_order_id"); } catch {}
       box.innerHTML = "";
       box.classList.add("hidden");
       box.style.display = "none";
@@ -1722,6 +1731,7 @@ function toggleSimGps() {
       restaurarTituloPestana();
       return;
     }
+
     const gps = state.deliveryGps;
     const lat = Number(gps?.lat);
     const lng = Number(gps?.lng);
@@ -1729,20 +1739,11 @@ function toggleSimGps() {
       ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`
       : "";
     const gpsHtml = mapsUrl
-      ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
-           <span style="color:#9ca3af;">🛵 Reparto: <strong style="color:#f5f5f7;">${gps.status || "GPS"}</strong>${gps.detail ? ` — ${gps.detail}` : ""} ${gps.updatedAt ? `(${gps.updatedAt})` : ""}</span>
-           <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a>
-         </div>`
-    : "";
+      ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><span style="color:#9ca3af;">🛵 Reparto: <strong style="color:#f5f5f7;">${gps.status || "GPS"}</strong>${gps.detail ? ` — ${gps.detail}` : ""} ${gps.updatedAt ? `(${gps.updatedAt})` : ""}</span><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a></div>`
+      : "";
 
     if (!targetOrder) {
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span>
-          <strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong>
-        </div>
-        ${gpsHtml}
-      `;
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>${gpsHtml}`;
       return;
     }
 
@@ -1750,115 +1751,14 @@ function toggleSimGps() {
     const isDelivered = targetOrder.status === "entregado";
     const pickupMapHtml = typeof renderPickupMapBox === "function" ? renderPickupMapBox(targetOrder) : "";
     const closedNotice = isDelivered
-      ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">
-           ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
-         </div>`
+      ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.</div>`
       : "";
-    const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
-    if (window._lastTrackedStatus && window._lastTrackedStatus !== _prevStatusKey && window._lastTrackedStatus.startsWith(`${targetOrder.id}:`)) {
-      reproducirSonidoEstado(targetOrder.status);
-      if (document.hidden) alertarPestanaPedido(targetOrder.status);
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) {
-          restaurarTituloPestana();
-        }
-      });
-    }
-    window._lastTrackedStatus = _prevStatusKey;
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <strong style="font-size:15px;color:#fff;">Pedido ${orderCode}</strong>
-          <span style="font-size:12px;color:#9ca3af;">· ${targetOrder.name}</span>
-        </div>
-        <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status, targetOrder)}</span>
-      </div>
-      ${renderStepsBar(targetOrder.status, targetOrder)}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d4d4d8;">
-        <span>Total: <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</span>
-        <span>Demora aprox.: <strong style="color:#fde047;">${formatEtaRange(state.eta)} min</strong></span>
-      </div>
-      ${closedNotice}
-      ${pickupMapHtml}
-      ${gpsHtml}
-    `;
-  }
 
-  function refreshAllViewsFromStorage() {
-    if (typeof loadState === "function") {
-      loadState();
-      if (typeof syncModalTrackingView === "function") {
-        syncModalTrackingView();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        restaurarTituloPestana();
       }
-    }
-    const etaEl = document.getElementById("eta-display");
-    if (etaEl) etaEl.textContent = formatEtaRange(state.eta);
-    const truckEtaEl = document.getElementById("truck-eta");
-    if (truckEtaEl) truckEtaEl.value = String(state.eta);
-    renderPromo();
-    renderCats();
-    renderMenu();
-    renderCart();
-    renderOrdersPanels();
-    renderClientStatus();
-    if (typeof renderAdmin === "function") {
-      renderAdmin();
-    }
-  }
-
-  window.addEventListener("storage", () => {
-    refreshAllViewsFromStorage();
-  });
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      refreshAllViewsFromStorage();
-    }
-  });
-
-  document.getElementById("eta-display").textContent = formatEtaRange(state.eta);
-  document.getElementById("truck-eta").value = String(state.eta);
-  renderPromo();
-  renderCats();
-  renderMenu();
-  renderCart();
-  renderOrdersPanels();
-  renderClientStatus();
-
-  function initRealtimeSync() {
-    if (typeof window.fbWatchConfig === "function") {
-      window.fbWatchConfig((cfg) => {
-        if (!cfg) return;
-        if (Array.isArray(cfg.products)) state.products = cfg.products;
-        if (typeof cfg.eta !== "undefined") state.eta = cfg.eta;
-        if (typeof cfg.discPct !== "undefined") state.discPct = cfg.discPct;
-        if (typeof cfg.promoTxt !== "undefined") state.promoTxt = cfg.promoTxt;
-        saveState();
-      refreshAllViewsFromStorage();
-      });
-    }
-
-    if (typeof window.fbWatchOrders === "function") {
-      window.fbWatchOrders((ordersList) => {
-        state.orders = Array.isArray(ordersList)
-          ? ordersList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-          : [];
-
-        if (typeof renderOrdersPanels === "function") renderOrdersPanels();
-        if (typeof renderClientStatus === "function") renderClientStatus();
-        if (typeof syncModalTrackingView === "function") syncModalTrackingView();
-      });
-    }
-
-    if (typeof window.fbWatchLedger === "function") {
-      window.fbWatchLedger((ledgerList) => {
-        if (Array.isArray(ledgerList) && ledgerList.length) {
-          state.ledger = ledgerList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          if (typeof renderAdmin === "function") renderAdmin();
-        }
-      });
-    }
-  }
+    });
 
   if (document.readyState === "complete") {
     initRealtimeSync();
