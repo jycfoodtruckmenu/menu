@@ -1082,6 +1082,8 @@ function submitOrder(e) {
       toast("Pedido guardado local; revisá conexión con el panel.");
     });
   }
+ const orderTrackerBox = document.getElementById("client-order-tracker");
+if (orderTrackerBox) orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
 state.cart = [];
   saveState();
   if (typeof renderCart === "function") renderCart();
