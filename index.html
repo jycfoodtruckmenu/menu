@@ -908,7 +908,24 @@ function closeMobileCartModal() {
     }
 
   let clientModalTrackingOrderId = null;
-
+function renderPickupMapBox(order) {
+  if (!order || order.mode !== "pickup") return "";
+  const query = "2V69+XF Las Perlas, Río Negro";
+  const encodedQuery = encodeURIComponent(query);
+  const embedUrl = `https://maps.google.com/maps?q=${encodedQuery}&z=17&output=embed`;
+  const openUrl = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+  return `
+    <div style="margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(250,204,21,0.4);background:#121212;">
+      <div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#1c1917;font-size:12px;">
+        <span style="color:#fde047;font-weight:800;">📍 Retiro en el Local · ${query}</span>
+        <a href="${openUrl}" target="_blank" rel="noopener noreferrer" style="background:#facc15;color:#000;text-decoration:none;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11px;">Abrir en Google Maps</a>
+      </div>
+      <div style="height:185px;width:100%;">
+        <iframe width="100%" height="100%" frameborder="0" style="border:0;display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${embedUrl}"></iframe>
+      </div>
+    </div>
+  `;
+}
 function renderOrderTrackerCard(targetOrder) {
   const gps = state.deliveryGps;
   const mapsUrl =
@@ -958,7 +975,7 @@ function renderOrderTrackerCard(targetOrder) {
         ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
       </div>`
     : "";
-
+const pickupMapHtml = renderPickupMapBox(targetOrder);
   return `
     <div style="padding:14px;border-radius:14px;background:#161616;border:1px solid rgba(250,204,21,0.45);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -977,6 +994,7 @@ function renderOrderTrackerCard(targetOrder) {
       </div>
       ${transferBox}
       ${closedNotice}
+      ${pickupMapHtml}
       ${gpsHtml}
       <button type="button" class="btn-gold" style="width:100%;margin-top:14px;padding:12px;" onclick="resetAndCloseOrderModal()">Cerrar y hacer otro pedido</button>
     </div>
@@ -1649,6 +1667,7 @@ const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
           <span>Demora aprox.: <strong style="color:#fde047;">${state.eta} min</strong></span>
         </div>
         ${closedNotice}
+        ${pickupMapHtml}
         ${gpsHtml}
       `;
     }
