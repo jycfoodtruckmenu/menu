@@ -1798,7 +1798,7 @@ function getStatusLabel(status, order = null) {
       }
     });
 
-    document.getElementById("eta-display").textContent = state.eta;
+ document.getElementById("eta-display").textContent = formatEtaRange(state.eta);
     document.getElementById("truck-eta").value = String(state.eta);
     renderPromo();
     renderCats();
