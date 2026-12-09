@@ -79,8 +79,8 @@
     .layout-grid { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 22px; align-items: start; width: 100%; max-width: 100%; min-width: 0; }
     .layout-grid > * { min-width: 0; max-width: 100%; }
 @media (max-width: 920px) {
-  .layout-grid { grid-template-columns: minmax(0, 1fr); padding-bottom: 240px; }
-  .cart-card { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 35; max-height: 40vh; overflow-y: auto; padding: 14px; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.75); }
+  .layout-grid { grid-template-columns: minmax(0, 1fr); }
+  .cart-card { position: static; max-height: none; overflow-y: visible; }
 }
   .search-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; max-width: 100%; min-width: 0; }
   .input { width: 100%; max-width: 100%; min-width: 0; background: #121212; border: 1px solid #2d2d2d; color: #fff; padding: 10px 14px; border-radius: 11px; font-size: 14px; outline: none; }
