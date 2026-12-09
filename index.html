@@ -1597,7 +1597,7 @@ function renderOrdersPanels() {
     } else {
       delivBox.innerHTML = envios.map(o => `
         <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;">
-          <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
+        <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
             ${o.paid ? "✅ PAGADO (NO COBRAR)" : `⏳ PENDIENTE: COBRAR ${fmt(o.total)}`}
           </div>
           <strong style="font-size:15px;color:#fff;display:block;">Pedido ${getOrderCode(o)} · ${o.name} (${o.phone})</strong>
@@ -1623,7 +1623,7 @@ function getStatusLabel(status, order = null) {
       listo: "📦 Listo para retirar en el local",
       camino: "📦 Listo para retirar en el local",
       entregado: "✅ Retirado · ¡Gracias! Que lo disfrutes."
-  };
+    };
     return pickupMap[status] || "🕒 Recibido";
   }
   const deliveryMap = {
@@ -1694,8 +1694,6 @@ function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
   };
   saveState();
   renderClientStatus();
-}
-
 if (typeof setGps === "function") {
   const _setGpsOriginal = setGps;
   setGps = function(lat, lng, statusText, detailText) {
@@ -1721,101 +1719,188 @@ function renderClientStatus() {
     box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:#1c1c22;border:1px solid rgba(250,204,21,0.35);";
     viewClient.prepend(box);
   }
+
   const targetOrder = findTrackedOrder();
   if (targetOrder && targetOrder.status === "entregado") {
-   try { localStorage.removeItem("jc_last_order_id"); } catch {}
-      box.innerHTML = "";
-      box.classList.add("hidden");
-      box.style.display = "none";
-      window._lastTrackedStatus = null;
-      restaurarTituloPestana();
-      return;
-    }
+    try { localStorage.removeItem("jc_last_order_id"); } catch {}
+    box.innerHTML = "";
+    box.classList.add("hidden");
+    box.style.display = "none";
+    window._lastTrackedStatus = null;
+    if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
+    return;
+  }
 
-    const gps = state.deliveryGps;
-    const lat = Number(gps?.lat);
-    const lng = Number(gps?.lng);
-    const mapsUrl = Number.isFinite(lat) && Number.isFinite(lng)
-      ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`
-      : "";
-    const gpsHtml = mapsUrl
-      ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><span style="color:#9ca3af;">🛵 Reparto: <strong style="color:#f5f5f7;">${gps.status || "GPS"}</strong>${gps.detail ? ` — ${gps.detail}` : ""} ${gps.updatedAt ? `(${gps.updatedAt})` : ""}</span><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a></div>`
-      : "";
+  const gps = state.deliveryGps;
+  const lat = Number(gps?.lat);
+  const lng = Number(gps?.lng);
+  const mapsUrl = Number.isFinite(lat) && Number.isFinite(lng)
+    ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`
+    : "";
+  const gpsHtml = mapsUrl
+    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><span style="color:#9ca3af;">🛵 Reparto: <strong style="color:#f5f5f7;">${gps.status || "GPS"}</strong>${gps.detail ? ` — ${gps.detail}` : ""} ${gps.updatedAt ? `(${gps.updatedAt})` : ""}</span><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a></div>`
+    : "";
 
-    if (!targetOrder) {
-      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>${gpsHtml}`;
-      return;
-    }
+  if (!targetOrder) {
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>${gpsHtml}`;
+    return;
+  }
 
-    const orderCode = getOrderCode(targetOrder);
-    const isDelivered = targetOrder.status === "entregado";
-    const pickupMapHtml = typeof renderPickupMapBox === "function" ? renderPickupMapBox(targetOrder) : "";
-    const closedNotice = isDelivered
-      ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.</div>`
-      : "";
+  const orderCode = getOrderCode(targetOrder);
+  const isDelivered = targetOrder.status === "entregado";
+  const pickupMapHtml = typeof renderPickupMapBox === "function" ? renderPickupMapBox(targetOrder) : "";
+  const closedNotice = isDelivered
+    ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.</div>`
+    : "";
 
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        restaurarTituloPestana();
+  const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
+  if (window._lastTrackedStatus && window._lastTrackedStatus !== _prevStatusKey && window._lastTrackedStatus.startsWith(`${targetOrder.id}:`)) {
+    if (typeof reproducirSonidoEstado === "function") reproducirSonidoEstado(targetOrder.status);
+    if (document.hidden && typeof alertarPestanaPedido === "function") alertarPestanaPedido(targetOrder.status);
+  }
+  window._lastTrackedStatus = _prevStatusKey;
+
+  box.classList.remove("hidden");
+  box.style.display = "block";
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div>
+        <strong style="font-size:15px;color:#fff;">Pedido ${orderCode}</strong>
+        <span style="font-size:12px;color:#9ca3af;">· ${targetOrder.name}</span>
+      </div>
+      <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status, targetOrder)}</span>
+    </div>
+    ${renderStepsBar(targetOrder.status, targetOrder)}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d4d4d8;">
+      <span>Total: <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</span>
+      <span>Demora aprox.: <strong style="color:#fde047;">${formatEtaRange(state.eta)} min</strong></span>
+    </div>
+    ${closedNotice}
+    ${pickupMapHtml}
+    ${gpsHtml}
+  `;
+}
+
+function refreshAllViewsFromStorage() {
+  if (typeof loadState === "function") {
+    loadState();
+    if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+  }
+  const etaEl = document.getElementById("eta-display");
+  if (etaEl) etaEl.textContent = formatEtaRange(state.eta);
+  const truckEtaEl = document.getElementById("truck-eta");
+  if (truckEtaEl) truckEtaEl.value = String(state.eta);
+  if (typeof renderPromo === "function") renderPromo();
+  if (typeof renderCats === "function") renderCats();
+  if (typeof renderMenu === "function") renderMenu();
+  if (typeof renderCart === "function") renderCart();
+  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+  renderClientStatus();
+  if (typeof renderAdmin === "function") renderAdmin();
+window.addEventListener("storage", refreshAllViewsFromStorage);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
+    refreshAllViewsFromStorage();
+  }
+});
+
+function initRealtimeSync() {
+  if (typeof window.fbWatchConfig === "function") {
+    window.fbWatchConfig((cfg) => {
+      if (!cfg) return;
+      if (Array.isArray(cfg.products)) state.products = cfg.products;
+      if (typeof cfg.eta !== "undefined") state.eta = cfg.eta;
+      if (typeof cfg.discPct !== "undefined") state.discPct = cfg.discPct;
+      if (typeof cfg.promoTxt !== "undefined") state.promoTxt = cfg.promoTxt;
+      if (typeof saveState === "function") saveState();
+      refreshAllViewsFromStorage();
+    });
+  }
+  if (typeof window.fbWatchOrders === "function") {
+    window.fbWatchOrders((ordersList) => {
+      state.orders = Array.isArray(ordersList)
+        ? ordersList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        : [];
+      if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+      renderClientStatus();
+      if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+    });
+  }
+  if (typeof window.fbWatchLedger === "function") {
+    window.fbWatchLedger((ledgerList) => {
+      if (Array.isArray(ledgerList) && ledgerList.length) {
+        state.ledger = ledgerList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (typeof renderAdmin === "function") renderAdmin();
       }
     });
-
-  if (document.readyState === "complete") {
-    initRealtimeSync();
-  } else {
-    window.addEventListener("load", initRealtimeSync);
   }
+}
 
-  let mapaCliente = null;
-  let pinCliente = null;
+if (document.readyState === "complete") {
+  initRealtimeSync();
+} else {
+  window.addEventListener("load", initRealtimeSync);
+}
 
-  function guardarCoordenadasYDireccion(lat, lng) {
-    const p = window.location.protocol + "//";
-    const linkMaps = p + "www." + "google." + "com/maps?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
-    document.getElementById("cust-coords").value = linkMaps;
-    const inputDir = document.getElementById("cust-address");
-    inputDir.value = "Buscando dirección...";
-    const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lng;
-    fetch(urlGeo)
-      .then(r => r.json())
-      .then(data => {
-        const calle = data.address?.road || data.address?.pedestrian || "";
-        const altura = data.address?.house_number || "";
-        const barrio = data.address?.suburb || data.address?.neighbourhood || data.address?.village || data.address?.town || "";
-        const dirTexto = [calle, altura, barrio].filter(Boolean).join(", ");
-        inputDir.value = dirTexto ? `${dirTexto} (GPS)` : `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-      })
-      .catch(() => {
-        inputDir.value = `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-      });
+let mapaCliente = null;
+let pinCliente = null;
+
+function guardarCoordenadasYDireccion(lat, lng) {
+  const p = window.location.protocol + "//";
+  const linkMaps = p + "www." + "google." + "com/maps?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
+  document.getElementById("cust-coords").value = linkMaps;
+  const inputDir = document.getElementById("cust-address");
+  inputDir.value = "Buscando dirección...";
+  const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lng;
+  fetch(urlGeo)
+    .then(r => r.json())
+    .then(data => {
+      const calle = data.address?.road || data.address?.pedestrian || "";
+      const altura = data.address?.house_number || "";
+      const barrio = data.address?.suburb || data.address?.neighbourhood || data.address?.village || data.address?.town || "";
+      const dirTexto = [calle, altura, barrio].filter(Boolean).join(", ");
+      inputDir.value = dirTexto ? `${dirTexto} (GPS)` : `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+    })
+    .catch(() => {
+      inputDir.value = `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+    });
+}
+
+function usarUbicacionActual() {
+  if (!navigator.geolocation) {
+    alert("Tu navegador no soporta GPS.");
+    return;
   }
+  const inputDir = document.getElementById("cust-address");
+  inputDir.value = "Obteniendo ubicación GPS...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      guardarCoordenadasYDireccion(lat, lng);
+      const box = document.getElementById("cliente-mapa-box");
+      const mapaDiv = document.getElementById("cliente-mapa");
+      box.style.display = "block";
+      const p = window.location.protocol + "//";
+      const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
+      mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
+    },
+    () => {
+      inputDir.value = "";
+      alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
 
-  function usarUbicacionActual() {
-    if (!navigator.geolocation) {
-      alert("Tu navegador no soporta GPS.");
-      return;
-    }
-    const inputDir = document.getElementById("cust-address");
-    inputDir.value = "Obteniendo ubicación GPS...";
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        guardarCoordenadasYDireccion(lat, lng);
-        const box = document.getElementById("cliente-mapa-box");
-        const mapaDiv = document.getElementById("cliente-mapa");
-        box.style.display = "block";
-        const p = window.location.protocol + "//";
-        const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
-        mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
-      },
-      () => {
-        inputDir.value = "";
-        alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  }
-  </script>
+if (typeof renderPromo === "function") renderPromo();
+if (typeof renderCats === "function") renderCats();
+if (typeof renderMenu === "function") renderMenu();
+if (typeof renderCart === "function") renderCart();
+if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+renderClientStatus();
+</script>
 </body>
 </html>
