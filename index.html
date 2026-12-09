@@ -1004,7 +1004,7 @@ function renderOrderTrackerCard(targetOrder) {
       <div style="padding:14px;border-radius:14px;background:#161616;border:1px solid rgba(250,204,21,0.35);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="font-size:13px;color:#d4d4d8;">Demora estimada actual:</span>
-          <strong style="font-size:14px;color:#facc15;">${state.eta} min</strong>
+       <strong style="font-size:14px;color:#facc15;">${formatEtaRange(state.eta)} min</strong>
         </div>
         ${gpsHtml}
       </div>
@@ -1049,7 +1049,7 @@ const pickupMapHtml = renderPickupMapBox(targetOrder);
       <div style="font-size:12px;color:#d4d4d4;margin-top:8px;line-height:1.45;">
         <div><strong>Entrega:</strong> ${targetOrder.mode === "delivery" ? `Con Envío — ${targetOrder.addr}` : "Retiro en el Local"}</div>
         <div><strong>Total:</strong> <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> (${payLabel}) • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</div>
-        <div><strong>Demora aprox.:</strong> <strong style="color:#fde047;">${state.eta} min</strong></div>
+      <div><strong>Demora aprox.:</strong> <strong style="color:#fde047;">${formatEtaRange(state.eta)} min</strong></div>
       </div>
       ${transferBox}
       ${closedNotice}
