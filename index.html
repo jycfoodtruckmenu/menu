@@ -493,35 +493,40 @@
     });
   };
 
-  window.fbCreateOrder = function(orderData) {
-    const newOrderRef = push(ref(db, "orders"));
-    return set(newOrderRef, {
-      ...orderData,
-      id: newOrderRef.key,
-      createdAt: Date.now()
-    });
+ window.fbCreateOrder = function(orderData) {
+  const newOrderRef = push(ref(db, "orders"));
+  const finalOrder = {
+    ...orderData,
+    id: newOrderRef.key,
+    createdAt: Date.now()
   };
+  return set(newOrderRef, finalOrder).then(() => finalOrder);
+};
 
-  window.fbUpdateOrder = function(orderId, patchData) {
-    return update(ref(db, `orders/${orderId}`), patchData);
-  };
+window.fbUpdateOrder = function(orderId, patchData) {
+  return update(ref(db, `orders/${orderId}`), patchData);
+};
 
-  window.fbWatchOrders = function(callback) {
-    return onValue(ref(db, "orders"), (snap) => {
-      const val = snap.val() || {};
-      const list = Object.values(val);
-      callback(list);
-    });
-  };
+window.fbWatchOrders = function(callback) {
+  return onValue(ref(db, "orders"), (snap) => {
+    const val = snap.val() || {};
+    const list = Object.entries(val).map(([key, item]) => ({
+      ...(item && typeof item === "object" ? item : {}),
+      id: (item && item.id) || key
+    }));
+    callback(list);
+  });
+};
 
-  window.fbAddLedger = function(entryData) {
-    const newEntryRef = push(ref(db, "ledger"));
-    return set(newEntryRef, {
-      ...entryData,
-      id: newEntryRef.key,
-      createdAt: Date.now()
-    });
+window.fbAddLedger = function(entryData) {
+  const newEntryRef = push(ref(db, "ledger"));
+  const finalEntry = {
+    ...entryData,
+    id: newEntryRef.key,
+    createdAt: Date.now()
   };
+  return set(newEntryRef, finalEntry).then(() => finalEntry);
+};
 
   window.fbWatchLedger = function(callback) {
     return onValue(ref(db, "ledger"), (snap) => {
