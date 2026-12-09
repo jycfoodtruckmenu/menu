@@ -1634,6 +1634,15 @@ function getStatusLabel(status, order = null) {
         viewClient.prepend(box);
       }
      const targetOrder = findTrackedOrder();
+  if (targetOrder && targetOrder.status === "entregado") {
+      try { localStorage.removeItem("jc_last_order_id"); } catch {}
+      box.innerHTML = "";
+      box.classList.add("hidden");
+      box.style.display = "none";
+      window._lastTrackedStatus = null;
+      restaurarTituloPestana();
+      return;
+    }
       const gps = state.deliveryGps;
       const lat = Number(gps?.lat);
       const lng = Number(gps?.lng);
