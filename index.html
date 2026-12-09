@@ -1721,7 +1721,7 @@ function getStatusLabel(status, order = null) {
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span>
-            <strong style="font-size:13px;color:#facc15;">${state.eta} min</strong>
+        <strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong>
           </div>
           ${gpsHtml}
         `;
@@ -1758,7 +1758,7 @@ function getStatusLabel(status, order = null) {
         ${renderStepsBar(targetOrder.status, targetOrder)}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#d4d4d8;">
           <span>Total: <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</span>
-          <span>Demora aprox.: <strong style="color:#fde047;">${state.eta} min</strong></span>
+     <span>Demora aprox.: <strong style="color:#fde047;">${formatEtaRange(state.eta)} min</strong></span>
         </div>
         ${closedNotice}
         ${pickupMapHtml}
