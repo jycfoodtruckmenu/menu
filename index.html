@@ -1027,7 +1027,7 @@ function submitOrder(e) {
     minute: "2-digit",
   });
 
-  const movimientoCaja = {
+ const movimientoCaja = {
     id: Date.now(),
     type: "sale",
     desc: `Pedido Web - ${name}`,
@@ -1053,6 +1053,17 @@ function submitOrder(e) {
     assignedDelivery: "sin_asignar",
     notes,
   };
+
+  try {
+    localStorage.setItem("jc_last_order_id", String(nuevoPedido.id));
+  } catch {}
+
+  if (typeof window.fbCreateOrder === "function") {
+    window.fbCreateOrder(nuevoPedido).catch((err) => {
+      console.error("Error guardando pedido en Firebase:", err);
+      toast("Pedido guardado local; revisá conexión con el panel.");
+    });
+  }
 state.cart = [];
   saveState();
   if (typeof renderCart === "function") renderCart();
