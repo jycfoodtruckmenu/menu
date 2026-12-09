@@ -1774,7 +1774,7 @@ function getStatusLabel(status, order = null) {
   }
       }
       const etaEl = document.getElementById("eta-display");
-      if (etaEl) etaEl.textContent = state.eta;
+    if (etaEl) etaEl.textContent = formatEtaRange(state.eta);
       const truckEtaEl = document.getElementById("truck-eta");
       if (truckEtaEl) truckEtaEl.value = String(state.eta);
       renderPromo();
