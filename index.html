@@ -296,6 +296,23 @@
     </form>
     </aside>
   </div>
+   <div id="mobile-cart-bar" class="mobile-cart-bar hidden">
+  <div class="mobile-cart-info">
+    <strong id="mob-bar-total">$0</strong>
+    <span id="mob-bar-count">0 ítems</span>
+  </div>
+  <button type="button" class="btn-gold" onclick="openMobileCartModal()">Ver Pedido y Finalizar</button>
+</div>
+
+<div id="mobile-cart-modal" class="modal-backdrop hidden">
+  <div class="modal-card mobile-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <h3 style="color:#facc15;font-weight:900;">TU PEDIDO</h3>
+      <button type="button" class="btn-dark" onclick="closeMobileCartModal()">X</button>
+    </div>
+    <div id="mobile-cart-body"></div>
+  </div>
+</div>
 </main>
 
 
