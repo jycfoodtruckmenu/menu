@@ -1427,14 +1427,22 @@ function renderAdmin() {
       if (role === "delivery") { renderOrdersPanels(); }
     }
 
- function updateEta(v) {
-      state.eta = Number(v) || 30;
-      document.getElementById("eta-display").textContent = state.eta;
-      saveState();
-      renderClientStatus();
-      toast(`Demora: ${state.eta} min`);
-    }
-
+function formatEtaRange(v) {
+  const mins = Number(v) || 30;
+  if (mins === 20) return "20 a 30";
+  if (mins === 30) return "25 a 35";
+  if (mins === 45) return "40 a 50";
+  if (mins === 60) return "55 a 65";
+  return `${Math.max(5, mins - 5)} a ${mins + 5}`;
+}
+function updateEta(v) {
+  state.eta = Number(v) || 30;
+  const rango = formatEtaRange(state.eta);
+  document.getElementById("eta-display").textContent = rango;
+  saveState();
+  renderClientStatus();
+  toast(`Demora: ${rango} min`);
+}
       function toggleOrderPaid(id) {
     const ord = (state.orders || []).find(o => String(o.id) === String(id));
     if (!ord) return;
