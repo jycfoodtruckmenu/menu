@@ -1679,10 +1679,10 @@ function getStatusLabel(status, order = null) {
 
  function renderClientStatus() {
       document.querySelectorAll("[data-eta]").forEach(el => {
-        el.textContent = `${state.eta} min`;
+      el.textContent = `${formatEtaRange(state.eta)} min`;
       });
       const etaDirecto = document.getElementById("client-eta");
-      if (etaDirecto) etaDirecto.textContent = `${state.eta} min`;
+    if (etaDirecto) etaDirecto.textContent = `${formatEtaRange(state.eta)} min`;
 
       const viewClient = document.getElementById("view-client");
       if (!viewClient) return;
