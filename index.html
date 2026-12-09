@@ -907,20 +907,114 @@ function closeMobileCartModal() {
       toast("Pizza 1/2 y 1/2 agregada");
     }
 
-   function submitOrder(e) {
+  let clientModalTrackingOrderId = null;
+
+function renderOrderTrackerCard(targetOrder) {
+  const gps = state.deliveryGps;
+  const mapsUrl =
+    gps && !Number.isNaN(gps.lat) && !Number.isNaN(gps.lng)
+      ? `${window.location.protocol}//www.google.com/maps?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`
+      : "";
+
+  const gpsHtml = mapsUrl
+    ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid #2a2a2a;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+        <span style="color:#a3a3a3;">🛵 Reparto: <strong style="color:#e5e5e5;">${gps.status}</strong>${gps.detail ? ` — ${gps.detail}` : ""} (${gps.updatedAt})</span>
+        <a href="${mapsUrl}" target="_blank" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a>
+      </div>`
+    : "";
+
+  if (!targetOrder) {
+    return `
+      <div style="padding:14px;border-radius:14px;background:#161616;border:1px solid rgba(250,204,21,0.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:#d4d4d8;">Demora estimada actual:</span>
+          <strong style="font-size:14px;color:#facc15;">${state.eta} min</strong>
+        </div>
+        ${gpsHtml}
+      </div>
+    `;
+  }
+
+  const orderCode = getOrderCode(targetOrder);
+  const isDelivered = targetOrder.status === "entregado";
+  const payLabel =
+    targetOrder.pay === "cash"
+      ? "Efectivo"
+      : targetOrder.pay === "transfer"
+      ? "Transferencia"
+      : "Mixto";
+
+  const transferBox =
+    (targetOrder.pay === "transfer" || targetOrder.pay === "mixed") && !targetOrder.paid
+      ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:12px;color:#e0f2fe;">
+          <strong style="color:#38bdf8;">Datos para Transferencia:</strong>
+          <div style="margin-top:4px;">Alias: <strong style="color:#fff;">jycpizzas10</strong></div>
+          <div>Titular: <strong style="color:#fff;">Juan Jose Bordon</strong></div>
+        </div>`
+      : "";
+
+  const closedNotice = isDelivered
+    ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">
+        ¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.
+      </div>`
+    : "";
+
+  return `
+    <div style="padding:14px;border-radius:14px;background:#161616;border:1px solid rgba(250,204,21,0.45);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <span style="display:block;font-size:11px;color:#34d399;font-weight:800;">✅ PEDIDO ENVIADO AL LOCAL</span>
+          <strong style="font-size:16px;color:#fff;">Pedido ${orderCode}</strong>
+          <span style="font-size:12px;color:#a3a3a3;">· ${targetOrder.name}</span>
+        </div>
+        <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status, targetOrder)}</span>
+      </div>
+      ${renderStepsBar(targetOrder.status, targetOrder)}
+      <div style="font-size:12px;color:#d4d4d4;margin-top:8px;line-height:1.45;">
+        <div><strong>Entrega:</strong> ${targetOrder.mode === "delivery" ? `Con Envío — ${targetOrder.addr}` : "Retiro en el Local"}</div>
+        <div><strong>Total:</strong> <strong style="color:#facc15;">${fmt(targetOrder.total)}</strong> (${payLabel}) • ${targetOrder.paid ? "✅ Pagado" : "⏳ Pago pendiente"}</div>
+        <div><strong>Demora aprox.:</strong> <strong style="color:#fde047;">${state.eta} min</strong></div>
+      </div>
+      ${transferBox}
+      ${closedNotice}
+      ${gpsHtml}
+      <button type="button" class="btn-gold" style="width:100%;margin-top:14px;padding:12px;" onclick="resetAndCloseOrderModal()">Cerrar y hacer otro pedido</button>
+    </div>
+  `;
+}
+
+function syncModalTrackingView() {
+  if (!clientModalTrackingOrderId) return;
+  const modal = document.getElementById("mobile-cart-modal");
+  const body = document.getElementById("mobile-cart-body");
+  if (!modal || !body || modal.classList.contains("hidden")) return;
+  const ord = (state.orders || []).find((o) => String(o.id) === String(clientModalTrackingOrderId)) || findTrackedOrder();
+  body.innerHTML = renderOrderTrackerCard(ord);
+}
+
+function resetAndCloseOrderModal() {
+  clientModalTrackingOrderId = null;
+  const form = document.querySelector("#view-client .cart-card form");
+  if (form) form.reset();
+  const mapBox = document.getElementById("cliente-mapa-box");
+  if (mapBox) mapBox.style.display = "none";
+  setPayMethod("cash");
+  closeMobileCartModal();
+  renderCart();
+}
+
+function submitOrder(e) {
   e.preventDefault();
   if (!state.cart.length) {
     toast("Agregá al menos un producto.");
     return;
   }
-
   const name = document.getElementById("cust-name").value.trim();
   const phone = document.getElementById("cust-phone").value.trim();
   const addr = document.getElementById("cust-address").value.trim();
   const coords = (document.getElementById("cust-coords")?.value || "").trim();
   const notes = document.getElementById("cust-notes").value.trim();
   const { sub, disc, ship, total } = getTotals();
-
   state.cart.forEach((i) =>
     (i.ids || []).forEach((id) => {
       const p = state.products.find((x) => x.id === id);
@@ -959,25 +1053,6 @@ function closeMobileCartModal() {
     assignedDelivery: "sin_asignar",
     notes,
   };
-
-  state.orders.unshift(nuevoPedido);
-  try {
-    localStorage.setItem("jc_last_order_id", String(nuevoPedido.id));
-  } catch {}
-
-  if (typeof window.fbCreateOrder === "function") {
-    window.fbCreateOrder(nuevoPedido).catch((err) => {
-      console.error("Error al crear pedido en Firebase:", err);
-      toast("No se pudo guardar el pedido en el panel.");
-    });
-  }
-
-  // Nota: si el cliente entra sin sesión iniciada (auth == null),
-  // las reglas de Firebase bloquean escribir en `ledger` hasta que entre staff.
-  if (typeof window.fbAddLedger === "function") {
-    window.fbAddLedger(movimientoCaja).catch(() => {});
-  }
-
 state.cart = [];
   saveState();
   if (typeof renderCart === "function") renderCart();
@@ -985,16 +1060,25 @@ state.cart = [];
   if (typeof renderOrdersPanels === "function") renderOrdersPanels();
   if (typeof renderClientStatus === "function") renderClientStatus();
 
-  const tracker = document.getElementById("client-order-tracker");
-  if (tracker) {
-    tracker.classList.remove("hidden");
-    tracker.style.display = "block";
-    tracker.style.scrollMarginTop = "84px";
-    tracker.scrollIntoView({ behavior: "smooth", block: "start" });
+  const modal = document.getElementById("mobile-cart-modal");
+  const body = document.getElementById("mobile-cart-body");
+  const isMobileView = window.matchMedia && window.matchMedia("(max-width: 920px)").matches;
+  if (isMobileView && modal && body) {
+    clientModalTrackingOrderId = nuevoPedido.id;
+    modal.classList.remove("hidden");
+    body.innerHTML = renderOrderTrackerCard(nuevoPedido);
+  } else {
+    const tracker = document.getElementById("client-order-tracker");
+    if (tracker) {
+      tracker.classList.remove("hidden");
+      tracker.style.display = "block";
+      tracker.style.scrollMarginTop = "84px";
+      tracker.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
-
   toast("¡Pedido enviado al panel del local!");
 }
+
 
     function assignOrderDelivery(id, driverVal) {
       const ord = (state.orders || []).find(o => o.id === id);
