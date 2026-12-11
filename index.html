@@ -1466,14 +1466,37 @@ e.preventDefault();
     return `${Math.max(5, mins - 5)} a ${mins + 5}`;
   }
 
-function updateEta(v) {
-    state.eta = Number(v) || 30;
-    const rango = formatEtaRange(state.eta);
-    document.getElementById("eta-display").textContent = rango;
-    saveState();
-    renderClientStatus();
-    toast(`Demora: ${rango} min`);
+function syncEtaDom() {
+  const rango = formatEtaRange(state.eta);
+  const etaSpan = document.getElementById("eta-display");
+  if (etaSpan) etaSpan.textContent = rango;
+  const truckSelect = document.getElementById("truck-eta");
+  if (truckSelect && String(truckSelect.value) !== String(state.eta)) {
+    truckSelect.value = String(state.eta);
   }
+}
+
+function pushConfigToFirebase() {
+  if (typeof window.fbSaveConfig === "function") {
+    window.fbSaveConfig({
+      products: state.products,
+      eta: Number(state.eta) || 30,
+      discPct: Number(state.discPct) || 0,
+      promoTxt: state.promoTxt || ""
+    }).catch((err) => {
+      console.error("Error sincronizando config en Firebase:", err);
+    });
+  }
+}
+
+function updateEta(v) {
+  state.eta = Number(v) || 30;
+  saveState();
+  syncEtaDom();
+  pushConfigToFirebase();
+  renderClientStatus();
+  toast(`Demora: ${formatEtaRange(state.eta)} min`);
+}
 
   function toggleOrderPaid(id) {
     const ord = (state.orders || []).find(o => String(o.id) === String(id));
