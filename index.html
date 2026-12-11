@@ -152,7 +152,7 @@
     body.client-only .staff-only,
     body.client-only [data-staff-only="true"] {
       display: none !important;
-    }
+   }
     @media (max-width: 640px) {
       .grid-2 { grid-template-columns: 1fr; }
       .admin-item { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -176,20 +176,40 @@
       line-height: 1.3;
       flex-shrink: 0;
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
-  }
+    }
     .prod-card.in-cart {
       border-color: #10b981;
       box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+ }
+    .status-pill {
+      background: rgba(20, 20, 24, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e5e7eb;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .status-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.status-pill { background: rgba(20, 20, 24, 0.95); border: 1px solid rgba(255, 255, 255, 0.14); color: #e5e7eb; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-.status-pill.open-pill { border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
-.half-pizza-banner { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(250, 204, 21, 0.42); background: linear-gradient(95deg, rgba(20, 18, 12, 0.96) 0%, rgba(42, 33, 10, 0.92) 58%, rgba(20, 18, 12, 0.88) 100%), url('./IMG_4274.jpeg') right center / 38% cover no-repeat; padding: 15px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4); }
-.half-pizza-copy { position: relative; z-index: 1; max-width: 72%; }
-.half-pizza-copy h2 { font-size: 17px; font-weight: 900; color: #fff; line-height: 1.2; display: flex; align-items: center; gap: 6px; }
-.half-pizza-copy p { font-size: 12.5px; color: #d4d4d8; margin-top: 4px; line-height: 1.35; }
-.half-pizza-btn { position: relative; z-index: 1; margin-top: 10px; background: var(--gold); color: #000; border: none; padding: 8px 14px; border-radius: 9px; font-weight: 900; font-size: 12.5px; cursor: pointer; display: inline-block; }
-.half-pizza-btn:hover { background: #fde047; }
+    .status-pill.open-pill {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+    }
+    .status-pill.closed-pill {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+    }
+    .half-pizza-banner { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(250, 204, 21, 0.42); background: linear-gradient(95deg, rgba(20, 18, 12, 0.96) 0%, rgba(42, 33, 10, 0.92) 58%, rgba(20, 18, 12, 0.88) 100%), url('./IMG_4274.jpeg') right center / 38% cover no-repeat; padding: 15px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4); }
+    .half-pizza-copy { position: relative; z-index: 1; max-width: 72%; }
+    .half-pizza-copy h2 { font-size: 17px; font-weight: 900; color: #fff; line-height: 1.2; display: flex; align-items: center; gap: 6px; }
+    .half-pizza-copy p { font-size: 12.5px; color: #d4d4d8; margin-top: 4px; line-height: 1.35; }
+    .half-pizza-btn { position: relative; z-index: 1; margin-top: 10px; background: var(--gold); color: #000; border: none; padding: 8px 14px; border-radius: 9px; font-weight: 900; font-size: 12.5px; cursor: pointer; display: inline-block; }
+    .half-pizza-btn:hover { background: #fde047; }
   </style>
 </head>
 <body>
@@ -218,7 +238,7 @@
     </div>
 
     <div class="status-pills">
-        <span class="status-pill open-pill">● Abierto (20:00 a 00:00)</span>
+    <span id="open-status-pill" class="status-pill open-pill">● Abierto (20:00 a 00:00)</span>
         <span class="status-pill">🕒 ~<span id="eta-display">30</span> min. aprox.</span>
         <a href="https://wa.me/5492996358652" target="_blank" rel="noopener noreferrer" class="status-pill">📞 WhatsApp: 2996358652</a>
       </div>
@@ -633,7 +653,26 @@
       const pill = document.getElementById("promo-discount-pill");
       pill.textContent = state.discPct > 0 ? `${state.discPct}% OFF` : "PROMO";
     }
+function isTruckOpenNow(now = new Date()) {
+  const day = now.getDay(); // 0 = Dom, 1 = Lun, 2 = Mar...
+  if (day === 2) return false;
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const openMins = 20 * 60; // 20:00
+  const closeMins = 24 * 60; // 00:00
+  return mins >= openMins && mins < closeMins;
+}
 
+function renderOpenStatus() {
+  const pill = document.getElementById("open-status-pill");
+  if (!pill) return;
+  const open = isTruckOpenNow();
+  pill.classList.toggle("open-pill", open);
+  pill.classList.toggle("closed-pill", !open);
+  pill.textContent = open ? "● Abierto (20:00 a 00:00)" : "● Cerrado (20:00 a 00:00)";
+}
+
+renderOpenStatus();
+setInterval(renderOpenStatus, 60000);
     function getCatIcon(cat) {
   const icons = {
   "Todas": "✨",
