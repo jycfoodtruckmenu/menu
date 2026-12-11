@@ -634,12 +634,25 @@
       pill.textContent = state.discPct > 0 ? `${state.discPct}% OFF` : "PROMO";
     }
 
-    function renderCats() {
-      const cats = ["Todas", "Pizzas", "Hamburguesas", "Lomitos", "Papas y Acompañamientos", "Pollo al Spiedo", "Bebidas"];
-      document.getElementById("category-tabs").innerHTML = cats.map(c =>
-        `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
-      ).join("");
-    }
+    function getCatIcon(cat) {
+  const icons = {
+    "Todas": "✨",
+    "Pizzas": "🍕",
+    "Hamburguesas": "🍔",
+    "Lomitos": "🥩",
+    "Papas y Acompañamientos": "🍟",
+    "Pollo al Spiedo": "🍗",
+    "Bebidas": "🥤"
+  };
+  return icons[cat] || "🍽️";
+}
+
+function renderCats() {
+  const cats = ["Todas", "Pizzas", "Hamburguesas", "Lomitos", "Papas y Acompañamientos", "Pollo al Spiedo", "Bebidas"];
+  document.getElementById("category-tabs").innerHTML = cats.map(c =>
+    `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${getCatIcon(c)} ${c}</button>`
+  ).join("");
+}
     function setCat(c) { state.cat = c; renderCats(); renderMenu(); }
 
     function getProductCartQty(prodId) {
