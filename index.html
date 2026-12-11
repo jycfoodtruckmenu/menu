@@ -1812,14 +1812,28 @@ function renderClientStatus() {
 }
 
 function refreshAllViewsFromStorage() {
-  if (typeof loadState === "function") {
-    loadState();
-    if (typeof syncModalTrackingView === "function") syncModalTrackingView();
-  }
-  const etaEl = document.getElementById("eta-display");
-  if (etaEl) etaEl.textContent = formatEtaRange(state.eta);
-  const truckEtaEl = document.getElementById("truck-eta");
-  if (truckEtaEl) truckEtaEl.value = String(state.eta);
+  try {
+    const latest = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (latest) {
+      if (typeof latest.eta !== "undefined") state.eta = Number(latest.eta) || 30;
+      if (typeof latest.discPct !== "undefined") state.discPct = Number(latest.discPct) || 0;
+      if (typeof latest.promoTxt !== "undefined") state.promoTxt = latest.promoTxt || "";
+      if (Array.isArray(latest.products)) {
+        state.products = CATALOG.map(item => {
+          const prev = latest.products.find(x => x.id === item.id);
+          return {
+            ...item,
+            available: prev ? prev.available !== false : true,
+            soldCount: prev ? Number(prev.soldCount || 0) : 0,
+            price: prev ? Number(prev.price || item.price) : item.price
+          };
+        });
+      }
+      if (Array.isArray(latest.ledger)) state.ledger = latest.ledger;
+    }
+  } catch {}
+  if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+  syncEtaDom();
   if (typeof renderPromo === "function") renderPromo();
   if (typeof renderCats === "function") renderCats();
   if (typeof renderMenu === "function") renderMenu();
@@ -1828,7 +1842,6 @@ function refreshAllViewsFromStorage() {
   renderClientStatus();
   if (typeof renderAdmin === "function") renderAdmin();
 }
-
 window.addEventListener("storage", refreshAllViewsFromStorage);
 
 document.addEventListener("visibilitychange", () => {
