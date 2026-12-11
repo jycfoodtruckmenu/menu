@@ -688,9 +688,10 @@ setInterval(renderOpenStatus, 60000);
 
 function renderCats() {
   const cats = ["Todas", "Pizzas", "Hamburguesas", "Lomitos", "Papas y Acompañamientos", "Pollo al Spiedo", "Bebidas"];
-const labels = {
-  "Lomitos": "Lomos",
-  "Papas y Acompañamientos": "Papas"
+  const labels = {
+    "Lomitos": "Lomos",
+    "Papas y Acompañamientos": "Papas",
+    "Pollo al Spiedo": "Pollo"
   };
   document.getElementById("category-tabs").innerHTML = cats.map(c =>
     `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${getCatIcon(c)} ${labels[c] || c}</button>`
