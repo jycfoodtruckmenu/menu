@@ -640,7 +640,7 @@
     "Pizzas": "🍕",
     "Hamburguesas": "🍔",
     "Lomitos": "🥩",
-    "Papas y Acompañamientos": "🍟",
+    "Papas": "🍟",
     "Pollo al Spiedo": "🍗",
     "Bebidas": "🥤"
   };
@@ -649,8 +649,11 @@
 
 function renderCats() {
   const cats = ["Todas", "Pizzas", "Hamburguesas", "Lomitos", "Papas y Acompañamientos", "Pollo al Spiedo", "Bebidas"];
+  const labels = {
+    "Papas y Acompañamientos": "Papas"
+  };
   document.getElementById("category-tabs").innerHTML = cats.map(c =>
-    `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${getCatIcon(c)} ${c}</button>`
+    `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${getCatIcon(c)} ${labels[c] || c}</button>`
   ).join("");
 }
     function setCat(c) { state.cat = c; renderCats(); renderMenu(); }
