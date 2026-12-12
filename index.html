@@ -577,8 +577,12 @@
     const GARLIC_IDS = ["p3", "p8"];
 
  const CATALOG = [
+const CATALOG = [
   { id: "p1", name: "Pizza Mozzarella", cat: "Pizzas", price: 19000, img: "pizza muzzarella.jpeg", desc: "Salsa de Tomate, Mozzarella, Orégano y Aceitunas" },
-{ id: "p2", name: "Pizza Fugazzetta", cat: "Pizzas", price: 19500, img: "fugazzeta 1.webp", desc: "Salsa de Tomate, Mozzarella, Cebolla, Orégano y Aceitunas" },{ id: "p3", name: "Pizza Napolitana Tomate", cat: "Pizzas", price: 20000, img: "napolitana tomate 1.webp", desc: "Salsa de Tomate, Mozzarella, Rodajas de tomate, Orégano y Aceitunas" },  { id: "p6", name: "Pizza Calabresa", cat: "Pizzas", price: 21000, img: "", desc: "Salsa de Tomate, Calabresa, Mozzarella, Orégano y Aceitunas" },
+  { id: "p2", name: "Pizza Fugazzetta", cat: "Pizzas", price: 19500, img: "fugazzeta 1.webp", desc: "Salsa de Tomate, Mozzarella, Cebolla, Orégano y Aceitunas" },
+  { id: "p3", name: "Pizza Napolitana Tomate", cat: "Pizzas", price: 20000, img: "napolitana tomate 1.webp", desc: "Salsa de Tomate, Mozzarella, Rodajas de tomate, Orégano y Aceitunas" },
+  { id: "p5", name: "Pizza Prosciutto", cat: "Pizzas", price: 20500, img: "prosiuto.webp", desc: "Salsa de Tomate, Jamón Cocido, Mozzarella, Orégano y Aceitunas" },
+  { id: "p6", name: "Pizza Calabresa", cat: "Pizzas", price: 21000, img: "calabresa.webp", desc: "Salsa de Tomate, Calabresa, Mozzarella, Orégano y Aceitunas" },
   { id: "p7", name: "Pizza Bacón", cat: "Pizzas", price: 21500, img: "pizza bacon.jpeg", desc: "Salsa de Tomate, Panceta Ahumada, Mozzarella, Orégano y Aceitunas" },
   { id: "p8", name: "Pizza Calabresa Napolitana", cat: "Pizzas", price: 22000, img: "", desc: "Salsa de Tomate, Calabresa, Mozzarella, Rodajas de Tomate, Orégano y Aceitunas" },
   { id: "p9", name: "Pizza Roquefort", cat: "Pizzas", price: 22500, img: "pizza roquefort.jpeg", desc: "Salsa de tomate, Mozzarella, Roquefort, Orégano y Aceitunas" },
@@ -597,7 +601,7 @@
   { id: "pa2", name: "Bandeja de Papas con Huevos Fritos", cat: "Papas y Acompañamientos", price: 15000, img: "", desc: "Bandeja de papas fritas con huevos fritos" },
   { id: "pa3", name: "Bandeja de Papas con Cheddar", cat: "Papas y Acompañamientos", price: 16000, img: "", desc: "Bandeja de papas fritas con cheddar" },
   { id: "pa4", name: "Bandeja de Papas Huevos y Muzza", cat: "Papas y Acompañamientos", price: 17000, img: "", desc: "Bandeja de papas fritas con huevos y mozzarella" },
-  { id: "pa5", name: "Bandeja de Papas Bacón y Cheddar", cat: "Papas y Acompañamientos", price: 17500, img: "", desc: "Bandeja de Papas Bacón y Cheddar", img: "", desc: "Bandeja de papas fritas con bacón y cheddar" },
+  { id: "pa5", name: "Bandeja de Papas Bacón y Cheddar", cat: "Papas y Acompañamientos", price: 17500, img: "", desc: "Bandeja de papas fritas con bacón y cheddar" },
   { id: "po1", name: "Pollo al Spiedo con Ensalada", cat: "Pollo al Spiedo", price: 32000, img: "", desc: "Pollo al spiedo acompañado con ensalada" },
   { id: "po2", name: "Pollo al Spiedo con Papas", cat: "Pollo al Spiedo", price: 35000, img: "", desc: "Pollo al spiedo acompañado con papas" },
   { id: "b1", name: "Gaseosa 500 ml", cat: "Bebidas", price: 3500, img: "", desc: "Coca Cola o Sprite 500 ml", optLabel: "Sabor", opts: ["Coca Cola 500 ml", "Sprite 500 ml"] },
@@ -607,7 +611,6 @@
   { id: "b5", name: "Corona 710 cm³", cat: "Bebidas", price: 9000, img: "", desc: "Cerveza Corona 710 cm³" },
   { id: "b6", name: "Patagonia 730 cm³", cat: "Bebidas", price: 9000, img: "", desc: "Cerveza Patagonia 730 cm³", optLabel: "Variedad", opts: ["Amber Lager", "24/7"] }
 ];
-
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch {}
     let state = {
