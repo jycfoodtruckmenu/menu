@@ -592,8 +592,7 @@ const CATALOG = [
 { id: 'ham-bac-1', name: 'Hamburguesa Bacon y Cheddar', cat: 'Hamburguesas', price: 15000, desc: 'Hamburguesa simple con bacon crocante, cheddar fundido, cebolla y huevo frito. Con papas fritas.', img: './simple bacon y cheddar.webp', available: true },
 { id: 'ham-comp-2', name: 'Hamburguesa Doble Completa', cat: 'Hamburguesas', price: 17000, desc: 'Doble carne con lechuga, tomate, jamón, queso y huevo frito. Con papas fritas.', img: './completa doble 2.webp', available: true },{ id: 'ham-bac-2', name: 'Hamburguesa Doble Bacon y Cheddar', cat: 'Hamburguesas', price: 17000, desc: 'Doble carne con bacon crocante, doble cheddar fundido, cebolla y huevo frito. Con papas fritas.', img: './doble bacon y cheddar 1.webp', available: true },
 { id: 'ham-familiar', name: 'Hamburguesa Familiar', cat: 'Hamburguesas', price: 25000, desc: 'Hamburguesa gigante tamaño pizza con lechuga, tomate, jamón, queso y huevo.', img: './hamburguesa familiar.webp', available: true },{ id: 'hamburpizza', name: 'Hamburpizza', cat: 'Hamburguesas', price: 25000, desc: 'Doble masa de pizza rellena con carne de hamburguesa, jamón, queso, huevo, lechuga y tomate, cubierta con mozzarella, morrones y aceitunas.', img: './hamburpizza.webp', available: true },  { id: "l1", name: "Lomo Bacón y Cheddar + Papas", cat: "Lomitos", price: 19000, img: "", desc: "Pan, Lomo, Cheddar, Panceta Ahumada, cebolla y huevo frito + papas fritas" },
-{ id: "hamburpizza", name: "Hamburpizza", cat: "Hamburguesas", price: 25000, img: "hamburpizza.webp", desc: "Doble masa de pizza rellena con carne de hamburguesa, jamón, queso, huevo, lechuga y tomate, con 5 coberturas a elección.", optLabel: "Selección de Cobertura", opts: ["Muzzarella", "Especial con morrones (como en la foto)", "Napolitana", "Fugazzeta", "Calabresa"] },  { id: "l2", name: "Lomo Bacón y Cheddar + Papas", cat: "Lomitos", price: 19000, img: "", desc: "Pan, Lomo, Cheddar, Panceta Ahumada, cebolla y huevo frito + papas fritas" },
-  { id: "l3", name: "Lomo Bacón y Cheddar XL + Papas (2 Personas)", cat: "Lomitos", price: 32000, img: "", desc: "Pan, Lomo, Panceta Ahumada, Cheddar, Cebolla y 2 Huevos Frito + papas fritas" },
+{ id: "hamburpizza", name: "Hamburpizza", cat: "Hamburguesas", price: 25000, img: "hamburpizza.webp", desc: "Doble masa de pizza rellena con carne de hamburguesa, jamón, queso, huevo, lechuga y tomate, con cobertura a elección (Muzzarella, Especial, Napolitana, Fugazzeta o Calabresa)." },  { id: "l3", name: "Lomo Bacón y Cheddar XL + Papas (2 Personas)", cat: "Lomitos", price: 32000, img: "", desc: "Pan, Lomo, Panceta Ahumada, Cheddar, Cebolla y 2 Huevos Frito + papas fritas" },
   { id: "l4", name: "Lomo Completo XL + Papas (2 Personas)", cat: "Lomitos", price: 32000, img: "lomo xl completo 1.webp", desc: "Pan, Lechuga, Tomate, Lomo, Jamón Cocido, Mozzarella y 2 Huevos Frito + papas fritas" },  { id: "papas1", name: "Papas Fritas", cat: "Papas y Acompañamientos", price: 14000, img: "papas fritas.jpeg", desc: "Bandeja de papas fritas crocantes" },
   { id: "papas2", name: "Papas con Huevo", cat: "Papas y Acompañamientos", price: 15000, img: "papas con huevos fritos.jpeg", desc: "Papas fritas con huevos fritos y orégano" },
   { id: "papas3", name: "Papas con Cheddar", cat: "Papas y Acompañamientos", price: 16000, img: "papas cheddar.jpeg", desc: "Papas fritas con salsa cheddar fundida" },
@@ -842,12 +841,49 @@ function renderCats() {
     finalizeAddProd(item.id, item.optVal, withGarlic);
   }
 
+function chooseHamburpizzaTopping(topping) {
+    const box = document.getElementById("hamburpizza-choice-modal");
+    if (box) box.remove();
+    const p = state.products.find(x => x.id === "hamburpizza");
+    if (!p || p.available === false) return;
+    const label = `${p.name} (${topping})`;
+    const key = `hamburpizza_${topping}`;
+    const ex = state.cart.find(i => i.key === key);
+    if (ex) ex.qty += 1;
+    else state.cart.push({ key, ids: ["hamburpizza"], name: label, price: p.price, qty: 1 });
+    renderCart();
+    renderMenu();
+    toast(`Agregado: ${label}`);
+  }
+
   function addProd(id) {
     reproducirSonidoCarrito();
     const p = state.products.find(x => x.id === id);
     if (!p || p.available === false) return;
     const optEl = document.getElementById(`opt-${id}`);
     const optVal = optEl ? optEl.value : "";
+    if (id === "hamburpizza") {
+      const existing = document.getElementById("hamburpizza-choice-modal");
+      if (existing) existing.remove();
+      const modal = document.createElement("div");
+      modal.id = "hamburpizza-choice-modal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="modal-card" style="max-width:380px;text-align:center;">
+          <h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">ELEGÍ LA COBERTURA</h3>
+          <p style="font-size:15px;color:#f5f5f5;margin-bottom:16px;"><strong>${p.name}</strong></p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Muzzarella')" style="padding:13px;font-size:15px;font-weight:800;">MUZZARELLA</button>
+            <button type="button" class="btn-gold" onclick="chooseHamburpizzaTopping('Especial con morrones (como en la foto)')" style="padding:13px;font-size:15px;font-weight:900;">ESPECIAL CON MORRONES (COMO EN LA FOTO)</button>
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Napolitana')" style="padding:13px;font-size:15px;font-weight:800;">NAPOLITANA</button>
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Fugazzeta')" style="padding:13px;font-size:15px;font-weight:800;">FUGAZZETA</button>
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Calabresa')" style="padding:13px;font-size:15px;font-weight:800;">CALABRESA</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      return;
+    }
     if (GARLIC_IDS.includes(id)) {
       pendingGarlicItem = { id, optVal };
       const existing = document.getElementById("garlic-choice-modal");
