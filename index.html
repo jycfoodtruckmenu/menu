@@ -901,9 +901,8 @@ function addProd(id) {
       modal.className = "modal-backdrop";
       modal.innerHTML = `
         <div class="modal-card" style="max-width:380px;text-align:center;">
-          <h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">¿CÓMO LA QUERÉS?</h3>
-          <p style="font-size:15px;color:#f5f5f5;margin-bottom:16px;"><strong>${p.name}</strong></p>
-          <div style="display:flex;flex-direction:column;gap:10px;">
+<h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">ELEGÍ UNA OPCIÓN</h3>
+        <p style="font-size:15px;color:#f5f5f5;margin-bottom:16px;"><strong>${p.name}</strong></p>          <div style="display:flex;flex-direction:column;gap:10px;">
             <button type="button" class="btn-dark" onclick="chooseGarlicOption(false)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">SIN AJO</button>
             <button type="button" class="btn-dark" onclick="chooseGarlicOption(true)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">CON AJO</button>
           </div>
@@ -920,8 +919,7 @@ function addProd(id) {
       modal.className = "modal-backdrop";
       modal.innerHTML = `
         <div class="modal-card" style="max-width:380px;text-align:center;">
-          <h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">¿CON QUÉ LO QUERÉS?</h3>
-          <p style="font-size:15px;color:#f5f5f5;margin-bottom:16px;"><strong>${p.name}</strong></p>
+<h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">ELEGÍ UNA OPCIÓN</h3>          <p style="font-size:15px;color:#f5f5f5;margin-bottom:16px;"><strong>${p.name}</strong></p>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <button type="button" class="btn-dark" onclick="document.getElementById('pollo-choice-modal').remove();finalizeAddProd('${id}','Con Chimichurri',false)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">CHIMICHURRI</button>
             <button type="button" class="btn-dark" onclick="document.getElementById('pollo-choice-modal').remove();finalizeAddProd('${id}','Con Limón',false)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">LIMÓN</button>
