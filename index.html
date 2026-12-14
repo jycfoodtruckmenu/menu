@@ -2134,22 +2134,48 @@ function setPayMethod(p) {
     });
   }
 
-function openDeliveryStepModal() {
+function openMobileCart() {
+    const delModal = document.getElementById("delivery-step-modal");
+    const payModal = document.getElementById("payment-step-modal");
+    if (delModal) {
+      delModal.classList.add("hidden");
+      delModal.style.display = "";
+    }
+    if (payModal) {
+      payModal.classList.add("hidden");
+      payModal.style.display = "";
+    }
+
+    const mobModal = document.getElementById("mobile-cart-modal");
+    if (mobModal) {
+      mobModal.classList.remove("hidden");
+    }
+  }
+
+  function openDeliveryStepModal() {
     if (!state.cart || state.cart.length === 0) {
       if (typeof showToast === "function") showToast("Agregá al menos un producto al pedido.");
       return;
     }
-    const nameInputs = document.querySelectorAll("#cust-name");
-    const phoneInputs = document.querySelectorAll("#cust-phone");
-    const notesInputs = document.querySelectorAll("#cust-notes");
-    
-    let name = "", phone = "", notes = "";
-    nameInputs.forEach(el => { if (el.value.trim()) name = el.value.trim(); });
-    phoneInputs.forEach(el => { if (el.value.trim()) phone = el.value.trim(); });
-    notesInputs.forEach(el => { if (el.value.trim()) notes = el.value.trim(); });
+
+    const nameInputs = Array.from(document.querySelectorAll("#cust-name"));
+    const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
+    const notesInputs = Array.from(document.querySelectorAll("#cust-notes"));
+
+    const activeName = nameInputs.find(el => el.value.trim().length > 0) || nameInputs[0];
+    const activePhone = phoneInputs.find(el => el.value.trim().length > 0) || phoneInputs[0];
+    const activeNotes = notesInputs.find(el => el.value.trim().length > 0) || notesInputs[0];
+
+    const name = activeName ? activeName.value.trim() : "";
+    const phone = activePhone ? activePhone.value.trim() : "";
+    const notes = activeNotes ? activeNotes.value.trim() : "";
 
     if (!name || !phone) {
       if (typeof showToast === "function") showToast("Completá tu nombre y teléfono para continuar.");
+      const visibleName = nameInputs.find(el => el.offsetParent !== null) || activeName;
+      const visiblePhone = phoneInputs.find(el => el.offsetParent !== null) || activePhone;
+      if (!name && visibleName) visibleName.focus();
+      else if (visiblePhone) visiblePhone.focus();
       return;
     }
 
@@ -2159,13 +2185,25 @@ function openDeliveryStepModal() {
 
     const mobModal = document.getElementById("mobile-cart-modal");
     if (mobModal) mobModal.classList.add("hidden");
+
     const delModal = document.getElementById("delivery-step-modal");
-    if (delModal) delModal.classList.remove("hidden");
+    if (delModal) {
+      delModal.classList.remove("hidden");
+      delModal.style.setProperty("display", "flex", "important");
+      delModal.style.setProperty("z-index", "95", "important");
+    }
   }
 
   function closeDeliveryStepModal() {
     const delModal = document.getElementById("delivery-step-modal");
-    if (delModal) delModal.classList.add("hidden");
+    if (delModal) {
+      delModal.classList.add("hidden");
+      delModal.style.display = "";
+    }
+    if (window.innerWidth <= 920) {
+      const mobModal = document.getElementById("mobile-cart-modal");
+      if (mobModal) mobModal.classList.remove("hidden");
+    }
   }
 
   function chooseDeliveryInModal(mode) {
@@ -2213,13 +2251,31 @@ function openDeliveryStepModal() {
     }
     if (typeof renderCart === "function") renderCart();
     setPayMethod(state.pay || "cash");
-    document.getElementById("delivery-step-modal").classList.add("hidden");
-    document.getElementById("payment-step-modal").classList.remove("hidden");
+    const delModal = document.getElementById("delivery-step-modal");
+    const payModal = document.getElementById("payment-step-modal");
+    if (delModal) {
+      delModal.classList.add("hidden");
+      delModal.style.display = "";
+    }
+    if (payModal) {
+      payModal.classList.remove("hidden");
+      payModal.style.setProperty("display", "flex", "important");
+      payModal.style.setProperty("z-index", "96", "important");
+    }
   }
 
   function backToDeliveryStepModal() {
-    document.getElementById("payment-step-modal").classList.add("hidden");
-    document.getElementById("delivery-step-modal").classList.remove("hidden");
+    const delModal = document.getElementById("delivery-step-modal");
+    const payModal = document.getElementById("payment-step-modal");
+    if (payModal) {
+      payModal.classList.add("hidden");
+      payModal.style.display = "";
+    }
+    if (delModal) {
+      delModal.classList.remove("hidden");
+      delModal.style.setProperty("display", "flex", "important");
+      delModal.style.setProperty("z-index", "95", "important");
+    }
   }
   </script>
 </body>
