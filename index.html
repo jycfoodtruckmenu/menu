@@ -605,12 +605,15 @@ const CATALOG = [
   { id: "papas5", name: "Papas con Bacón y Cheddar", cat: "Papas y Acompañamientos", price: 17500, img: "papas bacon y cheddar.jpeg", desc: "Papas fritas con panceta ahumada crocante y cheddar fundido" },
   { id: "po1", name: "Pollo al Spiedo con Ensalada", cat: "Pollo al Spiedo", price: 32000, img: "", desc: "Pollo al spiedo acompañado con ensalada" },
   { id: "po2", name: "Pollo al Spiedo con Papas", cat: "Pollo al Spiedo", price: 35000, img: "", desc: "Pollo al spiedo acompañado con papas" },
-  { id: "b1", name: "Gaseosa 500 ml", cat: "Bebidas", price: 3500, img: "", desc: "Coca Cola o Sprite 500 ml", optLabel: "Sabor", opts: ["Coca Cola 500 ml", "Sprite 500 ml"] },
-  { id: "b2", name: "Heineken 710 cm³", cat: "Bebidas", price: 8000, img: "", desc: "Cerveza Heineken 710 cm³" },
-  { id: "b3", name: "Sprite 1.5 L", cat: "Bebidas", price: 8000, img: "", desc: "Gaseosa Sprite 1.5 litros" },
-  { id: "b4", name: "Coca Cola 1.5 L", cat: "Bebidas", price: 8000, img: "", desc: "Gaseosa Coca Cola 1.5 litros" },
-  { id: "b5", name: "Corona 710 cm³", cat: "Bebidas", price: 9000, img: "", desc: "Cerveza Corona 710 cm³" },
-  { id: "b6", name: "Patagonia 730 cm³", cat: "Bebidas", price: 9000, img: "", desc: "Cerveza Patagonia 730 cm³", optLabel: "Variedad", opts: ["Amber Lager", "24/7"] }
+{ id: "b1-coca", name: "Coca Cola 500 ml", cat: "Bebidas", price: 3500, img: "coca 500.webp", desc: "Gaseosa Coca Cola 500 ml" },
+  { id: "b1-sprite", name: "Sprite 500 ml", cat: "Bebidas", price: 3500, img: "sprite 500.webp", desc: "Gaseosa Sprite 500 ml" },
+  { id: "b4", name: "Coca Cola 1.5 L", cat: "Bebidas", price: 8000, img: "coca 1.5.webp", desc: "Gaseosa Coca Cola 1.5 litros" },
+  { id: "b3", name: "Sprite 1.5 L", cat: "Bebidas", price: 8000, img: "sprite 1.5.webp", desc: "Gaseosa Sprite 1.5 litros" },
+  { id: "b-quilmes", name: "Quilmes Clásica 473 ml", cat: "Bebidas", price: 4000, img: "quilmes 473.webp", desc: "Lata Cerveza Quilmes Clásica 473 ml" },
+  { id: "b2", name: "Heineken 710 cm³", cat: "Bebidas", price: 8000, img: "heineken 710.webp", desc: "Lata Cerveza Heineken 710 cm³" },
+  { id: "b5", name: "Corona 710 cm³", cat: "Bebidas", price: 9000, img: "corona 710.webp", desc: "Cerveza Corona 710 cm³" },
+  { id: "b6-amber", name: "Patagonia Amber Lager 730 cm³", cat: "Bebidas", price: 9000, img: "patagonia amber.webp", desc: "Cerveza Patagonia Amber Lager 730 cm³" },
+  { id: "b6-247", name: "Patagonia 24.7 730 cm³", cat: "Bebidas", price: 9000, img: "patagonia 247.webp", desc: "Cerveza Patagonia 24.7 Session IPA 730 cm³" }
 ];
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch {}
