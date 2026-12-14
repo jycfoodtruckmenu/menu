@@ -1022,14 +1022,30 @@ function getTotals() {
     }
   }
 
-  function openMobileCartModal() {
+function openMobileCartModal() {
     const modal = document.getElementById("mobile-cart-modal");
     const body = document.getElementById("mobile-cart-body");
     const cartCard = document.querySelector("#view-client .cart-card");
     if (!modal || !body || !cartCard) return;
+
+    ["delivery-step-modal", "payment-step-modal"].forEach(id => {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add("hidden");
+        m.style.removeProperty("display");
+      }
+    });
+
     while (cartCard.firstChild) {
-      body.appendChild(cartCard.firstChild);
+      const node = cartCard.firstChild;
+      if (node.id === "delivery-step-modal" || node.id === "payment-step-modal") {
+        document.body.appendChild(node);
+      } else {
+        body.appendChild(node);
+      }
     }
+
+    modal.style.removeProperty("display");
     modal.classList.remove("hidden");
   }
 
@@ -1041,6 +1057,7 @@ function getTotals() {
     while (body.firstChild) {
       cartCard.appendChild(body.firstChild);
     }
+    modal.style.removeProperty("display");
     modal.classList.add("hidden");
   }
 
