@@ -2374,39 +2374,23 @@ if (document.readyState === "loading") {
 } else {
   injectBackButtons();
 }
-    // Cierra modales de pago/envío y lleva al seguimiento apenas se confirma el pedido
-function cerrarModalesYMostrarSeguimiento() {
-  ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
-    const m = document.getElementById(id);
-    if (m) {
-      m.classList.add("hidden");
-      m.style.setProperty("display", "none", "important");
-    }
-  });
-  if (typeof renderClientStatus === "function") renderClientStatus();
-  const tracker = document.getElementById("client-order-tracker");
-  if (tracker) {
-    tracker.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-}
-
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest("button");
-  if (!btn) return;
-  const txt = (btn.textContent || "").toLowerCase();
-  const id = (btn.id || "").toLowerCase();
-  if (
-    id.includes("confirm") ||
-    id.includes("submit") ||
-    txt.includes("confirmar pedido") ||
-    txt.includes("enviar pedido") ||
-    txt.includes("finalizar pedido")
-  ) {
+// Cierra modales y lleva al seguimiento al confirmar
+document.addEventListener("submit", (e) => {
+  if (e.target && e.target.id === "cart-step-3") {
     setTimeout(() => {
-      if (!state.cart || state.cart.length === 0 || findTrackedOrder()) {
-        cerrarModalesYMostrarSeguimiento();
+      ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
+        const m = document.getElementById(id);
+        if (m) {
+          m.classList.add("hidden");
+          m.style.setProperty("display", "none", "important");
+        }
+      });
+      if (typeof renderClientStatus === "function") renderClientStatus();
+      const tracker = document.getElementById("client-order-tracker");
+      if (tracker) {
+        tracker.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-    }, 350);
+    }, 400);
   }
 });
   </script>
