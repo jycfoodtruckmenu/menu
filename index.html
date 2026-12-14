@@ -1835,7 +1835,7 @@ function getStatusLabel(status, order = null) {
     };
     return pickupMap[status] || "🕒 Recibido";
   }
-  const deliveryMap = {
+ const deliveryMap = {
     pendiente: "🕒 Recibido",
     cocina: "👨‍🍳 En preparación",
     listo: "👨‍🍳 En preparación (listo para salir)",
@@ -1931,7 +1931,7 @@ function renderClientStatus() {
     viewClient.prepend(box);
   }
 
-  const targetOrder = findTrackedOrder();
+const targetOrder = findTrackedOrder();
   if (targetOrder && targetOrder.status === "entregado") {
     try { localStorage.removeItem("jc_last_order_id"); } catch {}
     box.innerHTML = "";
@@ -2027,7 +2027,7 @@ window.addEventListener("storage", refreshAllViewsFromStorage);
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
-    if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
+ if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
     refreshAllViewsFromStorage();
   }
 });
@@ -2083,13 +2083,15 @@ let pinCliente = null;
 function guardarCoordenadasYDireccion(lat, lng) {
   const p = window.location.protocol + "//";
   const linkMaps = p + "www." + "google." + "com/maps?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
-  document.getElementById("cust-coords").value = linkMaps;
+  const coordsEl = document.getElementById("cust-coords");
+  if (coordsEl) coordsEl.value = linkMaps;
   const inputDir = document.getElementById("cust-address");
-  inputDir.value = "Buscando dirección...";
+  if (inputDir) inputDir.value = "Buscando dirección...";
   const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lng;
   fetch(urlGeo)
     .then(r => r.json())
     .then(data => {
+      if (!inputDir) return;
       const calle = data.address?.road || data.address?.pedestrian || "";
       const altura = data.address?.house_number || "";
       const barrio = data.address?.suburb || data.address?.neighbourhood || data.address?.village || data.address?.town || "";
@@ -2097,16 +2099,17 @@ function guardarCoordenadasYDireccion(lat, lng) {
       inputDir.value = dirTexto ? `${dirTexto} (GPS)` : `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
     })
     .catch(() => {
-      inputDir.value = `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+      if (inputDir) inputDir.value = `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
     });
 }
+
 function usarUbicacionActual() {
   if (!navigator.geolocation) {
     alert("Tu navegador no soporta GPS.");
     return;
   }
   const inputDir = document.getElementById("cust-address");
-  inputDir.value = "Obteniendo ubicación GPS...";
+  if (inputDir) inputDir.value = "Obteniendo ubicación GPS...";
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const lat = pos.coords.latitude;
@@ -2114,14 +2117,16 @@ function usarUbicacionActual() {
       guardarCoordenadasYDireccion(lat, lng);
       const box = document.getElementById("cliente-mapa-box");
       const mapaDiv = document.getElementById("cliente-mapa");
-      box.style.display = "block";
-      const p = window.location.protocol + "//";
-      const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
-      mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
+      if (box) box.style.display = "block";
+      if (mapaDiv) {
+        const p = window.location.protocol + "//";
+        const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
+        mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
+      }
     },
     () => {
-      inputDir.value = "";
-      alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
+  if (inputDir) inputDir.value = "";
+    alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );
@@ -2133,26 +2138,92 @@ if (typeof renderMenu === "function") renderMenu();
 if (typeof renderCart === "function") renderCart();
 if (typeof renderOrdersPanels === "function") renderOrdersPanels();
 renderClientStatus();
+
 function setPayMethod(p) {
-    state.pay = p;
-    ["cash", "transfer", "mixed"].forEach(x => {
-      document.querySelectorAll(`#pay-${x}`).forEach(btn => btn.classList.toggle("active", x === p));
-      document.querySelectorAll(`#box-${x}`).forEach(box => box.classList.toggle("hidden", x !== p));
-    });
-  }
+  state.pay = p;
+  ["cash", "transfer", "mixed"].forEach(x => {
+    document.querySelectorAll(`#pay-${x}`).forEach(btn => btn.classList.toggle("active", x === p));
+    document.querySelectorAll(`#box-${x}`).forEach(box => box.classList.toggle("hidden", x !== p));
+  });
+}
 
 function openMobileCart() {
-    const delModal = document.getElementById("delivery-step-modal");
-    const payModal = document.getElementById("payment-step-modal");
-    if (delModal) {
-      delModal.classList.add("hidden");
-      delModal.style.setProperty("display", "none", "important");
-    }
-    if (payModal) {
-      payModal.classList.add("hidden");
-      payModal.style.setProperty("display", "none", "important");
-    }
+  const delModal = document.getElementById("delivery-step-modal");
+  const payModal = document.getElementById("payment-step-modal");
+  if (delModal) {
+    delModal.classList.add("hidden");
+    delModal.style.setProperty("display", "none", "important");
+  }
+  if (payModal) {
+    payModal.classList.add("hidden");
+    payModal.style.setProperty("display", "none", "important");
+  }
 
+  const mobModal = document.getElementById("mobile-cart-modal");
+  if (mobModal) {
+    mobModal.classList.remove("hidden");
+    mobModal.style.setProperty("display", "flex", "important");
+    mobModal.style.setProperty("z-index", "110", "important");
+  }
+}
+
+function openDeliveryStepModal() {
+  if (!state.cart || state.cart.length === 0) {
+    if (typeof showToast === "function") showToast("Agregá al menos un producto al pedido.");
+    return;
+  }
+
+  const nameInputs = Array.from(document.querySelectorAll("#cust-name"));
+  const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
+  const notesInputs = Array.from(document.querySelectorAll("#cust-notes"));
+
+  const activeName = nameInputs.find(el => el.value.trim().length > 0) || nameInputs[0];
+  const activePhone = phoneInputs.find(el => el.value.trim().length > 0) || phoneInputs[0];
+  const activeNotes = notesInputs.find(el => el.value.trim().length > 0) || notesInputs[0];
+
+  const name = activeName ? activeName.value.trim() : "";
+  const phone = activePhone ? activePhone.value.trim() : "";
+  const notes = activeNotes ? activeNotes.value.trim() : "";
+
+  if (!name || !phone) {
+    if (typeof showToast === "function") showToast("Completá tu nombre y teléfono para continuar.");
+    const visibleName = nameInputs.find(el => el.offsetParent !== null) || activeName;
+    const visiblePhone = phoneInputs.find(el => el.offsetParent !== null) || activePhone;
+    if (!name && visibleName) visibleName.focus();
+    else if (visiblePhone) visiblePhone.focus();
+    return;
+  }
+
+  nameInputs.forEach(el => { el.value = name; });
+  phoneInputs.forEach(el => { el.value = phone; });
+  notesInputs.forEach(el => { el.value = notes; });
+const mobModal = document.getElementById("mobile-cart-modal");
+  if (mobModal) {
+    mobModal.classList.add("hidden");
+    mobModal.style.setProperty("display", "none", "important");
+  }
+
+  const payModal = document.getElementById("payment-step-modal");
+  if (payModal) {
+    payModal.classList.add("hidden");
+    payModal.style.setProperty("display", "none", "important");
+  }
+
+  const delModal = document.getElementById("delivery-step-modal");
+  if (delModal) {
+    delModal.classList.remove("hidden");
+    delModal.style.setProperty("display", "flex", "important");
+    delModal.style.setProperty("z-index", "120", "important");
+  }
+}
+
+function closeDeliveryStepModal() {
+  const delModal = document.getElementById("delivery-step-modal");
+  if (delModal) {
+    delModal.classList.add("hidden");
+    delModal.style.setProperty("display", "none", "important");
+  }
+  if (window.innerWidth <= 920) {
     const mobModal = document.getElementById("mobile-cart-modal");
     if (mobModal) {
       mobModal.classList.remove("hidden");
@@ -2160,223 +2231,158 @@ function openMobileCart() {
       mobModal.style.setProperty("z-index", "110", "important");
     }
   }
+}
 
-function openDeliveryStepModal() {
-    if (!state.cart || state.cart.length === 0) {
-      if (typeof showToast === "function") showToast("Agregá al menos un producto al pedido.");
+function chooseDeliveryInModal(mode) {
+  setDeliveryMode(mode);
+  const addrGroup = document.getElementById("addr-group");
+  const pickupBox = document.getElementById("pickup-location-box");
+  const addrInput = document.getElementById("cust-address");
+  const nextBtn = document.getElementById("btn-next-to-pay");
+
+  if (mode === "delivery") {
+    if (addrGroup) addrGroup.classList.remove("hidden");
+    if (pickupBox) pickupBox.classList.add("hidden");
+    if (addrInput) addrInput.required = true;
+  } else {
+    if (addrGroup) addrGroup.classList.add("hidden");
+    if (addrInput) addrInput.required = false;
+    if (pickupBox) {
+      if (typeof renderPickupMapBox === "function") {
+        pickupBox.innerHTML = renderPickupMapBox({ mode: "pickup" });
+      } else {
+        pickupBox.innerHTML = `
+          <p style="color:#fde047;font-weight:800;margin-bottom:6px;">📍 Retiro en el Local · Food Truck J & C</p>
+          <div style="border-radius:10px;overflow:hidden;border:1px solid rgba(250,204,21,0.35);margin-bottom:8px;">
+            <iframe src="https://maps.google.com/maps?q=-38.9721,-68.0176&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="165" style="border:0;display:block;" loading="lazy"></iframe>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=-38.9721,-68.0176" target="_blank" rel="noopener noreferrer" class="btn-dark" style="display:block;text-align:center;border:1.5px solid #facc15;color:#fde047;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:800;">🗺️ Abrir en Google Maps</a>`;
+      }
+      pickupBox.classList.remove("hidden");
+    }
+  }
+  if (nextBtn) nextBtn.classList.remove("hidden");
+}
+
+function goToPaymentStepModal() {
+  if (state.mode === "delivery") {
+    const addrInput = document.getElementById("cust-address");
+    const coordsInput = document.getElementById("cust-coords");
+    const hasAddr = addrInput && addrInput.value.trim().length > 0;
+    const hasCoords = coordsInput && coordsInput.value.trim().length > 0;
+    if (!hasAddr && !hasCoords) {
+      if (typeof showToast === "function") showToast("Ingresá tu dirección o tocá el botón azul de GPS.");
+      if (addrInput) addrInput.focus();
       return;
     }
+  }
+  if (typeof renderCart === "function") renderCart();
+  setPayMethod(state.pay || "cash");
+  const delModal = document.getElementById("delivery-step-modal");
+  const payModal = document.getElementById("payment-step-modal");
+  if (delModal) {
+    delModal.classList.add("hidden");
+    delModal.style.setProperty("display", "none", "important");
+}
+if (payModal) {
+  payModal.classList.remove("hidden");
+  payModal.style.setProperty("display", "flex", "important");
+  payModal.style.setProperty("z-index", "125", "important");
+}
+
+function backToDeliveryStepModal() {
+  const delModal = document.getElementById("delivery-step-modal");
+  const payModal = document.getElementById("payment-step-modal");
+  if (payModal) {
+    payModal.classList.add("hidden");
+    payModal.style.setProperty("display", "none", "important");
+  }
+  if (delModal) {
+    delModal.classList.remove("hidden");
+    delModal.style.setProperty("display", "flex", "important");
+    delModal.style.setProperty("z-index", "120", "important");
+  }
+}
+
+document.addEventListener("submit", function (e) {
+  if (e.target && e.target.closest && (e.target.closest("#mobile-cart-modal") || e.target.closest(".cart-card"))) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof openDeliveryStepModal === "function") {
+      openDeliveryStepModal();
+    }
+  }
+}, true);
+
+function goBackToCartFromDelivery() {
+  const delModal = document.getElementById("delivery-step-modal");
+  const payModal = document.getElementById("payment-step-modal");
+  if (payModal) {
+    payModal.classList.add("hidden");
+    payModal.style.setProperty("display", "none", "important");
+  }
+  if (delModal) {
+    delModal.classList.add("hidden");
+    delModal.style.setProperty("display", "none", "important");
+  }
+  if (window.innerWidth <= 920) {
+    const mobModal = document.getElementById("mobile-cart-modal");
+    if (mobModal) {
+      mobModal.classList.remove("hidden");
+      mobModal.style.setProperty("display", "flex", "important");
+      mobModal.style.setProperty("z-index", "110", "important");
+    }
+  } else if (typeof renderCart === "function") {
+    renderCart();
+  }
+}
+
+function injectBackButtons() {
+  const delModal = document.getElementById("delivery-step-modal");
+  if (delModal && !document.getElementById("btn-back-to-cart-modal")) {
+    const card = delModal.querySelector(".modal-card") || delModal;
+    const nextBtn = document.getElementById("btn-next-to-pay");
+    const backBtn = document.createElement("button");
+    backBtn.type = "button";
+    backBtn.id = "btn-back-to-cart-modal";
+    backBtn.className = "btn-dark";
+    backBtn.textContent = "← Volver al carrito / Agregar más";
+    backBtn.style.cssText = "width:100%;margin-top:8px;padding:10px 12px;border-radius:11px;font-weight:800;";
+    backBtn.addEventListener("click", goBackToCartFromDelivery);
+
+    if (nextBtn && nextBtn.parentNode) {
+      nextBtn.parentNode.insertBefore(backBtn, nextBtn.nextSibling);
+    } else {
+      card.appendChild(backBtn);
+    }
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", injectBackButtons);
+} else {
+  injectBackButtons();
+}
+
+(function () {
+  const origOpenDeliveryStepModal = window.openDeliveryStepModal;
+  window.openDeliveryStepModal = function () {
+    if (typeof origOpenDeliveryStepModal === "function") {
+      origOpenDeliveryStepModal();
+    }
+    if (!state || !Array.isArray(state.cart) || state.cart.length === 0) return;
 
     const nameInputs = Array.from(document.querySelectorAll("#cust-name"));
     const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
-    const notesInputs = Array.from(document.querySelectorAll("#cust-notes"));
-
-    const activeName = nameInputs.find(el => el.value.trim().length > 0) || nameInputs[0];
-    const activePhone = phoneInputs.find(el => el.value.trim().length > 0) || phoneInputs[0];
-    const activeNotes = notesInputs.find(el => el.value.trim().length > 0) || notesInputs[0];
-
-    const name = activeName ? activeName.value.trim() : "";
-    const phone = activePhone ? activePhone.value.trim() : "";
-    const notes = activeNotes ? activeNotes.value.trim() : "";
-
-    if (!name || !phone) {
-      if (typeof showToast === "function") showToast("Completá tu nombre y teléfono para continuar.");
-      const visibleName = nameInputs.find(el => el.offsetParent !== null) || activeName;
-      const visiblePhone = phoneInputs.find(el => el.offsetParent !== null) || activePhone;
-      if (!name && visibleName) visibleName.focus();
-      else if (visiblePhone) visiblePhone.focus();
-      return;
-    }
-
-    nameInputs.forEach(el => { el.value = name; });
-    phoneInputs.forEach(el => { el.value = phone; });
-    notesInputs.forEach(el => { el.value = notes; });
+    const nameVal = (nameInputs.find(el => el.value && el.value.trim()) || {}).value || "";
+    const phoneVal = (phoneInputs.find(el => el.value && el.value.trim()) || {}).value || "";
+    if (!nameVal.trim() || !phoneVal.trim()) return;
 
     const mobModal = document.getElementById("mobile-cart-modal");
     if (mobModal) {
       mobModal.classList.add("hidden");
       mobModal.style.setProperty("display", "none", "important");
-    }
-
-    const payModal = document.getElementById("payment-step-modal");
-    if (payModal) {
-      payModal.classList.add("hidden");
-      payModal.style.setProperty("display", "none", "important");
-    }
-
-    const delModal = document.getElementById("delivery-step-modal");
-    if (delModal) {
-      delModal.classList.remove("hidden");
-      delModal.style.setProperty("display", "flex", "important");
-      delModal.style.setProperty("z-index", "120", "important");
-    }
-  }
-
-  function closeDeliveryStepModal() {
-    const delModal = document.getElementById("delivery-step-modal");
-    if (delModal) {
-      delModal.classList.add("hidden");
-      delModal.style.setProperty("display", "none", "important");
-    }
-    if (window.innerWidth <= 920) {
-      const mobModal = document.getElementById("mobile-cart-modal");
-      if (mobModal) {
-        mobModal.classList.remove("hidden");
-        mobModal.style.setProperty("display", "flex", "important");
-        mobModal.style.setProperty("z-index", "110", "important");
-      }
-    }
-  }
-
-  function chooseDeliveryInModal(mode) {
-    setDeliveryMode(mode);
-    const addrGroup = document.getElementById("addr-group");
-    const pickupBox = document.getElementById("pickup-location-box");
-    const addrInput = document.getElementById("cust-address");
-    const nextBtn = document.getElementById("btn-next-to-pay");
-
-    if (mode === "delivery") {
-      if (addrGroup) addrGroup.classList.remove("hidden");
-      if (pickupBox) pickupBox.classList.add("hidden");
-      if (addrInput) addrInput.required = true;
-    } else {
-      if (addrGroup) addrGroup.classList.add("hidden");
-      if (addrInput) addrInput.required = false;
-      if (pickupBox) {
-        if (typeof renderPickupMapBox === "function") {
-          pickupBox.innerHTML = renderPickupMapBox({ mode: "pickup" });
-        } else {
-          pickupBox.innerHTML = `
-            <p style="color:#fde047;font-weight:800;margin-bottom:6px;">📍 Retiro en el Local · Food Truck J & C</p>
-            <div style="border-radius:10px;overflow:hidden;border:1px solid rgba(250,204,21,0.35);margin-bottom:8px;">
-              <iframe src="https://maps.google.com/maps?q=-38.9721,-68.0176&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="165" style="border:0;display:block;" loading="lazy"></iframe>
-            </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=-38.9721,-68.0176" target="_blank" rel="noopener noreferrer" class="btn-dark" style="display:block;text-align:center;border:1.5px solid #facc15;color:#fde047;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:800;">🗺️ Abrir en Google Maps</a>`;
-        }
-        pickupBox.classList.remove("hidden");
-      }
-function goToPaymentStepModal() {
-    if (state.mode === "delivery") {
-      const addrInput = document.getElementById("cust-address");
-      const coordsInput = document.getElementById("cust-coords");
-      const hasAddr = addrInput && addrInput.value.trim().length > 0;
-      const hasCoords = coordsInput && coordsInput.value.trim().length > 0;
-      if (!hasAddr && !hasCoords) {
-        if (typeof showToast === "function") showToast("Ingresá tu dirección o tocá el botón azul de GPS.");
-        if (addrInput) addrInput.focus();
-        return;
-      }
-    }
-    if (typeof renderCart === "function") renderCart();
-    setPayMethod(state.pay || "cash");
-    const delModal = document.getElementById("delivery-step-modal");
-    const payModal = document.getElementById("payment-step-modal");
-    if (delModal) {
-      delModal.classList.add("hidden");
-      delModal.style.setProperty("display", "none", "important");
-    }
-    if (payModal) {
-      payModal.classList.remove("hidden");
-      payModal.style.setProperty("display", "flex", "important");
-      payModal.style.setProperty("z-index", "125", "important");
-    }
-  }
-
-  function backToDeliveryStepModal() {
-    const delModal = document.getElementById("delivery-step-modal");
-    const payModal = document.getElementById("payment-step-modal");
-    if (payModal) {
-      payModal.classList.add("hidden");
-      payModal.style.setProperty("display", "none", "important");
-    }
-    if (delModal) {
-      delModal.classList.remove("hidden");
-      delModal.style.setProperty("display", "flex", "important");
-      delModal.style.setProperty("z-index", "120", "important");
-    }
-  }
-
-  document.addEventListener("submit", function (e) {
-    if (e.target && e.target.closest && (e.target.closest("#mobile-cart-modal") || e.target.closest(".cart-card"))) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof openDeliveryStepModal === "function") {
-        openDeliveryStepModal();
-      }
-    }
-  }, true);
-
-  function goBackToCartFromDelivery() {
-    const delModal = document.getElementById("delivery-step-modal");
-    const payModal = document.getElementById("payment-step-modal");
-    if (payModal) {
-      payModal.classList.add("hidden");
-      payModal.style.setProperty("display", "none", "important");
-    }
-    if (delModal) {
-      delModal.classList.add("hidden");
-      delModal.style.setProperty("display", "none", "important");
-    }
-    if (window.innerWidth <= 920) {
-      const mobModal = document.getElementById("mobile-cart-modal");
-      if (mobModal) {
-        mobModal.classList.remove("hidden");
-        mobModal.style.setProperty("display", "flex", "important");
-        mobModal.style.setProperty("z-index", "110", "important");
-      }
-    } else if (typeof renderCart === "function") {
-      renderCart();
-    }
-  }
-
-  function injectBackButtons() {
-    const delModal = document.getElementById("delivery-step-modal");
-    if (delModal && !document.getElementById("btn-back-to-cart-modal")) {
-      const card = delModal.querySelector(".modal-card") || delModal;
-      const nextBtn = document.getElementById("btn-next-to-pay");
-      const backBtn = document.createElement("button");
-      backBtn.type = "button";
-      backBtn.id = "btn-back-to-cart-modal";
-      backBtn.className = "btn-dark";
-      backBtn.textContent = "← Volver al carrito / Agregar más";
-      backBtn.style.cssText = "width:100%;margin-top:8px;padding:10px 12px;border-radius:11px;font-weight:800;";
-      backBtn.addEventListener("click", goBackToCartFromDelivery);
-
-      if (nextBtn && nextBtn.parentNode) {
-        nextBtn.parentNode.insertBefore(backBtn, nextBtn.nextSibling);
-      } else {
-        card.appendChild(backBtn);
-      }
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", injectBackButtons);
-  } else {
-    injectBackButtons();
-  }
-
-(function () {
-    const origOpenDeliveryStepModal = window.openDeliveryStepModal;
-    window.openDeliveryStepModal = function () {
-      if (typeof origOpenDeliveryStepModal === "function") {
-        origOpenDeliveryStepModal();
-      }
-      if (!state || !Array.isArray(state.cart) || state.cart.length === 0) return;
-
-      const nameInputs = Array.from(document.querySelectorAll("#cust-name"));
-      const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
-      const nameVal = (nameInputs.find(el => el.value && el.value.trim()) || {}).value || "";
-      const phoneVal = (phoneInputs.find(el => el.value && el.value.trim()) || {}).value || "";
-      if (!nameVal.trim() || !phoneVal.trim()) return;
-
-      const mobModal = document.getElementById("mobile-cart-modal");
-      if (mobModal) {
-        mobModal.classList.add("hidden");
-        mobModal.style.setProperty("display", "none", "important");
-      }
-
-      const delModal = document.getElementById("delivery-step-modal");
+    }const delModal = document.getElementById("delivery-step-modal");
       if (delModal) {
         delModal.classList.remove("hidden");
         delModal.style.setProperty("display", "flex", "important");
