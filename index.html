@@ -1876,13 +1876,20 @@ function findTrackedOrder() {
     const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
     if (codeParam) {
       const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
-      if (byCode) return byCode;
+      if (byCode && byCode.status !== "entregado") return byCode;
     }
   } catch {}
 
-  let myId = null;
-  try { myId = Number(localStorage.getItem("jc_last_order_id") || 0) || null; } catch {}
-  return (myId ? orders.find(o => Number(o.id) === myId) : null) || orders[0] || null;
+  let myId = "";
+  try { myId = String(localStorage.getItem("jc_last_order_id") || "").trim(); } catch {}
+  if (!myId) return null;
+
+  const found = orders.find(o => String(o.id) === myId);
+  if (!found || found.status === "entregado") {
+    try { localStorage.removeItem("jc_last_order_id"); } catch {}
+    return null;
+  }
+  return found;
 }
 
 function renderStepsBar(status, order = null) {
@@ -1953,23 +1960,7 @@ const targetOrder = findTrackedOrder();
     try { localStorage.removeItem("jc_last_order_id"); } catch {}
     window._lastTrackedStatus = null;
     if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
-
-    const orderCode = getOrderCode(targetOrder);
-    const closedNotice = `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.</div>`;
-
-    box.classList.remove("hidden");
-    box.style.display = "block";
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <strong style="font-size:15px;color:#fff;">Pedido ${orderCode}</strong>
-          <span style="font-size:12px;color:#9ca3af;">· ${targetOrder.name}</span>
-        </div>
-        <span style="font-size:12px;font-weight:800;color:#34d399;">${getStatusLabel(targetOrder.status, targetOrder)}</span>
-      </div>
-      ${renderStepsBar(targetOrder.status, targetOrder)}
-      ${closedNotice}
-    `;
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>`;
     return;
   }
 
@@ -1984,7 +1975,7 @@ const targetOrder = findTrackedOrder();
     : "";
 
   if (!targetOrder) {
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>${gpsHtml}`;
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>`;
     return;
   }
   const orderCode = getOrderCode(targetOrder);
