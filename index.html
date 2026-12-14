@@ -267,25 +267,30 @@
         <div id="cart-list" class="cart-list">
           <p style="font-size:13px;color:#9ca3af;text-align:center;padding:24px 0;">Todavía no agregaste productos.</p>
         </div>
-        <div class="field">
-          <label>¿Cómo recibís tu pedido?</label>
-          <div class="grid-2">
-            <button type="button" id="mode-delivery" class="choice-btn active" onclick="setDeliveryMode('delivery')">Con Envío (+$4.000)</button>
-            <button type="button" id="mode-pickup" class="choice-btn" onclick="setDeliveryMode('pickup')">Retiro Local (Gratis)</button>
+    <!-- PASO 1: Nombre y Teléfono -->
+        <div id="cart-step-1">
+          <div class="totals-box" style="margin-top:0;">
+            <div class="tot-row"><span>Subtotal productos:</span><span id="tot-sub">$0</span></div>
+            <div id="tot-disc-row" class="tot-row hidden" style="color:#34d399;font-weight:700;"><span id="tot-disc-lbl">Descuento:</span><span id="tot-disc">-$0</span></div>
           </div>
+          <div class="field"><label>Tu Nombre *</label><input type="text" id="cust-name" class="input" placeholder="Ej: Martín Pérez" /></div>
+          <div class="field"><label>Teléfono / WhatsApp *</label><input type="tel" id="cust-phone" class="input" placeholder="Ej: 2996 358652" /></div>
+          <button type="button" id="btn-to-step-2" class="btn-gold" onclick="goToCartStep2()" style="width:100%;padding:12px;font-size:13.5px;border-radius:11px;margin-top:4px;">CONTINUAR →</button>
         </div>
-        <div class="totals-box">
-          <div class="tot-row"><span>Subtotal productos:</span><span id="tot-sub">$0</span></div>
-          <div id="tot-disc-row" class="tot-row hidden" style="color:#34d399;font-weight:700;"><span id="tot-disc-lbl">Descuento:</span><span id="tot-disc">-$0</span></div>
-          <div class="tot-row"><span>Envío:</span><span id="tot-ship" style="color:#facc15;font-weight:700;">$4.000</span></div>
-          <div class="tot-final"><span>TOTAL A PAGAR:</span><span id="tot-final">$0</span></div>
-        </div>
-        <form onsubmit="submitOrder(event)">
-          <div class="field"><label>Tu Nombre *</label><input type="text" id="cust-name" class="input" required placeholder="Ej: Martín Pérez" /></div>
-          <div class="field"><label>Teléfono / WhatsApp *</label><input type="tel" id="cust-phone" class="input" required placeholder="Ej: 2996 358652" /></div>
-          <div class="field" id="addr-group">
+
+        <!-- PASO 2: Modalidad de entrega (Envío o Retiro) -->
+        <div id="cart-step-2" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <div class="field">
+            <label>¿Cómo recibís tu pedido?</label>
+            <div class="grid-2">
+              <button type="button" id="mode-delivery" class="choice-btn" onclick="selectDeliveryStep('delivery')">Con Envío (+$4.000)</button>
+              <button type="button" id="mode-pickup" class="choice-btn" onclick="selectDeliveryStep('pickup')">Retiro Local (Gratis)</button>
+            </div>
+          </div>
+
+          <div class="field hidden" id="addr-group">
             <label>Dirección o Referencia de entrega *</label>
-            <input type="text" id="cust-address" class="input" required placeholder="Ej: Casa rejas negras, manzana 4, o tocá el botón azul..." />
+            <input type="text" id="cust-address" class="input" placeholder="Ej: Casa rejas negras, manzana 4, o tocá el botón azul..." />
             <input type="hidden" id="cust-coords" />
 
             <button type="button" onclick="usarUbicacionActual()" style="width: 100%; margin-top: 8px; background: #2563EB; color: #fff; border: 1px solid rgba(96, 165, 250, 0.45); padding: 11px 12px; border-radius: 10px; font-weight: 800; font-size: 13.5px; cursor: pointer;">
@@ -299,9 +304,23 @@
               <div id="cliente-mapa" style="height: 190px; width: 100%;"></div>
             </div>
           </div>
+
+          <div class="sub-box hidden" id="pickup-location-box" style="border-color:rgba(250,204,21,0.45);">
+            <p style="color:#fde047;font-weight:800;margin-bottom:4px;">📍 Retiro en Food Truck J & C</p>
+            <p style="color:#d4d4d8;font-size:12px;margin-bottom:8px;">Mirá nuestra ubicación en Google Maps para ver si te queda cerca:</p>
+            <a href="https://www.google.com/maps/search/?api=1&query=Food+Truck+J%26C+Balsa+Las+Perlas" target="_blank" rel="noopener noreferrer" class="btn-dark" style="display:block;text-align:center;border:1.5px solid #facc15;color:#fde047;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:800;">
+              🗺️ Ver Food Truck J & C en Google Maps
+            </a>
+          </div>
+        </div>
+
+        <!-- PASO 3: Aclaraciones, Forma de Pago y Total Final -->
+        <form id="cart-step-3" class="hidden" onsubmit="submitOrder(event)" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <div class="field"><label>Aclaraciones</label><input type="text" id="cust-notes" class="input" placeholder="Ej: Sin cebolla, timbre roto..." /></div>
+
           <div class="field">
             <label>Forma de Pago *</label>
-        <div class="grid-3">
+            <div class="grid-3">
               <button type="button" id="pay-cash" class="choice-btn active" onclick="setPayMethod('cash')">Efectivo</button>
               <button type="button" id="pay-transfer" class="choice-btn" onclick="setPayMethod('transfer')">Transf.</button>
               <button type="button" id="pay-mixed" class="choice-btn" onclick="setPayMethod('mixed')">Mixto</button>
@@ -322,7 +341,12 @@
             <input type="number" id="mix-cash" class="input" oninput="updateMixedPreview()" placeholder="Billete efectivo (Ej: 20000)" />
             <p id="mix-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Indicá cuánto transferís para calcular el resto.</p>
           </div>
-          <div class="field"><label>Aclaraciones</label><input type="text" id="cust-notes" class="input" placeholder="Ej: Sin cebolla, timbre roto..." /></div>
+
+          <div class="totals-box">
+            <div class="tot-row"><span>Envío:</span><span id="tot-ship" style="color:#facc15;font-weight:700;">$0</span></div>
+            <div class="tot-final"><span>TOTAL A PAGAR:</span><span id="tot-final">$0</span></div>
+          </div>
+
           <button type="submit" class="btn-gold" style="width:100%;padding:13px;font-size:14px;border-radius:12px;">CONFIRMAR Y ENVIAR PEDIDO</button>
         </form>
       </aside>
