@@ -2284,7 +2284,7 @@ function goToPaymentStepModal() {
     const hasAddr = addrInput && addrInput.value.trim().length > 0;
     const hasCoords = coordsInput && coordsInput.value.trim().length > 0;
     if (!hasAddr && !hasCoords) {
-      if (typeof showToast === "function") showToast("Ingresá tu dirección o tocá el botón azul de GPS.");
+      toast("Ingresá tu dirección o tocá el botón azul de GPS.");
       if (addrInput) addrInput.focus();
       return;
     }
@@ -2296,11 +2296,12 @@ function goToPaymentStepModal() {
   if (delModal) {
     delModal.classList.add("hidden");
     delModal.style.setProperty("display", "none", "important");
-}
-if (payModal) {
-  payModal.classList.remove("hidden");
-  payModal.style.setProperty("display", "flex", "important");
-  payModal.style.setProperty("z-index", "125", "important");
+  }
+  if (payModal) {
+    payModal.classList.remove("hidden");
+    payModal.style.setProperty("display", "flex", "important");
+    payModal.style.setProperty("z-index", "125", "important");
+  }
 }
 
 function backToDeliveryStepModal() {
@@ -2318,7 +2319,10 @@ function backToDeliveryStepModal() {
 }
 
 document.addEventListener("submit", function (e) {
-  if (e.target && e.target.closest && (e.target.closest("#mobile-cart-modal") || e.target.closest(".cart-card"))) {
+  const form = e.target;
+  if (!form || !form.closest) return;
+  if (form.id === "cart-step-3") return;
+  if (form.closest("#mobile-cart-modal") || form.closest(".cart-card")) {
     e.preventDefault();
     e.stopPropagation();
     if (typeof openDeliveryStepModal === "function") {
