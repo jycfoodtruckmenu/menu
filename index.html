@@ -1029,6 +1029,42 @@ function getTotals() {
     modal.classList.add("hidden");
   }
 
+function goToCartStep2() {
+    const nameEl = document.getElementById("cust-name");
+    const phoneEl = document.getElementById("cust-phone");
+    const name = nameEl ? nameEl.value.trim() : "";
+    const phone = phoneEl ? phoneEl.value.trim() : "";
+    if (!name || !phone) {
+      if (typeof showToast === "function") showToast("Completá tu nombre y teléfono para continuar.");
+      else alert("Completá tu nombre y teléfono para continuar.");
+      if (!name && nameEl) nameEl.focus();
+      else if (phoneEl) phoneEl.focus();
+      return;
+    }
+    const step2 = document.getElementById("cart-step-2");
+    const btnStep2 = document.getElementById("btn-to-step-2");
+    if (step2) step2.classList.remove("hidden");
+    if (btnStep2) btnStep2.classList.add("hidden");
+  }
+
+  function selectDeliveryStep(mode) {
+    setDeliveryMode(mode);
+    const addrGroup = document.getElementById("addr-group");
+    const pickupBox = document.getElementById("pickup-location-box");
+    const addrInput = document.getElementById("cust-address");
+    const step3 = document.getElementById("cart-step-3");
+    if (mode === "delivery") {
+      if (addrGroup) addrGroup.classList.remove("hidden");
+      if (pickupBox) pickupBox.classList.add("hidden");
+      if (addrInput) addrInput.required = true;
+    } else {
+      if (addrGroup) addrGroup.classList.add("hidden");
+      if (pickupBox) pickupBox.classList.remove("hidden");
+      if (addrInput) addrInput.required = false;
+    }
+    if (step3) step3.classList.remove("hidden");
+  }
+
   function setDeliveryMode(m) {
     state.mode = m;
     document.getElementById("mode-delivery").classList.toggle("active", m === "delivery");
@@ -1036,14 +1072,6 @@ function getTotals() {
     document.getElementById("addr-group").classList.toggle("hidden", m !== "delivery");
     document.getElementById("cust-address").required = m === "delivery";
     renderCart();
-  }
-
-  function setPayMethod(p) {
-    state.pay = p;
-    ["cash", "transfer", "mixed"].forEach(x => {
-      document.getElementById(`pay-${x}`).classList.toggle("active", x === p);
-      document.getElementById(`box-${x}`).classList.toggle("hidden", x !== p);
-    });
   }
 
   function updateCashPreview() {
