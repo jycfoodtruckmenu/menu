@@ -2317,20 +2317,6 @@ function backToDeliveryStepModal() {
     delModal.style.setProperty("z-index", "120", "important");
   }
 }
-
-document.addEventListener("submit", function (e) {
-  const form = e.target;
-  if (!form || !form.closest) return;
-  if (form.id === "cart-step-3") return;
-  if (form.closest("#mobile-cart-modal") || form.closest(".cart-card")) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (typeof openDeliveryStepModal === "function") {
-      openDeliveryStepModal();
-    }
-  }
-}, true);
-
 function goBackToCartFromDelivery() {
   const delModal = document.getElementById("delivery-step-modal");
   const payModal = document.getElementById("payment-step-modal");
@@ -2380,35 +2366,6 @@ if (document.readyState === "loading") {
 } else {
   injectBackButtons();
 }
-
-(function () {
-  const origOpenDeliveryStepModal = window.openDeliveryStepModal;
-  window.openDeliveryStepModal = function () {
-    if (typeof origOpenDeliveryStepModal === "function") {
-      origOpenDeliveryStepModal();
-    }
-    if (!state || !Array.isArray(state.cart) || state.cart.length === 0) return;
-
-    const nameInputs = Array.from(document.querySelectorAll("#cust-name"));
-    const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
-    const nameVal = (nameInputs.find(el => el.value && el.value.trim()) || {}).value || "";
-    const phoneVal = (phoneInputs.find(el => el.value && el.value.trim()) || {}).value || "";
-    if (!nameVal.trim() || !phoneVal.trim()) return;
-
-const mobModal = document.getElementById("mobile-cart-modal");
-    if (mobModal) {
-      mobModal.classList.add("hidden");
-      mobModal.style.setProperty("display", "none", "important");
-    }
-
-    const delModal = document.getElementById("delivery-step-modal");
-    if (delModal) {
-      delModal.classList.remove("hidden");
-      delModal.style.setProperty("display", "flex", "important");
-      delModal.style.setProperty("z-index", "120", "important");
-    }
-  };
-})();
   </script>
 </body>
 </html>
