@@ -2332,6 +2332,34 @@ function openMobileCart() {
   } else {
     injectBackButtons();
   }
+    (function () {
+    const origOpenDeliveryStepModal = window.openDeliveryStepModal;
+    window.openDeliveryStepModal = function () {
+      if (typeof origOpenDeliveryStepModal === "function") {
+        origOpenDeliveryStepModal();
+      }
+      if (!state || !Array.isArray(state.cart) || state.cart.length === 0) return;
+
+      const nameInputs = Array.from(document.querySelectorAll("#cust-name"));
+      const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
+      const nameVal = (nameInputs.find(el => el.value && el.value.trim()) || {}).value || "";
+      const phoneVal = (phoneInputs.find(el => el.value && el.value.trim()) || {}).value || "";
+      if (!nameVal.trim() || !phoneVal.trim()) return;
+
+      const mobModal = document.getElementById("mobile-cart-modal");
+      if (mobModal) {
+        mobModal.classList.add("hidden");
+        mobModal.style.setProperty("display", "none", "important");
+      }
+
+      const delModal = document.getElementById("delivery-step-modal");
+      if (delModal) {
+        delModal.classList.remove("hidden");
+        delModal.style.setProperty("display", "flex", "important");
+        delModal.style.setProperty("z-index", "120", "important");
+      }
+    };
+  })();
   </script>
 </body>
 </html>
