@@ -156,6 +156,7 @@
     body.client-only [data-staff-only="true"] {
       display: none !important;
    }
+    body:not(.staff-logged-in) .nav-roles { display: none !important; }
     @media (max-width: 640px) {
       .grid-2 { grid-template-columns: 1fr; }
       .admin-item { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -221,7 +222,7 @@
           <p>Menú Digital • Delivery</p>
         </div>
       </div>
-   <nav class="nav-roles staff-only" data-staff-only="true">
+ <nav class="nav-roles">
         <button id="tab-client" class="nav-btn active staff-only" data-staff-only="true" onclick="switchRole('client')">Menú Cliente</button>
         <button id="tab-truck" class="nav-btn staff-only" data-staff-only="true" onclick="requestRoleAccess('truck')">Panel Dueño</button>
         <button id="tab-delivery" class="nav-btn staff-only" data-staff-only="true" onclick="requestRoleAccess('delivery')">App Delivery</button>
