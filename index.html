@@ -1934,11 +1934,25 @@ function renderClientStatus() {
 const targetOrder = findTrackedOrder();
   if (targetOrder && targetOrder.status === "entregado") {
     try { localStorage.removeItem("jc_last_order_id"); } catch {}
-    box.innerHTML = "";
-    box.classList.add("hidden");
-    box.style.display = "none";
     window._lastTrackedStatus = null;
     if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
+
+    const orderCode = getOrderCode(targetOrder);
+    const closedNotice = `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.</div>`;
+
+    box.classList.remove("hidden");
+    box.style.display = "block";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:15px;color:#fff;">Pedido ${orderCode}</strong>
+          <span style="font-size:12px;color:#9ca3af;">· ${targetOrder.name}</span>
+        </div>
+        <span style="font-size:12px;font-weight:800;color:#34d399;">${getStatusLabel(targetOrder.status, targetOrder)}</span>
+      </div>
+      ${renderStepsBar(targetOrder.status, targetOrder)}
+      ${closedNotice}
+    `;
     return;
   }
 
@@ -1956,7 +1970,6 @@ const targetOrder = findTrackedOrder();
     box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>${gpsHtml}`;
     return;
   }
-
   const orderCode = getOrderCode(targetOrder);
   const isDelivered = targetOrder.status === "entregado";
   const pickupMapHtml = typeof renderPickupMapBox === "function" ? renderPickupMapBox(targetOrder) : "";
@@ -2378,18 +2391,20 @@ if (document.readyState === "loading") {
     const phoneVal = (phoneInputs.find(el => el.value && el.value.trim()) || {}).value || "";
     if (!nameVal.trim() || !phoneVal.trim()) return;
 
-    const mobModal = document.getElementById("mobile-cart-modal");
+const mobModal = document.getElementById("mobile-cart-modal");
     if (mobModal) {
       mobModal.classList.add("hidden");
       mobModal.style.setProperty("display", "none", "important");
-    }const delModal = document.getElementById("delivery-step-modal");
-      if (delModal) {
-        delModal.classList.remove("hidden");
-        delModal.style.setProperty("display", "flex", "important");
-        delModal.style.setProperty("z-index", "120", "important");
-      }
-    };
-  })();
+    }
+
+    const delModal = document.getElementById("delivery-step-modal");
+    if (delModal) {
+      delModal.classList.remove("hidden");
+      delModal.style.setProperty("display", "flex", "important");
+      delModal.style.setProperty("z-index", "120", "important");
+    }
+  };
+})();
   </script>
 </body>
 </html>
