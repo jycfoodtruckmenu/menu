@@ -2134,34 +2134,38 @@ function setPayMethod(p) {
     });
   }
 
-  function openDeliveryStepModal() {
+function openDeliveryStepModal() {
     if (!state.cart || state.cart.length === 0) {
       if (typeof showToast === "function") showToast("Agregá al menos un producto al pedido.");
       return;
     }
-    const nameEl = document.getElementById("cust-name");
-    const phoneEl = document.getElementById("cust-phone");
-    const name = nameEl ? nameEl.value.trim() : "";
-    const phone = phoneEl ? phoneEl.value.trim() : "";
+    const nameInputs = document.querySelectorAll("#cust-name");
+    const phoneInputs = document.querySelectorAll("#cust-phone");
+    const notesInputs = document.querySelectorAll("#cust-notes");
+    
+    let name = "", phone = "", notes = "";
+    nameInputs.forEach(el => { if (el.value.trim()) name = el.value.trim(); });
+    phoneInputs.forEach(el => { if (el.value.trim()) phone = el.value.trim(); });
+    notesInputs.forEach(el => { if (el.value.trim()) notes = el.value.trim(); });
+
     if (!name || !phone) {
       if (typeof showToast === "function") showToast("Completá tu nombre y teléfono para continuar.");
-      if (!name && nameEl) nameEl.focus();
-      else if (phoneEl) phoneEl.focus();
       return;
     }
+
+    nameInputs.forEach(el => { el.value = name; });
+    phoneInputs.forEach(el => { el.value = phone; });
+    notesInputs.forEach(el => { el.value = notes; });
+
     const mobModal = document.getElementById("mobile-cart-modal");
     if (mobModal) mobModal.classList.add("hidden");
     const delModal = document.getElementById("delivery-step-modal");
     if (delModal) delModal.classList.remove("hidden");
   }
 
-function closeDeliveryStepModal() {
+  function closeDeliveryStepModal() {
     const delModal = document.getElementById("delivery-step-modal");
     if (delModal) delModal.classList.add("hidden");
-    if (window.innerWidth <= 920) {
-      const mobModal = document.getElementById("mobile-cart-modal");
-      if (mobModal) mobModal.classList.remove("hidden");
-    }
   }
 
   function chooseDeliveryInModal(mode) {
@@ -2180,7 +2184,7 @@ function closeDeliveryStepModal() {
       if (addrInput) addrInput.required = false;
       if (pickupBox) {
         if (typeof renderPickupMapBox === "function") {
-          pickupBox.innerHTML = renderPickupMapBox();
+          pickupBox.innerHTML = renderPickupMapBox({ mode: "pickup" });
         } else {
           pickupBox.innerHTML = `
             <p style="color:#fde047;font-weight:800;margin-bottom:6px;">📍 Retiro en el Local · Food Truck J & C</p>
