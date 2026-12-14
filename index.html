@@ -864,7 +864,7 @@ function chooseHamburpizzaTopping(topping) {
     toast(`Agregado: ${label}`);
   }
 
-  function addProd(id) {
+function addProd(id) {
     reproducirSonidoCarrito();
     const p = state.products.find(x => x.id === id);
     if (!p || p.available === false) return;
@@ -881,11 +881,11 @@ function chooseHamburpizzaTopping(topping) {
           <h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">ELEGÍ LA COBERTURA</h3>
           <p style="font-size:15px;color:#f5f5f5;margin-bottom:16px;"><strong>${p.name}</strong></p>
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Muzzarella')" style="padding:13px;font-size:15px;font-weight:800;">MUZZARELLA</button>
-            <button type="button" class="btn-gold" onclick="chooseHamburpizzaTopping('Especial con morrones (como en la foto)')" style="padding:13px;font-size:15px;font-weight:900;">ESPECIAL CON MORRONES (COMO EN LA FOTO)</button>
-            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Napolitana')" style="padding:13px;font-size:15px;font-weight:800;">NAPOLITANA</button>
-            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Fugazzeta')" style="padding:13px;font-size:15px;font-weight:800;">FUGAZZETA</button>
-            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Calabresa')" style="padding:13px;font-size:15px;font-weight:800;">CALABRESA</button>
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Muzzarella')" style="padding:13px;font-size:15px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">MUZZARELLA</button>
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Especial con morrones (como en la foto)')" style="padding:13px;font-size:15px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">ESPECIAL CON MORRONES (COMO EN LA FOTO)</button>
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Napolitana')" style="padding:13px;font-size:15px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">NAPOLITANA</button>
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Fugazzeta')" style="padding:13px;font-size:15px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">FUGAZZETA</button>
+            <button type="button" class="btn-dark" onclick="chooseHamburpizzaTopping('Calabresa')" style="padding:13px;font-size:15px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">CALABRESA</button>
           </div>
         </div>
       `;
@@ -904,8 +904,28 @@ function chooseHamburpizzaTopping(topping) {
           <h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">¿CÓMO LA QUERÉS?</h3>
           <p style="font-size:15px;color:#f5f5f5;margin-bottom:16px;"><strong>${p.name}</strong></p>
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <button type="button" class="btn-dark" onclick="chooseGarlicOption(false)" style="padding:14px;font-size:16px;font-weight:800;">SIN AJO</button>
-            <button type="button" class="btn-gold" onclick="chooseGarlicOption(true)" style="padding:14px;font-size:16px;font-weight:900;">CON AJO</button>
+            <button type="button" class="btn-dark" onclick="chooseGarlicOption(false)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">SIN AJO</button>
+            <button type="button" class="btn-dark" onclick="chooseGarlicOption(true)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">CON AJO</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      return;
+    }
+    if (p.cat === "Pollo al Spiedo" && !optVal) {
+      const existing = document.getElementById("pollo-choice-modal");
+      if (existing) existing.remove();
+      const modal = document.createElement("div");
+      modal.id = "pollo-choice-modal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="modal-card" style="max-width:380px;text-align:center;">
+          <h3 style="color:#facc15;font-size:20px;font-weight:900;margin-bottom:8px;">¿CON QUÉ LO QUERÉS?</h3>
+          <p style="font-size:15px;color:#f5f5f5;margin-bottom:16px;"><strong>${p.name}</strong></p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="btn-dark" onclick="document.getElementById('pollo-choice-modal').remove();finalizeAddProd('${id}','Con Chimichurri',false)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">CHIMICHURRI</button>
+            <button type="button" class="btn-dark" onclick="document.getElementById('pollo-choice-modal').remove();finalizeAddProd('${id}','Con Limón',false)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">LIMÓN</button>
+            <button type="button" class="btn-dark" onclick="document.getElementById('pollo-choice-modal').remove();finalizeAddProd('${id}','Con Chimichurri y Limón',false)" style="padding:14px;font-size:16px;font-weight:800;border:1.5px solid #facc15;color:#fde047;">LOS 2 (CHIMI Y LIMÓN)</button>
           </div>
         </div>
       `;
