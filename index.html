@@ -2111,6 +2111,17 @@ if (typeof renderMenu === "function") renderMenu();
 if (typeof renderCart === "function") renderCart();
 if (typeof renderOrdersPanels === "function") renderOrdersPanels();
 renderClientStatus();
-</script>
+function setPayMethod(p) {
+    state.pay = p;
+    ["cash", "transfer", "mixed"].forEach(x => {
+      document.querySelectorAll(`#pay-${x}`).forEach(btn => {
+        btn.classList.toggle("active", x === p);
+      });
+      document.querySelectorAll(`#box-${x}`).forEach(box => {
+        box.classList.toggle("hidden", x !== p);
+      });
+    });
+  }
+  </script>
 </body>
 </html>
