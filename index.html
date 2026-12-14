@@ -2277,6 +2277,61 @@ function openMobileCart() {
       delModal.style.setProperty("z-index", "95", "important");
     }
   }
+    document.addEventListener("submit", function (e) {
+    if (e.target && e.target.closest && (e.target.closest("#mobile-cart-modal") || e.target.closest(".cart-card"))) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof openDeliveryStepModal === "function") {
+        openDeliveryStepModal();
+      }
+    }
+  }, true);
+
+  function goBackToCartFromDelivery() {
+    const delModal = document.getElementById("delivery-step-modal");
+    const payModal = document.getElementById("payment-step-modal");
+    if (payModal) {
+      payModal.classList.add("hidden");
+      payModal.style.display = "";
+    }
+    if (delModal) {
+      delModal.classList.add("hidden");
+      delModal.style.display = "";
+    }
+    if (window.innerWidth <= 920) {
+      const mobModal = document.getElementById("mobile-cart-modal");
+      if (mobModal) mobModal.classList.remove("hidden");
+    } else if (typeof renderCart === "function") {
+      renderCart();
+    }
+  }
+
+  function injectBackButtons() {
+    const delModal = document.getElementById("delivery-step-modal");
+    if (delModal && !document.getElementById("btn-back-to-cart-modal")) {
+      const card = delModal.querySelector(".modal-card") || delModal;
+      const nextBtn = document.getElementById("btn-next-to-pay");
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.id = "btn-back-to-cart-modal";
+      backBtn.className = "btn-dark";
+      backBtn.textContent = "← Volver al carrito / Agregar más";
+      backBtn.style.cssText = "width:100%;margin-top:8px;padding:10px 12px;border-radius:11px;font-weight:800;";
+      backBtn.addEventListener("click", goBackToCartFromDelivery);
+
+      if (nextBtn && nextBtn.parentNode) {
+        nextBtn.parentNode.insertBefore(backBtn, nextBtn.nextSibling);
+      } else {
+        card.appendChild(backBtn);
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectBackButtons);
+  } else {
+    injectBackButtons();
+  }
   </script>
 </body>
 </html>
