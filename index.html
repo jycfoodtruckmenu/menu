@@ -2122,6 +2122,12 @@ function setPayMethod(p) {
       });
     });
   }
+    (function() {
+    const pickupBox = document.getElementById("pickup-location-box");
+    if (pickupBox && typeof renderPickupMapBox === "function") {
+      pickupBox.innerHTML = renderPickupMapBox();
+    }
+  })();
   </script>
 </body>
 </html>
