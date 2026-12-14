@@ -2152,7 +2152,7 @@ function openMobileCart() {
     }
   }
 
-  function openDeliveryStepModal() {
+ function openDeliveryStepModal() {
     if (!state.cart || state.cart.length === 0) {
       if (typeof showToast === "function") showToast("Agregá al menos un producto al pedido.");
       return;
@@ -2184,13 +2184,22 @@ function openMobileCart() {
     notesInputs.forEach(el => { el.value = notes; });
 
     const mobModal = document.getElementById("mobile-cart-modal");
-    if (mobModal) mobModal.classList.add("hidden");
+    if (mobModal) {
+      mobModal.classList.add("hidden");
+      mobModal.style.setProperty("display", "none", "important");
+    }
+
+    const payModal = document.getElementById("payment-step-modal");
+    if (payModal) {
+      payModal.classList.add("hidden");
+      payModal.style.setProperty("display", "none", "important");
+    }
 
     const delModal = document.getElementById("delivery-step-modal");
     if (delModal) {
       delModal.classList.remove("hidden");
       delModal.style.setProperty("display", "flex", "important");
-      delModal.style.setProperty("z-index", "95", "important");
+      delModal.style.setProperty("z-index", "120", "important");
     }
   }
 
@@ -2198,11 +2207,14 @@ function openMobileCart() {
     const delModal = document.getElementById("delivery-step-modal");
     if (delModal) {
       delModal.classList.add("hidden");
-      delModal.style.display = "";
+      delModal.style.setProperty("display", "none", "important");
     }
     if (window.innerWidth <= 920) {
       const mobModal = document.getElementById("mobile-cart-modal");
-      if (mobModal) mobModal.classList.remove("hidden");
+      if (mobModal) {
+        mobModal.classList.remove("hidden");
+        mobModal.style.setProperty("display", "flex", "important");
+      }
     }
   }
 
@@ -2255,12 +2267,12 @@ function openMobileCart() {
     const payModal = document.getElementById("payment-step-modal");
     if (delModal) {
       delModal.classList.add("hidden");
-      delModal.style.display = "";
+      delModal.style.setProperty("display", "none", "important");
     }
     if (payModal) {
       payModal.classList.remove("hidden");
       payModal.style.setProperty("display", "flex", "important");
-      payModal.style.setProperty("z-index", "96", "important");
+      payModal.style.setProperty("z-index", "125", "important");
     }
   }
 
