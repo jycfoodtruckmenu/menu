@@ -267,7 +267,7 @@
         <div id="cart-list" class="cart-list">
           <p style="font-size:13px;color:#9ca3af;text-align:center;padding:24px 0;">Todavía no agregaste productos.</p>
         </div>
-    <!-- PASO 1: Nombre y Teléfono -->
+<!-- CARRO LIMPIO: Datos básicos + botón para abrir ventanas guiadas -->
         <div id="cart-step-1">
           <div class="totals-box" style="margin-top:0;">
             <div class="tot-row"><span>Subtotal productos:</span><span id="tot-sub">$0</span></div>
@@ -275,80 +275,95 @@
           </div>
           <div class="field"><label>Tu Nombre *</label><input type="text" id="cust-name" class="input" placeholder="Ej: Martín Pérez" /></div>
           <div class="field"><label>Teléfono / WhatsApp *</label><input type="tel" id="cust-phone" class="input" placeholder="Ej: 2996 358652" /></div>
-          <button type="button" id="btn-to-step-2" class="btn-gold" onclick="goToCartStep2()" style="width:100%;padding:12px;font-size:13.5px;border-radius:11px;margin-top:4px;">CONTINUAR →</button>
-        </div>
-
-        <!-- PASO 2: Modalidad de entrega (Envío o Retiro) -->
-        <div id="cart-step-2" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-          <div class="field">
-            <label>¿Cómo recibís tu pedido?</label>
-            <div class="grid-2">
-              <button type="button" id="mode-delivery" class="choice-btn" onclick="selectDeliveryStep('delivery')">Con Envío (+$4.000)</button>
-              <button type="button" id="mode-pickup" class="choice-btn" onclick="selectDeliveryStep('pickup')">Retiro Local (Gratis)</button>
-            </div>
-          </div>
-
-          <div class="field hidden" id="addr-group">
-            <label>Dirección o Referencia de entrega *</label>
-            <input type="text" id="cust-address" class="input" placeholder="Ej: Casa rejas negras, manzana 4, o tocá el botón azul..." />
-            <input type="hidden" id="cust-coords" />
-
-            <button type="button" onclick="usarUbicacionActual()" style="width: 100%; margin-top: 8px; background: #2563EB; color: #fff; border: 1px solid rgba(96, 165, 250, 0.45); padding: 11px 12px; border-radius: 10px; font-weight: 800; font-size: 13.5px; cursor: pointer;">
-              📍 Usar mi ubicación actual (GPS)
-            </button>
-
-            <div id="cliente-mapa-box" style="display: none; margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid #34d399;">
-              <div style="background: #064e3b; color: #a7f3d0; font-size: 12px; padding: 6px 10px; text-align: center; font-weight: 700;">
-                ✅ ¡Ubicación capturada! Así nos aparece tu punto de entrega:
-              </div>
-              <div id="cliente-mapa" style="height: 190px; width: 100%;"></div>
-            </div>
-          </div>
-
-          <div class="sub-box hidden" id="pickup-location-box" style="border-color:rgba(250,204,21,0.45);">
-            <p style="color:#fde047;font-weight:800;margin-bottom:4px;">📍 Retiro en Food Truck J & C</p>
-            <p style="color:#d4d4d8;font-size:12px;margin-bottom:8px;">Mirá nuestra ubicación en Google Maps para ver si te queda cerca:</p>
-            <a href="https://www.google.com/maps/search/?api=1&query=Food+Truck+J%26C+Balsa+Las+Perlas" target="_blank" rel="noopener noreferrer" class="btn-dark" style="display:block;text-align:center;border:1.5px solid #facc15;color:#fde047;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:800;">
-              🗺️ Ver Food Truck J & C en Google Maps
-            </a>
-          </div>
-        </div>
-
-        <!-- PASO 3: Aclaraciones, Forma de Pago y Total Final -->
-        <form id="cart-step-3" class="hidden" onsubmit="submitOrder(event)" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
           <div class="field"><label>Aclaraciones</label><input type="text" id="cust-notes" class="input" placeholder="Ej: Sin cebolla, timbre roto..." /></div>
+          <button type="button" class="btn-gold" onclick="openDeliveryStepModal()" style="width:100%;padding:13px;font-size:14px;border-radius:12px;margin-top:4px;">
+            ELEGIR ENTREGA Y PAGO →
+          </button>
+        </div>
 
-          <div class="field">
-            <label>Forma de Pago *</label>
-            <div class="grid-3">
-              <button type="button" id="pay-cash" class="choice-btn active" onclick="setPayMethod('cash')">Efectivo</button>
-              <button type="button" id="pay-transfer" class="choice-btn" onclick="setPayMethod('transfer')">Transf.</button>
-              <button type="button" id="pay-mixed" class="choice-btn" onclick="setPayMethod('mixed')">Mixto</button>
+        <!-- VENTANA MODAL 1: Entrega o Retiro -->
+        <div id="delivery-step-modal" class="modal-backdrop hidden" style="z-index:75;">
+          <div class="modal-card" style="max-width:440px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <h3 style="color:#facc15;font-weight:900;font-size:17px;">1. ¿CÓMO RECIBÍS TU PEDIDO?</h3>
+              <button type="button" class="btn-dark" onclick="closeDeliveryStepModal()">X</button>
             </div>
-          </div>
-          <div id="box-cash" class="sub-box">
-            <label style="color:#fde047;font-weight:700;display:block;margin-bottom:4px;">¿Con cuánto abonás? (Vuelto)</label>
-            <input type="number" id="cash-bill" class="input" oninput="updateCashPreview()" placeholder="Ej: 50000" />
-            <p id="cash-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Ingresá el monto para calcular el cambio.</p>
-          </div>
-          <div id="box-transfer" class="sub-box hidden">
-            <p style="color:#38bdf8;font-weight:800;">Datos para Transferencia:</p>
-            <p style="margin-top:4px;">Alias: <strong style="color:#fff;">jycpizzas10</strong></p>
-          </div>
-          <div id="box-mixed" class="sub-box hidden">
-            <p style="color:#fbbf24;font-weight:800;margin-bottom:6px;">Pago Mixto (Transf. + Efectivo)</p>
-            <input type="number" id="mix-transfer" class="input" oninput="updateMixedPreview()" placeholder="Monto transferencia (Ej: 15000)" style="margin-bottom:6px;" />
-            <input type="number" id="mix-cash" class="input" oninput="updateMixedPreview()" placeholder="Billete efectivo (Ej: 20000)" />
-            <p id="mix-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Indicá cuánto transferís para calcular el resto.</p>
-          </div>
 
-          <div class="totals-box">
-            <div class="tot-row"><span>Envío:</span><span id="tot-ship" style="color:#facc15;font-weight:700;">$0</span></div>
-            <div class="tot-final"><span>TOTAL A PAGAR:</span><span id="tot-final">$0</span></div>
-          </div>
+            <div class="grid-2" style="margin-bottom:12px;">
+              <button type="button" id="mode-delivery" class="choice-btn" onclick="chooseDeliveryInModal('delivery')" style="padding:12px 8px;font-size:13px;">🛵 Con Envío (+$4.000)</button>
+              <button type="button" id="mode-pickup" class="choice-btn" onclick="chooseDeliveryInModal('pickup')" style="padding:12px 8px;font-size:13px;">🏪 Retiro Local (Gratis)</button>
+            </div>
 
-          <button type="submit" class="btn-gold" style="width:100%;padding:13px;font-size:14px;border-radius:12px;">CONFIRMAR Y ENVIAR PEDIDO</button>
-        </form>
+            <div class="field hidden" id="addr-group">
+              <label>Dirección o Referencia de entrega *</label>
+              <input type="text" id="cust-address" class="input" placeholder="Ej: Casa rejas negras, manzana 4, o tocá el botón azul..." />
+              <input type="hidden" id="cust-coords" />
+              <button type="button" onclick="usarUbicacionActual()" style="width:100%;margin-top:8px;background:#2563EB;color:#fff;border:1px solid rgba(96,165,250,0.45);padding:11px 12px;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;">
+                📍 Usar mi ubicación actual (GPS)
+              </button>
+              <div id="cliente-mapa-box" style="display:none;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid #34d399;">
+                <div style="background:#064e3b;color:#a7f3d0;font-size:12px;padding:6px 10px;text-align:center;font-weight:700;">
+                  ✅ ¡Ubicación capturada! Así nos aparece tu punto de entrega:
+                </div>
+                <div id="cliente-mapa" style="height:190px;width:100%;"></div>
+              </div>
+            </div>
+
+            <div class="sub-box hidden" id="pickup-location-box" style="border-color:rgba(250,204,21,0.45);"></div>
+
+            <button type="button" id="btn-next-to-pay" class="btn-gold hidden" onclick="goToPaymentStepModal()" style="width:100%;padding:13px;font-size:14px;border-radius:12px;margin-top:6px;">
+              CONTINUAR AL PAGO →
+            </button>
+          </div>
+        </div>
+
+        <!-- VENTANA MODAL 2: Forma de Pago y Confirmación -->
+        <div id="payment-step-modal" class="modal-backdrop hidden" style="z-index:76;">
+          <div class="modal-card" style="max-width:440px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <h3 style="color:#facc15;font-weight:900;font-size:17px;">2. ¿CÓMO VAS A PAGAR?</h3>
+              <button type="button" class="btn-dark" onclick="backToDeliveryStepModal()">← Volver</button>
+            </div>
+
+            <div class="totals-box" style="margin-top:0;margin-bottom:12px;">
+              <div class="tot-row"><span>Envío:</span><span id="tot-ship" style="color:#facc15;font-weight:700;">$0</span></div>
+              <div class="tot-final"><span>TOTAL A PAGAR:</span><span id="tot-final">$0</span></div>
+            </div>
+
+            <form id="cart-step-3" onsubmit="submitOrder(event)">
+              <div class="field">
+                <label>Elegí una opción *</label>
+                <div class="grid-3">
+                  <button type="button" id="pay-cash" class="choice-btn active" onclick="setPayMethod('cash')">💵 Efectivo</button>
+                  <button type="button" id="pay-transfer" class="choice-btn" onclick="setPayMethod('transfer')">📲 Transf.</button>
+                  <button type="button" id="pay-mixed" class="choice-btn" onclick="setPayMethod('mixed')">🔀 Mixto</button>
+                </div>
+              </div>
+
+              <div id="box-cash" class="sub-box">
+                <label style="color:#fde047;font-weight:700;display:block;margin-bottom:4px;">¿Con cuánto abonás? (Vuelto)</label>
+                <input type="number" id="cash-bill" class="input" oninput="updateCashPreview()" placeholder="Ej: 50000" />
+                <p id="cash-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Ingresá el monto para calcular el cambio.</p>
+              </div>
+
+              <div id="box-transfer" class="sub-box hidden">
+                <p style="color:#38bdf8;font-weight:800;">Datos para Transferencia:</p>
+                <p style="margin-top:4px;">Alias: <strong style="color:#fff;">jycpizzas10</strong></p>
+              </div>
+
+              <div id="box-mixed" class="sub-box hidden">
+                <p style="color:#fbbf24;font-weight:800;margin-bottom:6px;">Pago Mixto (Transf. + Efectivo)</p>
+                <input type="number" id="mix-transfer" class="input" oninput="updateMixedPreview()" placeholder="Monto transferencia (Ej: 15000)" style="margin-bottom:6px;" />
+                <input type="number" id="mix-cash" class="input" oninput="updateMixedPreview()" placeholder="Billete efectivo (Ej: 20000)" />
+                <p id="mix-msg" style="margin-top:6px;color:#34d399;font-weight:700;">Indicá cuánto transferís para calcular el resto.</p>
+              </div>
+
+              <button type="submit" class="btn-gold" style="width:100%;padding:13px;font-size:14px;border-radius:12px;margin-top:4px;">
+                CONFIRMAR Y ENVIAR PEDIDO
+              </button>
+            </form>
+          </div>
+        </div>
       </aside>
     </div>
     <div id="mobile-cart-bar" class="mobile-cart-bar hidden">
@@ -2114,20 +2129,94 @@ renderClientStatus();
 function setPayMethod(p) {
     state.pay = p;
     ["cash", "transfer", "mixed"].forEach(x => {
-      document.querySelectorAll(`#pay-${x}`).forEach(btn => {
-        btn.classList.toggle("active", x === p);
-      });
-      document.querySelectorAll(`#box-${x}`).forEach(box => {
-        box.classList.toggle("hidden", x !== p);
-      });
+      document.querySelectorAll(`#pay-${x}`).forEach(btn => btn.classList.toggle("active", x === p));
+      document.querySelectorAll(`#box-${x}`).forEach(box => box.classList.toggle("hidden", x !== p));
     });
   }
-    (function() {
-    const pickupBox = document.getElementById("pickup-location-box");
-    if (pickupBox && typeof renderPickupMapBox === "function") {
-      pickupBox.innerHTML = renderPickupMapBox();
+
+  function openDeliveryStepModal() {
+    if (!state.cart || state.cart.length === 0) {
+      if (typeof showToast === "function") showToast("Agregá al menos un producto al pedido.");
+      return;
     }
-  })();
+    const nameEl = document.getElementById("cust-name");
+    const phoneEl = document.getElementById("cust-phone");
+    const name = nameEl ? nameEl.value.trim() : "";
+    const phone = phoneEl ? phoneEl.value.trim() : "";
+    if (!name || !phone) {
+      if (typeof showToast === "function") showToast("Completá tu nombre y teléfono para continuar.");
+      if (!name && nameEl) nameEl.focus();
+      else if (phoneEl) phoneEl.focus();
+      return;
+    }
+    const mobModal = document.getElementById("mobile-cart-modal");
+    if (mobModal) mobModal.classList.add("hidden");
+    const delModal = document.getElementById("delivery-step-modal");
+    if (delModal) delModal.classList.remove("hidden");
+  }
+
+  function closeDeliveryStepModal() {
+    const delModal = document.getElementById("delivery-step-modal");
+    if (delModal) delModal.classList.add("hidden");
+    if (window.innerWidth <= 920) {
+      const mobModal = document.getElementById("mobile-cart-modal");
+      if (mobModal) mobModal.classList.remove("hidden");
+    }
+  }
+
+  function chooseDeliveryInModal(mode) {
+    setDeliveryMode(mode);
+    const addrGroup = document.getElementById("addr-group");
+    const pickupBox = document.getElementById("pickup-location-box");
+    const addrInput = document.getElementById("cust-address");
+    const nextBtn = document.getElementById("btn-next-to-pay");
+
+    if (mode === "delivery") {
+      if (addrGroup) addrGroup.classList.remove("hidden");
+      if (pickupBox) pickupBox.classList.add("hidden");
+      if (addrInput) addrInput.required = true;
+    } else {
+      if (addrGroup) addrGroup.classList.add("hidden");
+      if (addrInput) addrInput.required = false;
+      if (pickupBox) {
+        if (typeof renderPickupMapBox === "function") {
+          pickupBox.innerHTML = renderPickupMapBox();
+        } else {
+          pickupBox.innerHTML = `
+            <p style="color:#fde047;font-weight:800;margin-bottom:6px;">📍 Retiro en el Local · Food Truck J & C</p>
+            <div style="border-radius:10px;overflow:hidden;border:1px solid rgba(250,204,21,0.35);margin-bottom:8px;">
+              <iframe src="https://maps.google.com/maps?q=-38.9721,-68.0176&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="165" style="border:0;display:block;" loading="lazy"></iframe>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=-38.9721,-68.0176" target="_blank" rel="noopener noreferrer" class="btn-dark" style="display:block;text-align:center;border:1.5px solid #facc15;color:#fde047;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:800;">🗺️ Abrir en Google Maps</a>`;
+        }
+        pickupBox.classList.remove("hidden");
+      }
+    }
+    if (nextBtn) nextBtn.classList.remove("hidden");
+  }
+
+  function goToPaymentStepModal() {
+    if (state.mode === "delivery") {
+      const addrInput = document.getElementById("cust-address");
+      const coordsInput = document.getElementById("cust-coords");
+      const hasAddr = addrInput && addrInput.value.trim().length > 0;
+      const hasCoords = coordsInput && coordsInput.value.trim().length > 0;
+      if (!hasAddr && !hasCoords) {
+        if (typeof showToast === "function") showToast("Ingresá tu dirección o tocá el botón azul de GPS.");
+        if (addrInput) addrInput.focus();
+        return;
+      }
+    }
+    if (typeof renderCart === "function") renderCart();
+    setPayMethod(state.pay || "cash");
+    document.getElementById("delivery-step-modal").classList.add("hidden");
+    document.getElementById("payment-step-modal").classList.remove("hidden");
+  }
+
+  function backToDeliveryStepModal() {
+    document.getElementById("payment-step-modal").classList.add("hidden");
+    document.getElementById("delivery-step-modal").classList.remove("hidden");
+  }
   </script>
 </body>
 </html>
