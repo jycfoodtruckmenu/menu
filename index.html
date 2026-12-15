@@ -1385,18 +1385,22 @@ function goToCartStep2() {
     if (typeof renderOrdersPanels === "function") renderOrdersPanels();
     if (typeof renderClientStatus === "function") renderClientStatus();
 
-    const modal = document.getElementById("mobile-cart-modal");
-    const body = document.getElementById("mobile-cart-body");
-    const isMobileView = window.matchMedia && window.matchMedia("(max-width: 920px)").matches;
+  ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
+        const m = document.getElementById(id);
+        if (m) {
+          m.classList.add("hidden");
+          m.style.setProperty("display", "none", "important");
+        }
+      });
 
-    if (isMobileView && modal && body) {
-      clientModalTrackingOrderId = nuevoPedido.id;
-      modal.classList.remove("hidden");
-      body.innerHTML = renderOrderTrackerCard(nuevoPedido);
-    } else if (orderTrackerBox) {
-      orderTrackerBox.style.scrollMarginTop = "84px";
-      orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+      if (orderTrackerBox) {
+        orderTrackerBox.classList.remove("hidden");
+        orderTrackerBox.style.display = "block";
+        orderTrackerBox.style.scrollMarginTop = "84px";
+        setTimeout(() => {
+          orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 100);
+      }
 
     toast("¡Pedido enviado al panel del local!");
   }
@@ -2374,25 +2378,6 @@ if (document.readyState === "loading") {
 } else {
   injectBackButtons();
 }
-// Cierra modales y lleva al seguimiento al confirmar
-document.addEventListener("submit", (e) => {
-  if (e.target && e.target.id === "cart-step-3") {
-    setTimeout(() => {
-      ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
-        const m = document.getElementById(id);
-        if (m) {
-          m.classList.add("hidden");
-          m.style.setProperty("display", "none", "important");
-        }
-      });
-      if (typeof renderClientStatus === "function") renderClientStatus();
-      const tracker = document.getElementById("client-order-tracker");
-      if (tracker) {
-        tracker.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    }, 400);
-  }
-});
   </script>
 </body>
 </html>
