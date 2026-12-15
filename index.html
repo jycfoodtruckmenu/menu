@@ -1464,11 +1464,65 @@ function submitOrder(e) {
     renderAdmin();
   }
 
+ function resetAllSoldCounts() {
+    if (!confirm("¿Seguro que querés poner en 0 todos los contadores de vendidos (pizzas de prueba, etc.)?")) return;
+    state.products.forEach(p => { p.soldCount = 0; });
+    saveState();
+    renderAdmin();
+    toast("Contadores de vendidos reiniciados a 0");
+  }
+
+  function clearTestLedger() {
+    if (!confirm("¿Borrar todos los movimientos actuales del libro contable (ventas/gastos de prueba)?")) return;
+    state.ledger = [];
+    saveState();
+    renderLedger();
+    toast("Libro contable limpiado");
+  }
+
+  function toggleFreeShippingPromo() {
+    const isFree = /env[ií]o\s*gratis/i.test(state.promoTxt || "");
+    if (isFree) {
+      state.promoTxt = "";
+      toast("Oferta de Envío Gratis desactivada");
+    } else {
+      state.promoTxt = "🛵 ¡ENVÍO GRATIS en tu pedido!";
+      toast("¡Oferta de Envío Gratis activada!");
+    }
+    const promoInput = document.getElementById("cfg-promo");
+    if (promoInput) promoInput.value = state.promoTxt;
+    saveState();
+    if (typeof renderPromo === "function") renderPromo();
+    renderAdmin();
+  }
+
   function renderAdmin() {
     document.getElementById("cfg-disc").value = state.discPct || 0;
     document.getElementById("cfg-promo").value = state.promoTxt || "";
+
+    const promoInput = document.getElementById("cfg-promo");
+    if (promoInput && promoInput.parentElement && !document.getElementById("btn-free-ship-toggle")) {
+      const btnFree = document.createElement("button");
+      btnFree.id = "btn-free-ship-toggle";
+      btnFree.type = "button";
+      btnFree.onclick = toggleFreeShippingPromo;
+      btnFree.style.cssText = "margin-top:8px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;width:100%;";
+      promoInput.parentElement.appendChild(btnFree);
+    }
+    const btnFreeEl = document.getElementById("btn-free-ship-toggle");
+    if (btnFreeEl) {
+      const isFree = /env[ií]o\s*gratis/i.test(state.promoTxt || "");
+      btnFreeEl.textContent = isFree ? "✅ Envío Gratis ACTIVO (clic para quitar)" : "🛵 Activar Oferta: Envío Gratis";
+      btnFreeEl.style.background = isFree ? "#065f46" : "#0c4a6e";
+      btnFreeEl.style.borderColor = isFree ? "#10b981" : "#38bdf8";
+    }
+
     const sold = state.products.filter(p => p.soldCount > 0).length;
-    document.getElementById("admin-sales-info").textContent = `Vendidos: ${sold} • Sin ventas: ${state.products.length - sold}`;
+    const salesInfoEl = document.getElementById("admin-sales-info");
+    if (salesInfoEl) {
+      salesInfoEl.innerHTML = `Vendidos: ${sold} • Sin ventas: ${state.products.length - sold} <button type="button" onclick="resetAllSoldCounts()" style="margin-left:8px;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🧹 Reiniciar vendidos a 0</button>`;
+    }
+
     document.getElementById("admin-products").innerHTML = state.products.map(p => `
       <div class="admin-item">
         <div style="min-width:0;">
@@ -1484,13 +1538,60 @@ function submitOrder(e) {
     renderLedger();
   }
 
+  function addLossTabPrompt() {
+    const name = prompt("Nombre de la nueva pestaña de gastos/pérdidas (ej: Mercadería, Gas, Packaging, Sueldos):");
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    state.lossTabs = Array.isArray(state.lossTabs) && state.lossTabs.length ? state.lossTabs : ["Mercadería", "Servicios", "Varios"];
+    if (!state.lossTabs.includes(clean)) {
+      state.lossTabs.push(clean);
+    }
+    state.activeLossTab = clean;
+    saveState();
+    renderLedger();
+    toast(`Pestaña "${clean}" agregada`);
+  }
+
+  function setLedgerPeriod(period) {
+    state.ledgerPeriod = period;
+    renderLedger();
+  }
+
+  function setActiveLossTab(tab) {
+    state.activeLossTab = tab;
+    const catSel = document.getElementById("led-cat");
+    if (catSel && tab !== "TODAS") catSel.value = tab;
+    renderLedger();
+  }
+
+  function deleteLedgerItem(id) {
+    if (!confirm("¿Borrar este movimiento del libro contable?")) return;
+    state.ledger = (state.ledger || []).filter(x => String(x.id) !== String(id));
+    saveState();
+    renderLedger();
+    toast("Movimiento eliminado");
+  }
+
   function addLedger(e) {
-e.preventDefault();
+    e.preventDefault();
     const type = document.getElementById("led-type").value;
     const desc = document.getElementById("led-desc").value.trim();
     const amt = Math.max(0, Number(document.getElementById("led-amt").value || 0));
+    const catEl = document.getElementById("led-cat");
+    const category = type === "loss" ? (catEl ? catEl.value : (state.activeLossTab && state.activeLossTab !== "TODAS" ? state.activeLossTab : "Mercadería")) : "Ventas";
     if (!desc || !amt) return;
-    state.ledger.unshift({ id: Date.now(), type, desc, amt, time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) });
+    const now = new Date();
+    const isoDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    state.ledger.unshift({
+      id: Date.now(),
+      type,
+      category,
+      desc,
+      amt,
+      date: isoDate,
+      createdAt: now.getTime(),
+      time: now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+    });
     document.getElementById("led-desc").value = "";
     document.getElementById("led-amt").value = "";
     saveState();
@@ -1498,21 +1599,150 @@ e.preventDefault();
     toast("Movimiento cargado");
   }
 
-  function renderLedger() {
-    const sales = state.ledger.filter(x => x.type === "sale").reduce((a, b) => a + b.amt, 0);
-    const loss = state.ledger.filter(x => x.type === "loss").reduce((a, b) => a + b.amt, 0);
+function renderLedger() {
+    state.lossTabs = Array.isArray(state.lossTabs) && state.lossTabs.length ? state.lossTabs : ["Mercadería", "Servicios", "Varios"];
+    state.activeLossTab = state.activeLossTab || "TODAS";
+    state.ledgerPeriod = state.ledgerPeriod || "all";
+
+    const typeSel = document.getElementById("led-type");
+    if (typeSel && typeSel.parentElement) {
+      let catSel = document.getElementById("led-cat");
+      if (!catSel) {
+        catSel = document.createElement("select");
+        catSel.id = "led-cat";
+        catSel.className = "input";
+        catSel.style.cssText = "width:auto;min-width:130px;font-size:12px;";
+        typeSel.insertAdjacentElement("afterend", catSel);
+      }
+      catSel.innerHTML = state.lossTabs.map(t => `<option value="${t}">${t}</option>`).join("");
+      if (state.activeLossTab !== "TODAS" && state.lossTabs.includes(state.activeLossTab)) {
+        catSel.value = state.activeLossTab;
+      }
+      catSel.style.display = typeSel.value === "loss" ? "inline-block" : "none";
+      typeSel.onchange = () => {
+        catSel.style.display = typeSel.value === "loss" ? "inline-block" : "none";
+      };
+    }
+
+    const box = document.getElementById("ledger-list");
+    if (!box) return;
+
+    let ctrlPanel = document.getElementById("ledger-advanced-controls");
+    if (!ctrlPanel) {
+      ctrlPanel = document.createElement("div");
+      ctrlPanel.id = "ledger-advanced-controls";
+      ctrlPanel.style.cssText = "margin:10px 0 12px 0;padding:10px;border-radius:10px;background:#18181b;border:1px solid rgba(255,255,255,0.08);";
+      box.parentElement.insertBefore(ctrlPanel, box);
+    }
+
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const fromVal = document.getElementById("led-date-from")?.value || todayStr;
+    const toVal = document.getElementById("led-date-to")?.value || todayStr;
+
+    const getEntryDate = (x) => {
+      if (x.date) return x.date;
+      if (x.createdAt) {
+        const d = new Date(x.createdAt);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      return todayStr;
+    };
+
+    const periodFiltered = (state.ledger || []).filter(x => {
+      const dStr = getEntryDate(x);
+      if (state.ledgerPeriod === "day") return dStr === todayStr;
+      if (state.ledgerPeriod === "week") {
+        const diff = (new Date(todayStr) - new Date(dStr)) / 86400000;
+        return diff >= 0 && diff <= 7;
+      }
+      if (state.ledgerPeriod === "month") return dStr.slice(0, 7) === todayStr.slice(0, 7);
+      if (state.ledgerPeriod === "year") return dStr.slice(0, 4) === todayStr.slice(0, 4);
+      if (state.ledgerPeriod === "custom") return dStr >= fromVal && dStr <= toVal;
+      return true;
+    });
+
+    const sales = periodFiltered.filter(x => x.type === "sale").reduce((a, b) => a + b.amt, 0);
+    const loss = periodFiltered.filter(x => x.type === "loss").reduce((a, b) => a + b.amt, 0);
     document.getElementById("sum-sales").textContent = fmt(sales);
     document.getElementById("sum-loss").textContent = fmt(loss);
     document.getElementById("sum-net").textContent = fmt(sales - loss);
-    const box = document.getElementById("ledger-list");
-    box.innerHTML = !state.ledger.length
-      ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:12px;">Sin movimientos todavía.</p>`
-      : state.ledger.map(x => `
-        <div class="admin-item" style="padding:8px 12px;">
-          <span style="font-size:12px;min-width:0;flex:1;overflow-wrap:anywhere;"><strong style="color:${x.type === "sale" ? "#34d399" : "#f87171"};">${x.type === "sale" ? "VENTA" : "PÉRDIDA"}</strong> — ${x.desc} <small style="color:#9ca3af;">(${x.time})</small></span>
-          <strong style="font-size:12px;flex-shrink:0;color:${x.type === "sale" ? "#6ee7b7" : "#fca5a5"};">${x.type === "sale" ? "+" : "-"}${fmt(x.amt)}</strong>
+
+    const pBtn = (id, label) => `<button type="button" onclick="setLedgerPeriod('${id}')" style="padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;border:1px solid ${state.ledgerPeriod === id ? "#facc15" : "rgba(255,255,255,0.12)"};background:${state.ledgerPeriod === id ? "rgba(250,204,21,0.2)" : "#27272a"};color:${state.ledgerPeriod === id ? "#fde047" : "#d4d4d8"};">${label}</button>`;
+
+    const tabBtn = (tabName, label, amount) => `<button type="button" onclick="setActiveLossTab('${tabName.replace(/'/g, "\\'")}')" style="padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;border:1px solid ${state.activeLossTab === tabName ? "#f87171" : "rgba(255,255,255,0.1)"};background:${state.activeLossTab === tabName ? "rgba(239,68,68,0.2)" : "#27272a"};color:${state.activeLossTab === tabName ? "#fca5a5" : "#d4d4d8"};">${label} (${fmt(amount)})</button>`;
+
+    const lossTabsHtml = state.lossTabs.map(t => {
+      const sumCat = periodFiltered.filter(x => x.type === "loss" && (x.category || "Mercadería") === t).reduce((a, b) => a + b.amt, 0);
+      return tabBtn(t, `📁 ${t}`, sumCat);
+    }).join("");
+
+    const byDayMap = {};
+    periodFiltered.forEach(x => {
+      const d = getEntryDate(x);
+      if (!byDayMap[d]) byDayMap[d] = { sales: 0, loss: 0, count: 0 };
+      if (x.type === "sale") { byDayMap[d].sales += x.amt; byDayMap[d].count += 1; }
+      else { byDayMap[d].loss += x.amt; }
+    });
+    const dailySummaryHtml = Object.keys(byDayMap).sort().reverse().map(d => {
+      const row = byDayMap[d];
+      const parts = d.split("-");
+      const label = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
+      return `<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+        <span style="color:#d4d4d8;">📅 <strong>${label}</strong> (${row.count} vtas)</span>
+        <span><strong style="color:#34d399;">+${fmt(row.sales)}</strong> • <strong style="color:#f87171;">-${fmt(row.loss)}</strong></span>
+      </div>`;
+    }).join("");
+
+    ctrlPanel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${pBtn("day", "Hoy")}
+          ${pBtn("week", "7 días")}
+          ${pBtn("month", "Este Mes")}
+          ${pBtn("year", "Este Año")}
+          ${pBtn("all", "Todo")}
+          ${pBtn("custom", "Fechas")}
         </div>
-      `).join("");
+        <button type="button" onclick="clearTestLedger()" style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🗑️ Limpiar todo</button>
+      </div>
+      ${state.ledgerPeriod === "custom" ? `
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+          <input type="date" id="led-date-from" value="${fromVal}" onchange="renderLedger()" class="input" style="width:auto;padding:4px 8px;font-size:11px;" />
+          <span style="font-size:11px;color:#9ca3af;">hasta</span>
+          <input type="date" id="led-date-to" value="${toVal}" onchange="renderLedger()" class="input" style="width:auto;padding:4px 8px;font-size:11px;" />
+        </div>
+      ` : ""}
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+        <div style="font-size:11px;color:#9ca3af;margin-bottom:6px;font-weight:700;">PESTAÑAS DE GASTOS / PÉRDIDAS:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          ${tabBtn("TODAS", "📊 Todos los movimientos", loss)}
+          ${lossTabsHtml}
+          <button type="button" onclick="addLossTabPrompt()" style="padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;border:1px dashed #38bdf8;background:transparent;color:#38bdf8;">+ Nueva pestaña</button>
+        </div>
+      </div>
+      ${dailySummaryHtml ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);"><div style="font-size:11px;color:#9ca3af;margin-bottom:4px;font-weight:700;">RESUMEN POR DÍA:</div>${dailySummaryHtml}</div>` : ""}
+    `;
+
+    const visibleItems = state.activeLossTab === "TODAS"
+      ? periodFiltered
+      : periodFiltered.filter(x => x.type === "loss" && (x.category || "Mercadería") === state.activeLossTab);
+
+    box.innerHTML = !visibleItems.length
+      ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:12px;">Sin movimientos en esta vista.</p>`
+      : visibleItems.map(x => {
+        const dParts = getEntryDate(x).split("-");
+        const shortDate = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}` : "";
+        return `
+        <div class="admin-item" style="padding:8px 12px;gap:8px;">
+          <span style="font-size:12px;min-width:0;flex:1;overflow-wrap:anywhere;">
+            <strong style="color:${x.type === "sale" ? "#34d399" : "#f87171"};">${x.type === "sale" ? "VENTA" : `PÉRDIDA (${x.category || "Mercadería"})`}</strong> — ${x.desc} <small style="color:#9ca3af;">(${shortDate} ${x.time || ""})</small>
+          </span>
+          <strong style="font-size:12px;flex-shrink:0;color:${x.type === "sale" ? "#6ee7b7" : "#fca5a5"};">${x.type === "sale" ? "+" : "-"}${fmt(x.amt)}</strong>
+          <button type="button" onclick="deleteLedgerItem('${x.id}')" title="Borrar movimiento" style="background:transparent;border:none;color:#9ca3af;cursor:pointer;font-size:13px;padding:2px 4px;">✕</button>
+        </div>
+      `;
+      }).join("");
   }
 
   let watchId = null, simTimer = null, simStep = 0;
@@ -1585,7 +1815,7 @@ e.preventDefault();
     if (hasSession && state.unlocked?.[role]) {
       switchRole(role);
       return;
-  }
+    }
 
     state.pendingRole = role;
     const titleEl = document.getElementById("login-title");
