@@ -2714,6 +2714,227 @@ if (document.readyState === "loading") {
 } else {
   injectBackButtons();
 }
+    // =========================================================
+// SISTEMA DE FIDELIZACIÓN (4% SIN TOPES) + CARGA RÁPIDA + ZONAS
+// =========================================================
+const POINTS_RATE = 0.04; // 4% del valor de los productos
+
+function getCleanClientPhone() {
+  const phoneInput = document.getElementById("cust-phone");
+  if (!phoneInput) return null;
+  const digits = String(phoneInput.value || "").replace(/\D/g, "");
+  return digits.length >= 7 ? digits : null;
+}
+
+async function syncAndGetPoints(phone) {
+  if (!phone || typeof window.getDatabase === "undefined") return 0;
+  try {
+    const { ref, get, child } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js");
+    const db = getDatabase();
+    const snap = await get(child(ref(db, "points"), phone));
+    return snap.exists() ? Number(snap.val()) : 0;
+  } catch (err) {
+    return Number(localStorage.getItem(`jc_points_${phone}`) || 0);
+  }
+}
+
+async function saveClientPoints(phone, newPoints) {
+  if (!phone) return;
+  localStorage.setItem(`jc_points_${phone}`, newPoints);
+  try {
+    if (typeof window.getDatabase !== "undefined") {
+      const { ref, set, getDatabase } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js");
+      const db = getDatabase();
+      await set(ref(db, `points/${phone}`), newPoints);
+    }
+  } catch (err) {
+    console.warn("Respaldado en memoria local.");
+  }
+}
+
+async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
+  if (ignorePoints || !phone) return;
+  const pointsEarned = Math.floor(subtotalAmount * POINTS_RATE);
+  const currentPoints = await syncAndGetPoints(phone);
+  await saveClientPoints(phone, currentPoints + pointsEarned);
+}
+
+async function renderPointsWidget() {
+  const container = document.getElementById("cart-step-1");
+  if (!container) return;
+  let widget = document.getElementById("points-widget");
+  if (!widget) {
+    widget = document.createElement("div");
+    widget.id = "points-widget";
+    widget.className = "totals-box";
+    container.insertBefore(widget, container.querySelector("button"));
+  }
+  const phone = getCleanClientPhone();
+  const points = phone ? await syncAndGetPoints(phone) : 0;
+  const discountValue = points * 10; // Cada punto equivale a $10 de descuento
+  const canAfford = points >= 100 && discountValue > 0;
+
+  widget.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <span style="font-size:12px;color:#9ca3af;">Tu saldo (${phone ? phone.slice(-4) : "Sin tel"}):</span>
+        <strong style="color:#facc15;font-size:14px;">${points} PTS</strong>
+        <div style="font-size:10px;color:#34d399;margin-top:2px;">¡Canjeá todo tu saldo sin tope!</div>
+      </div>
+      <button type="button" class="btn-gold" style="padding:6px 14px;font-size:11px;" ${!canAfford ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''} onclick="redeemPointsDiscount()">
+        Canjear $${discountValue.toLocaleString()} dto.
+      </button>
+    </div>
+  `;
+}
+
+async function redeemPointsDiscount() {
+  const phone = getCleanClientPhone();
+  if (!phone) {
+    alert("Ingresá tu número de teléfono arriba para poder canjear tus puntos.");
+    return;
+  }
+  const points = await syncAndGetPoints(phone);
+  const discountValue = points * 10;
+  
+  if (points < 100 || discountValue <= 0) {
+    alert("Necesitás al menos 100 puntos ($1.000) para canjear.");
+    return;
+  }
+  
+  await saveClientPoints(phone, 0); // Consume todos los puntos disponibles
+  
+  state.cart.push({
+    key: "discount_points",
+    name: `Descuento por Canje Total ($${discountValue.toLocaleString()})`,
+    price: -discountValue,
+    qty: 1
+  });
+  
+  renderCart();
+  toast("¡Canje total aplicado con éxito!");
+}
+
+// Módulo de Carga Rápida para el Dueño
+function renderFastOrderPanel() {
+  const adminAddons = document.getElementById("admin-products")?.parentNode;
+  if (!adminAddons || document.getElementById("fast-order-box")) return;
+  const box = document.createElement("div");
+  box.id = "fast-order-box";
+  box.style.cssText = "margin:20px 0;padding:14px;border-radius:14px;background:#18181b;border:1px solid #38bdf8;";
+  box.innerHTML = `
+    <h4 style="color:#38bdf8;font-size:14px;margin-bottom:8px;">⚡ CARGA RÁPIDA DE PEDIDO (Dueño)</h4>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <input type="text" id="fast-client-name" placeholder="Nombre del cliente" class="input" />
+      <input type="tel" id="fast-client-phone" placeholder="Teléfono (opcional, para guardar puntos)" class="input" />
+      <input type="number" id="fast-total-amt" placeholder="Monto Total a cobrar ($)" class="input" />
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+        <input type="checkbox" id="fast-skip-points" />
+        <label for="fast-skip-points" style="color:#d4d4d8;">Cliente "amargado" (No sumar puntos)</label>
+      </div>
+      <button type="button" class="btn-green" onclick="processFastOrder()">Registrar Pedido Manual</button>
+    </div>
+  `;
+  adminAddons.appendChild(box);
+}
+
+async function processFastOrder() {
+  const name = document.getElementById("fast-client-name")?.value.trim() || "Mostrador";
+  const phone = document.getElementById("fast-client-phone")?.value.trim().replace(/\D/g, "");
+  const total = Number(document.getElementById("fast-total-amt")?.value) || 0;
+  const skipPoints = document.getElementById("fast-skip-points")?.checked || false;
+  if (total <= 0) { alert("Ingresá un monto válido."); return; }
+  const newOrder = {
+    id: Date.now(),
+    code: `#R-${String(Date.now()).slice(-4)}`,
+    name,
+    phone: phone || "Sin Teléfono",
+    address: "Carga Manual / Mostrador",
+    total,
+    subtotal: total,
+    mode: "delivery",
+    status: "recibido",
+    paid: true,
+    items: [{ name: "Carga Manual de Pedido", price: total, qty: 1 }],
+    createdAt: Date.now()
+  };
+  state.orders.unshift(newOrder);
+  try {
+    if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined") {
+      await window.set(window.fbRef(window.db, "orders/" + newOrder.id), newOrder);
+    }
+  } catch {}
+  if (!skipPoints && phone.length >= 7) {
+    await addPointsForOrder(total, phone, false);
+  }
+  state.ledger.unshift({
+    id: Date.now(),
+    type: "sale",
+    category: "Ventas",
+    desc: `Venta Rápida: ${name}`,
+    amt: total,
+    date: new Date().toISOString().split("T")[0],
+    createdAt: Date.now(),
+    time: new Date().toLocaleTimeString("es-AR")
+  });
+  saveState();
+  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+  if (typeof renderLedger === "function") renderLedger();
+  document.getElementById("fast-client-name").value = "";
+  document.getElementById("fast-client-phone").value = "";
+  document.getElementById("fast-total-amt").value = "";
+  toast("¡Pedido manual registrado con éxito!");
+}
+
+// Control de Zonas de Entrega por Barrios
+const ZONAS_HABILITADAS = [
+  "Las Perlas",
+  "Costa Esperanza",
+  "Cuenca XVI",
+  "Valentina Norte",
+  "Confluencia" // <--- Editá acá con tus barrios reales
+];
+
+function validarZonaEntrega(direccionTexto) {
+  if (!direccionTexto || typeof direccionTexto !== "string") return false;
+  const textoNormalizado = direccionTexto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return ZONAS_HABILITADAS.some(zona => {
+    const zonaNormalizada = zona.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return textoNormalizado.includes(zonaNormalizada);
+  });
+}
+
+// Ganchos de integración
+const _origSubmitOrder = typeof submitOrder === "function" ? submitOrder : null;
+window.submitOrder = async function(e) {
+  if (e) e.preventDefault();
+  
+  const mode = state.mode;
+  const addr = document.getElementById("cust-address")?.value.trim() || "";
+  const phone = getCleanClientPhone();
+  
+  if (mode === "delivery") {
+    if (!addr) {
+      alert("Por favor, ingresá una dirección de entrega.");
+      return;
+    }
+    if (!validarZonaEntrega(addr)) {
+      const confirmacionForzada = confirm(
+        `⚠️ ATENCIÓN: No detectamos que "${addr}" esté dentro de nuestras zonas de reparto (${ZONAS_HABILITADAS.join(", ")}).\n\n` +
+        "Si creés que es un error, podés continuar, pero el envío podría cancelarse o tener costo extra.\n" +
+        "¿Querés enviar el pedido igual?"
+      );
+      if (!confirmacionForzada) return;
+    }
+  }
+
+  const { sub } = getTotals();
+  await addPointsForOrder(sub, phone, false);
+
+  if (_origSubmitOrder) {
+    await _origSubmitOrder.call(this, e);
+  }
+};
   </script>
 </body>
 </html>
