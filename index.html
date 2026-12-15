@@ -1749,8 +1749,20 @@ function updateEta(v) {
     toast("Estado actualizado");
   }
 
- function deleteOrder(id) {
+function deleteOrder(id) {
   if (!confirm("¿Seguro que querés borrar este pedido?")) return;
+  const orderToDelete = (state.orders || []).find(o => String(o.id) === String(id));
+  if (orderToDelete && Array.isArray(orderToDelete.items)) {
+    orderToDelete.items.forEach(itemStr => {
+      const m = String(itemStr).match(/^(\d+)x\s+(.+?)(?:\s+\(|$)/i);
+      const qty = m ? parseInt(m[1], 10) : 1;
+      const rawName = (m ? m[2] : String(itemStr)).trim().toLowerCase();
+      const prod = (state.products || []).find(p => p.name && rawName.includes(p.name.toLowerCase()));
+      if (prod && prod.sold) {
+        prod.sold = Math.max(0, Number(prod.sold) - qty);
+      }
+    });
+  }
   state.orders = (state.orders || []).filter(o => String(o.id) !== String(id));
   if (typeof window.fbDeleteOrder === "function") {
     window.fbDeleteOrder(id).catch((err) => console.error("Error borrando en Firebase:", err));
@@ -1760,8 +1772,9 @@ function updateEta(v) {
   saveState();
   renderOrdersPanels();
   renderClientStatus();
+  if (typeof renderAdminPanel === "function") renderAdminPanel();
   if (typeof syncModalTrackingView === "function") syncModalTrackingView();
-  toast("Pedido eliminado");
+  toast("Pedido eliminado y vendidos ajustados");
 }
 
 function getOrderCode(order) {
@@ -1835,7 +1848,7 @@ function renderOrdersPanels() {
         color:${active ? "#fff" : "#9ca3af"};
       `;
 
-      const tabsHtml = `
+   const tabsHtml = `
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
           <button type="button" onclick="setAdminOrderTab('pendientes')" style="${tabStyle(state.adminOrderTab === 'pendientes', '#f59e0b')}">
             🕒 Pendientes (${pends.length})
@@ -1900,21 +1913,31 @@ function renderOrdersPanels() {
     if (!envios.length) {
       delivBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">No hay envíos pendientes en este momento.</p>`;
     } else {
-      delivBox.innerHTML = envios.map(o => `
-        <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;">
+      delivBox.innerHTML = envios.map(o => {
+        let digits = String(o.phone || "").replace(/\D/g, "").replace(/^0+/, "");
+        if (digits && !digits.startsWith("54")) digits = "549" + digits;
+        const waMsg = encodeURIComponent(`Hola ${o.name}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
+        const waLink = digits ? `https://wa.me/${digits}?text=${waMsg}` : "";
+        return `
+        <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;margin-bottom:10px;">
           <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
             ${o.paid ? "✅ PAGADO (NO COBRAR)" : `⏳ PENDIENTE: COBRAR ${fmt(o.total)}`}
           </div>
-          <strong style="font-size:15px;color:#fff;display:block;">Pedido ${getOrderCode(o)} · ${o.name} (${o.phone})</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <strong style="font-size:15px;color:#fff;">Pedido ${getOrderCode(o)} · ${o.name}</strong>
+            ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" style="background:#25D366;color:#052e16;text-decoration:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px;">💬 WhatsApp (${o.phone})</a>` : `<span style="font-size:12px;color:#9ca3af;">${o.phone || ""}</span>`}
+          </div>
           <p style="font-size:13px;color:#e5e5e7;margin:4px 0;">📍 ${o.addr}</p>
           <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">${(o.items || []).join(" • ")}</p>
           ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS del cliente</a>` : ""}
-            <button type="button" onclick="changeOrderStatus('${o.id}', 'entregado')" style="flex:1;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Marcar Entregado</button>
+            ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:120px;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS</a>` : ""}
+            ${o.status !== "camino" ? `<button type="button" onclick="changeOrderStatus('${o.id}', 'camino')" style="flex:1;min-width:120px;background:#0284c7;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🛵 En camino</button>` : ""}
+            <button type="button" onclick="changeOrderStatus('${o.id}', 'entregado')" style="flex:1;min-width:120px;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Entregado</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
   }
 }
