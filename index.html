@@ -1308,102 +1308,119 @@ function goToCartStep2() {
   }
 
 function submitOrder(e) {
-    e.preventDefault();
-    if (!state.cart.length) {
-      toast("Agregá al menos un producto.");
-      return;
-    }
-    const name = document.getElementById("cust-name").value.trim();
-    const phone = document.getElementById("cust-phone").value.trim();
-    const addr = document.getElementById("cust-address").value.trim();
-    const coords = (document.getElementById("cust-coords")?.value || "").trim();
-    const notes = document.getElementById("cust-notes").value.trim();
-    const { total } = getTotals();
-
-    state.cart.forEach((i) =>
-      (i.ids || []).forEach((id) => {
-        const p = state.products.find((x) => x.id === id);
-        if (p) p.soldCount += i.qty;
-      })
-    );
-
-    const hora = new Date().toLocaleTimeString("es-AR", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    const movimientoCaja = {
-      id: Date.now(),
-      type: "sale",
-      desc: `Pedido Web - ${name}`,
-      amt: total,
-      time: hora,
-    };
-    state.ledger.unshift(movimientoCaja);
-
-    if (!state.orders) state.orders = [];
-    const nuevoPedido = {
-      id: Date.now(),
-      time: hora,
-      name,
-      phone,
-      mode: state.mode,
-      addr: state.mode === "delivery" ? addr : "Retiro en el Local",
-      coords,
-      items: state.cart.map((i) => `${i.qty}x ${i.name}`),
-      total,
-      pay: state.pay,
-      paid: false,
-      status: "pendiente",
-      assignedDelivery: "sin_asignar",
-      notes,
-    };
-
-   state.orders.unshift(nuevoPedido);
-    window._justCreatedOrder = nuevoPedido;
-    try {
-      localStorage.setItem("jc_last_order_id", String(nuevoPedido.id));
-    } catch {}
-    if (typeof window.fbCreateOrder === "function") {
-      window.fbCreateOrder(nuevoPedido).catch((err) => {
-        console.error("Error guardando pedido en Firebase:", err);
-        toast("Pedido guardado local; revisá conexión con el panel.");
-      });
-    }
-
-    const orderTrackerBox = document.getElementById("client-order-tracker");
-    if (orderTrackerBox) {
-      orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
-      orderTrackerBox.classList.remove("hidden");
-      orderTrackerBox.style.display = "block";
-    }
-
-    state.cart = [];
-    saveState();
-
-    if (typeof renderCart === "function") renderCart();
-    if (typeof renderMenu === "function") renderMenu();
-    if (typeof renderOrdersPanels === "function") renderOrdersPanels();
-    if (typeof renderClientStatus === "function") renderClientStatus();
-
-    ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
-      const m = document.getElementById(id);
-      if (m) {
-        m.classList.add("hidden");
-        m.style.setProperty("display", "none", "important");
-      }
-    });
-
-    if (orderTrackerBox) {
-      orderTrackerBox.classList.remove("hidden");
-      orderTrackerBox.style.display = "block";
-      orderTrackerBox.style.scrollMarginTop = "84px";
-      setTimeout(() => {
-        orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 150);
-    }
-    toast("¡Pedido enviado al panel del local!");
+  e.preventDefault();
+  if (!state.cart.length) {
+    toast("Agregá al menos un producto.");
+    return;
   }
+  const name = document.getElementById("cust-name").value.trim();
+  const phone = document.getElementById("cust-phone").value.trim();
+  const addr = document.getElementById("cust-address").value.trim();
+  const coords = (document.getElementById("cust-coords")?.value || "").trim();
+  const notes = document.getElementById("cust-notes").value.trim();
+  const { total } = getTotals();
+
+  state.cart.forEach((i) =>
+    (i.ids || []).forEach((id) => {
+      const p = state.products.find((x) => x.id === id);
+      if (p) p.soldCount += i.qty;
+    })
+  );
+
+  const hora = new Date().toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const movimientoCaja = {
+    id: Date.now(),
+    type: "sale",
+    desc: `Pedido Web - ${name}`,
+    amt: total,
+    time: hora,
+  };
+  state.ledger.unshift(movimientoCaja);
+
+  if (!state.orders) state.orders = [];
+  const nuevoPedido = {
+    id: Date.now(),
+    time: hora,
+    name,
+    phone,
+    mode: state.mode,
+    addr: state.mode === "delivery" ? addr : "Retiro en el Local",
+    coords,
+    items: state.cart.map((i) => `${i.qty}x ${i.name}`),
+    total,
+    pay: state.pay,
+    paid: false,
+    status: "pendiente",
+    assignedDelivery: "sin_asignar",
+    notes,
+  };
+
+  state.orders.unshift(nuevoPedido);
+  window._justCreatedOrder = nuevoPedido;
+  try {
+    localStorage.setItem("jc_last_order_id", String(nuevoPedido.id));
+  } catch {}
+
+  if (typeof window.fbCreateOrder === "function") {
+    window.fbCreateOrder(nuevoPedido).then((savedOrder) => {
+      if (savedOrder && savedOrder.id) {
+        const oldId = nuevoPedido.id;
+        nuevoPedido.id = savedOrder.id;
+        const idx = state.orders.findIndex(o => String(o.id) === String(oldId));
+        if (idx !== -1) {
+          state.orders[idx] = nuevoPedido;
+        } else {
+          state.orders.unshift(nuevoPedido);
+        }
+        window._justCreatedOrder = nuevoPedido;
+        try {
+          localStorage.setItem("jc_last_order_id", String(savedOrder.id));
+        } catch {}
+        if (typeof renderClientStatus === "function") renderClientStatus();
+      }
+    }).catch((err) => {
+      console.error("Error guardando pedido en Firebase:", err);
+      toast("Pedido guardado local; revisá conexión con el panel.");
+    });
+  }
+
+  const orderTrackerBox = document.getElementById("client-order-tracker");
+  if (orderTrackerBox) {
+    orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
+    orderTrackerBox.classList.remove("hidden");
+    orderTrackerBox.style.display = "block";
+  }
+
+  state.cart = [];
+  saveState();
+
+  if (typeof renderCart === "function") renderCart();
+  if (typeof renderMenu === "function") renderMenu();
+  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+  if (typeof renderClientStatus === "function") renderClientStatus();
+
+  ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
+    const m = document.getElementById(id);
+    if (m) {
+      m.classList.add("hidden");
+      m.style.setProperty("display", "none", "important");
+    }
+  });
+
+  if (orderTrackerBox) {
+    orderTrackerBox.classList.remove("hidden");
+    orderTrackerBox.style.display = "block";
+    orderTrackerBox.style.scrollMarginTop = "84px";
+    setTimeout(() => {
+      orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 150);
+  }
+  toast("¡Pedido enviado al panel del local!");
+}
 
   function assignOrderDelivery(id, driverVal) {
     const ord = (state.orders || []).find(o => o.id === id);
@@ -1883,14 +1900,21 @@ function findTrackedOrder() {
       if (byCode && byCode.status !== "entregado") return byCode;
     }
   } catch {}
-
   let myId = "";
-  try { myId = String(localStorage.getItem("jc_last_order_id") || "").trim(); } catch {}
+  try {
+    myId = String(localStorage.getItem("jc_last_order_id") || "").trim();
+  } catch {}
   if (!myId) return null;
-
   const found = orders.find(o => String(o.id) === myId);
-  if (!found || found.status === "entregado") {
+  if (!found) {
+    if (window._justCreatedOrder && String(window._justCreatedOrder.id) === myId) {
+      return window._justCreatedOrder;
+    }
+    return null;
+  }
+  if (found.status === "entregado") {
     try { localStorage.removeItem("jc_last_order_id"); } catch {}
+    window._justCreatedOrder = null;
     return null;
   }
   return found;
