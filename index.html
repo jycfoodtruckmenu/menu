@@ -1307,7 +1307,7 @@ function goToCartStep2() {
     try { renderCart(); } catch (err) {}
   }
 
-  function submitOrder(e) {
+function submitOrder(e) {
     e.preventDefault();
     if (!state.cart.length) {
       toast("Agregá al menos un producto.");
@@ -1364,7 +1364,7 @@ function goToCartStep2() {
     } catch {}
 
     if (typeof window.fbCreateOrder === "function") {
-     window.fbCreateOrder(nuevoPedido).catch((err) => {
+      window.fbCreateOrder(nuevoPedido).catch((err) => {
         console.error("Error guardando pedido en Firebase:", err);
         toast("Pedido guardado local; revisá conexión con el panel.");
       });
@@ -1385,23 +1385,22 @@ function goToCartStep2() {
     if (typeof renderOrdersPanels === "function") renderOrdersPanels();
     if (typeof renderClientStatus === "function") renderClientStatus();
 
-  ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
-        const m = document.getElementById(id);
-        if (m) {
-          m.classList.add("hidden");
-          m.style.setProperty("display", "none", "important");
-        }
-      });
-
-      if (orderTrackerBox) {
-        orderTrackerBox.classList.remove("hidden");
-        orderTrackerBox.style.display = "block";
-        orderTrackerBox.style.scrollMarginTop = "84px";
-        setTimeout(() => {
-          orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 100);
+    ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add("hidden");
+        m.style.setProperty("display", "none", "important");
       }
+    });
 
+    if (orderTrackerBox) {
+      orderTrackerBox.classList.remove("hidden");
+      orderTrackerBox.style.display = "block";
+      orderTrackerBox.style.scrollMarginTop = "84px";
+      setTimeout(() => {
+        orderTrackerBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 150);
+    }
     toast("¡Pedido enviado al panel del local!");
   }
 
