@@ -2078,7 +2078,7 @@ function renderOrdersPanels() {
         color:${active ? "#fff" : "#9ca3af"};
       `;
 
-   const tabsHtml = `
+ const tabsHtml = `
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
           <button type="button" onclick="setAdminOrderTab('pendientes')" style="${tabStyle(state.adminOrderTab === 'pendientes', '#f59e0b')}">
             🕒 Pendientes (${pends.length})
@@ -2098,6 +2098,9 @@ function renderOrdersPanels() {
         ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:18px;background:#1c1c22;border-radius:10px;">No hay pedidos en esta solapa.</p>`
         : list.map(o => {
             const code = getOrderCode(o);
+            const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+            const waPhone = cleanPhone.startsWith("54") ? cleanPhone : `549${cleanPhone}`;
+            const waZonaMsg = encodeURIComponent(`Hola ${o.name || ""}! Te escribimos de J & C Food Truck. Lamentablemente no podemos tomar tu pedido (${code}) con envío porque la dirección (${o.addr || ""}) queda fuera de nuestra zona de cobertura actual. ¡Disculpá las molestias!`);
             return `
               <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:12px;padding:12px;margin-bottom:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
@@ -2124,8 +2127,9 @@ function renderOrdersPanels() {
                     <option value="camino" ${o.status === "camino" ? "selected" : ""}>🛵 En camino</option>
                     <option value="entregado" ${o.status === "entregado" ? "selected" : ""}>✅ Entregado</option>
                   </select>
-                  <div style="display:flex;gap:6px;align-items:center;">
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <button type="button" onclick="copyClientTrackingLink('${o.id}')" style="background:#1e3a8a;color:#dbeafe;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🔗 Link cliente</button>
+                    <a href="https://wa.me/${waPhone}?text=${waZonaMsg}" target="_blank" rel="noopener noreferrer" style="background:#b45309;color:#fef3c7;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🚫 Fuera de zona</a>
                     <button type="button" onclick="deleteOrder('${o.id}')" style="background:#dc2626;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🗑️ Borrar</button>
                   </div>
                 </div>
