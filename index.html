@@ -2885,25 +2885,6 @@ async function processFastOrder() {
   document.getElementById("fast-total-amt").value = "";
   toast("¡Pedido manual registrado con éxito!");
 }
-
-// Control de Zonas de Entrega por Barrios
-const ZONAS_HABILITADAS = [
-  "Las Perlas",
-  "Costa Esperanza",
-  "Cuenca XVI",
-  "Valentina Norte",
-  "Confluencia" // <--- Editá acá con tus barrios reales
-];
-
-function validarZonaEntrega(direccionTexto) {
-  if (!direccionTexto || typeof direccionTexto !== "string") return false;
-  const textoNormalizado = direccionTexto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  return ZONAS_HABILITADAS.some(zona => {
-    const zonaNormalizada = zona.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return textoNormalizado.includes(zonaNormalizada);
-  });
-}
-
 // Ganchos de integración
 const _origSubmitOrder = typeof submitOrder === "function" ? submitOrder : null;
 window.submitOrder = async function(e) {
@@ -2918,16 +2899,6 @@ window.submitOrder = async function(e) {
       alert("Por favor, ingresá una dirección de entrega.");
       return;
     }
-    if (!validarZonaEntrega(addr)) {
-      const confirmacionForzada = confirm(
-        `⚠️ ATENCIÓN: No detectamos que "${addr}" esté dentro de nuestras zonas de reparto (${ZONAS_HABILITADAS.join(", ")}).\n\n` +
-        "Si creés que es un error, podés continuar, pero el envío podría cancelarse o tener costo extra.\n" +
-        "¿Querés enviar el pedido igual?"
-      );
-      if (!confirmacionForzada) return;
-    }
-  }
-
   const { sub } = getTotals();
   await addPointsForOrder(sub, phone, false);
 
