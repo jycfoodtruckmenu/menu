@@ -673,9 +673,53 @@ const CATALOG = [
       ledger: saved?.ledger || []
     };
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ products: state.products, eta: state.eta, discPct: state.discPct, promoTxt: state.promoTxt, ledger: state.ledger }));
+ function saveState() {
+      const nameEl = document.getElementById("cust-name");
+      const phoneEl = document.getElementById("cust-phone");
+      const addrEl = document.getElementById("cust-address");
+      const notesEl = document.getElementById("cust-notes");
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        products: state.products,
+        eta: state.eta,
+        discPct: state.discPct,
+        promoTxt: state.promoTxt,
+        ledger: state.ledger,
+        cart: state.cart || [],
+        mode: state.mode || "delivery",
+        pay: state.pay || "cash",
+        clientInfo: {
+          name: nameEl ? nameEl.value : "",
+          phone: phoneEl ? phoneEl.value : "",
+          address: addrEl ? addrEl.value : "",
+          notes: notesEl ? notesEl.value : ""
+        }
+      }));
     }
+
+    function restoreCartAndClient() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved.cart)) state.cart = saved.cart;
+        if (saved.mode) state.mode = saved.mode;
+        if (saved.pay) state.pay = saved.pay;
+        if (saved.clientInfo) {
+          document.querySelectorAll("#cust-name").forEach(el => el.value = saved.clientInfo.name || "");
+          document.querySelectorAll("#cust-phone").forEach(el => el.value = saved.clientInfo.phone || "");
+          document.querySelectorAll("#cust-address").forEach(el => el.value = saved.clientInfo.address || "");
+          document.querySelectorAll("#cust-notes").forEach(el => el.value = saved.clientInfo.notes || "");
+        }
+      } catch (e) {}
+    }
+    restoreCartAndClient();
+
+    document.addEventListener("input", (e) => {
+      if (e.target && ["cust-name", "cust-phone", "cust-address", "cust-notes"].includes(e.target.id)) {
+        saveState();
+      }
+    });
+
     const round100 = n => (n <= 0 ? 0 : Math.ceil(n / 100) * 100);
     const fmt = n => "$" + Number(n || 0).toLocaleString("es-AR");
 
@@ -751,6 +795,7 @@ function renderCats() {
     }
 
     function renderMenu() {
+      saveState();
       const q = (document.getElementById("menu-search").value || "").toLowerCase().trim();
       const list = state.products.filter(
         p => (state.cat === "Todas" || p.cat === state.cat) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
@@ -797,7 +842,6 @@ function renderCats() {
         `;
       }).join("");
     }
-
     function reproducirSonidoCarrito() {
       try {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2764,34 +2808,85 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
 }
 
 async function renderPointsWidget() {
-  const container = document.getElementById("cart-step-1");
-  if (!container) return;
-  let widget = document.getElementById("points-widget");
-  if (!widget) {
-    widget = document.createElement("div");
-    widget.id = "points-widget";
-    widget.className = "totals-box";
-    container.insertBefore(widget, container.querySelector("button"));
-  }
-  const phone = getCleanClientPhone();
+  const containers = [
+    document.getElementById("cart-step-1"),
+    document.getElementById("mobile-cart-body")
+  ].filter(Boolean);
+
+  if (!containers.length) return;
+
+  const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
+  const activePhoneEl = phoneInputs.find(el => el.value.trim().length > 0) || phoneInputs[0];
+  const digits = activePhoneEl ? String(activePhoneEl.value || "").replace(/\D/g, "") : "";
+  const phone = digits.length >= 7 ? digits : null;
+
   const points = phone ? await syncAndGetPoints(phone) : 0;
-  const discountValue = points * 10; // Cada punto equivale a $10 de descuento
+  const discountValue = points * 10;
   const canAfford = points >= 100 && discountValue > 0;
 
-  widget.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <span style="font-size:12px;color:#9ca3af;">Tu saldo (${phone ? phone.slice(-4) : "Sin tel"}):</span>
-        <strong style="color:#facc15;font-size:14px;">${points} PTS</strong>
-        <div style="font-size:10px;color:#34d399;margin-top:2px;">¡Canjeá todo tu saldo sin tope!</div>
-      </div>
-      <button type="button" class="btn-gold" style="padding:6px 14px;font-size:11px;" ${!canAfford ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''} onclick="redeemPointsDiscount()">
-        Canjear $${discountValue.toLocaleString()} dto.
-      </button>
-    </div>
-  `;
+  const totals = typeof getTotals === "function" ? getTotals() : { sub: 0 };
+  const sub = Math.max(0, Number(totals.sub) || 0);
+  const pointsToEarn = Math.floor(sub * POINTS_RATE);
+  const totalAfter = points + pointsToEarn;
+
+  containers.forEach((container, idx) => {
+    const widgetId = `points-widget-${idx}`;
+    let widget = document.getElementById(widgetId);
+    if (!widget) {
+      widget = document.createElement("div");
+      widget.id = widgetId;
+      widget.className = "totals-box";
+      widget.style.cssText = "margin:10px 0;padding:12px;border-radius:12px;background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.35);";
+      const firstBtn = container.querySelector("button.btn-gold, button.btn-green");
+      if (firstBtn && firstBtn.parentNode === container) {
+        container.insertBefore(widget, firstBtn);
+      } else {
+        container.appendChild(widget);
+      }
+    }
+
+    if (!phone) {
+      widget.innerHTML = `
+        <div style="font-size:12px;color:#fde047;font-weight:700;">⭐ Programa de Puntos J & C</div>
+        <div style="font-size:11px;color:#d4d4d8;margin-top:3px;">
+          Ingresá tu teléfono arriba para ver tu saldo. Con este pedido sumás <strong style="color:#34d399;">+${pointsToEarn} PTS</strong>.
+        </div>
+      `;
+    } else {
+      widget.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${phone.slice(-4)}): ${points} PTS</div>
+            <div style="font-size:11px;color:#34d399;margin-top:2px;">
+              Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong>
+            </div>
+          </div>
+          <button type="button" class="btn-gold" style="padding:7px 12px;font-size:11px;white-space:nowrap;${!canAfford ? 'opacity:0.45;cursor:not-allowed;' : ''}" ${!canAfford ? 'disabled' : ''} onclick="redeemPointsDiscount()">
+            ${canAfford ? `Canjear $${discountValue.toLocaleString("es-AR")}` : 'Mín. 100 PTS'}
+          </button>
+        </div>
+      `;
+    }
+  });
 }
 
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.id === "cust-phone") {
+    document.querySelectorAll("#cust-phone").forEach(el => {
+      if (el !== e.target) el.value = e.target.value;
+    });
+    renderPointsWidget();
+  }
+});
+
+const _origRenderCartForPoints = typeof renderCart === "function" ? renderCart : null;
+if (_origRenderCartForPoints) {
+  window.renderCart = function() {
+    _origRenderCartForPoints.apply(this, arguments);
+    renderPointsWidget();
+  };
+}
+renderPointsWidget();
 async function redeemPointsDiscount() {
   const phone = getCleanClientPhone();
   if (!phone) {
@@ -2913,6 +3008,35 @@ window.submitOrder = async function(e) {
     await _origSubmitOrder.call(this, e);
   }
 };
+    const styleRedClose = document.createElement("style");
+styleRedClose.textContent = `
+  .close-modal-x,
+  button[onclick*="close"],
+  button[onclick*="Close"],
+  .modal-card button[onclick*="hidden"],
+  #mobile-cart-modal button[onclick*="add('hidden')"] {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: 2px solid #fca5a5 !important;
+    font-weight: 900 !important;
+    font-size: 16px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.55) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+  }
+  .close-modal-x:hover,
+  button[onclick*="close"]:hover,
+  button[onclick*="Close"]:hover {
+    background: #ef4444 !important;
+    transform: scale(1.06);
+  }
+`;
+document.head.appendChild(styleRedClose);
   </script>
 </body>
 </html>
