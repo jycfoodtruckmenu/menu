@@ -2844,7 +2844,7 @@ function renderFastOrderPanel() {
 
 async function processFastOrder() {
   const name = document.getElementById("fast-client-name")?.value.trim() || "Mostrador";
-  const phone = document.getElementById("fast-client-phone")?.value.trim().replace(/\D/g, "");
+  const phone = document.getElementById("fast-client-phone")?.value.trim().replace(/\D/g, "") || "";
   const total = Number(document.getElementById("fast-total-amt")?.value) || 0;
   const skipPoints = document.getElementById("fast-skip-points")?.checked || false;
   if (total <= 0) { alert("Ingresá un monto válido."); return; }
@@ -2889,6 +2889,7 @@ async function processFastOrder() {
   document.getElementById("fast-total-amt").value = "";
   toast("¡Pedido manual registrado con éxito!");
 }
+
 // Ganchos de integración
 const _origSubmitOrder = typeof submitOrder === "function" ? submitOrder : null;
 window.submitOrder = async function(e) {
@@ -2903,6 +2904,8 @@ window.submitOrder = async function(e) {
       alert("Por favor, ingresá una dirección de entrega.");
       return;
     }
+  }
+
   const { sub } = getTotals();
   await addPointsForOrder(sub, phone, false);
 
