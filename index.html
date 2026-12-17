@@ -604,6 +604,16 @@
         callback(Object.values(val));
       });
     };
+    window.fbGetPoints = async function(phone) {
+      if (!phone) return 0;
+      const snap = await get(ref(db, `points/${phone}`));
+      return snap.exists() ? Number(snap.val()) || 0 : 0;
+    };
+
+    window.fbSavePoints = function(phone, newPoints) {
+      if (!phone) return Promise.resolve();
+      return set(ref(db, `points/${phone}`), Number(newPoints) || 0);
+    };
   </script>
   <script>
     const WHATSAPP_NUMBER = "5492996358652";
@@ -2777,38 +2787,41 @@ function getCleanClientPhone() {
 }
 
 async function syncAndGetPoints(phone) {
-  if (!phone || typeof window.getDatabase === "undefined") return 0;
+  if (!phone) return 0;
+  const localPts = Number(localStorage.getItem(`jc_points_${phone}`) || 0);
   try {
-    const { ref, get, child } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js");
-    const db = getDatabase();
-    const snap = await get(child(ref(db, "points"), phone));
-    return snap.exists() ? Number(snap.val()) : 0;
+    if (typeof window.fbGetPoints === "function") {
+      const fbPts = await window.fbGetPoints(phone);
+      const best = Math.max(fbPts, localPts);
+      localStorage.setItem(`jc_points_${phone}`, String(best));
+      return best;
+    }
   } catch (err) {
-    return Number(localStorage.getItem(`jc_points_${phone}`) || 0);
+    console.warn("No se pudo leer puntos de Firebase, usando local:", err);
   }
+  return localPts;
 }
 
 async function saveClientPoints(phone, newPoints) {
   if (!phone) return;
-  localStorage.setItem(`jc_points_${phone}`, newPoints);
+  const cleanPts = Math.max(0, Math.floor(Number(newPoints) || 0));
+  localStorage.setItem(`jc_points_${phone}`, String(cleanPts));
   try {
-    if (typeof window.getDatabase !== "undefined") {
-      const { ref, set, getDatabase } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js");
-      const db = getDatabase();
-      await set(ref(db, `points/${phone}`), newPoints);
+    if (typeof window.fbSavePoints === "function") {
+      await window.fbSavePoints(phone, cleanPts);
     }
   } catch (err) {
-    console.warn("Respaldado en memoria local.");
+    console.warn("Guardado solo en local:", err);
   }
 }
 
 async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
   if (ignorePoints || !phone) return;
-  const pointsEarned = Math.floor(subtotalAmount * POINTS_RATE);
+  const pointsEarned = Math.floor(Math.max(0, Number(subtotalAmount) || 0) * POINTS_RATE);
+  if (pointsEarned <= 0) return;
   const currentPoints = await syncAndGetPoints(phone);
   await saveClientPoints(phone, currentPoints + pointsEarned);
 }
-
 async function renderPointsWidget() {
   const containers = [
     document.getElementById("cart-step-1"),
