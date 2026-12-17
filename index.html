@@ -1063,8 +1063,13 @@ function getTotals() {
     const dr = document.getElementById("tot-disc-row");
     if (disc > 0) { dr.classList.remove("hidden"); document.getElementById("tot-disc-lbl").textContent = `Descuento (${state.discPct}%):`; document.getElementById("tot-disc").textContent = `-${fmt(disc)}`; }
     else dr.classList.add("hidden");
-    document.getElementById("tot-ship").textContent = fmt(ship);
-    document.getElementById("tot-final").textContent = fmt(total);
+const shipEl = document.getElementById("tot-ship");
+  const isFreeShip = /env[ií]o\s*gratis/i.test(state.promoTxt || "");
+  if (state.mode === "delivery" && isFreeShip) {
+    shipEl.innerHTML = `<span style="text-decoration: line-through; color: #9ca3af; margin-right: 6px;">${fmt(SHIPPING_COST)}</span><span style="color: #10b981; font-weight: 900;">$0</span>`;
+  } else {
+    shipEl.textContent = fmt(ship);
+  }    document.getElementById("tot-final").textContent = fmt(total);
     updateCashPreview();
     updateMixedPreview();
     const mobBar = document.getElementById("mobile-cart-bar");
