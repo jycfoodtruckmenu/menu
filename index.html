@@ -1035,11 +1035,12 @@ function addProd(id) {
     renderMenu();
   }
 function getTotals() {
-    const sub = state.cart.reduce((a, i) => a + i.price * i.qty, 0);
-    const disc = state.discPct > 0 ? round100((sub * state.discPct) / 100) : 0;
-    const ship = state.mode === "delivery" ? SHIPPING_COST : 0;
-    return { sub, disc, ship, total: Math.max(0, sub - disc) + ship };
-  }
+  const sub = state.cart.reduce((a, i) => a + i.price * i.qty, 0);
+  const disc = state.discPct > 0 ? round100((sub * state.discPct) / 100) : 0;
+  const isFreeShip = /env[ií]o\s*gratis/i.test(state.promoTxt || "");
+  const ship = (state.mode === "delivery" && !isFreeShip) ? SHIPPING_COST : 0;
+  return { sub, disc, ship, total: Math.max(0, sub - disc) + ship };
+}
 
   function renderCart() {
     const list = document.getElementById("cart-list");
