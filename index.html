@@ -2817,7 +2817,19 @@ async function saveClientPoints(phone, newPoints) {
 
 async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
   if (ignorePoints || !phone) return;
-  const pointsEarned = Math.floor(Math.max(0, Number(subtotalAmount) || 0) * POINTS_RATE);
+  
+  // Calcula el subtotal solo de productos que NO sean "Bebidas"
+  const cartItems = (typeof state !== "undefined" && Array.isArray(state.cart)) ? state.cart : [];
+  const eligibleSubtotal = cartItems.reduce((sum, item) => {
+    const isBeverage = (item.ids || []).some(id => {
+      const p = (typeof CATALOG !== "undefined") ? CATALOG.find(x => x.id === id) : null;
+      return p && p.cat === "Bebidas";
+    });
+    return isBeverage ? sum : sum + (Number(item.price) * Number(item.qty));
+  }, 0);
+
+  // Usa eligibleSubtotal en vez de subtotalAmount (así ya no cuenta bebidas ni envío)
+  const pointsEarned = Math.floor(Math.max(0, eligibleSubtotal) * POINTS_RATE);
   if (pointsEarned <= 0) return;
   const currentPoints = await syncAndGetPoints(phone);
   await saveClientPoints(phone, currentPoints + pointsEarned);
@@ -2836,11 +2848,16 @@ async function renderPointsWidget() {
   const phone = digits.length >= 7 ? digits : null;
 
   const points = phone ? await syncAndGetPoints(phone) : 0;
-  const discountValue = points * 10;
-  const canAfford = points >= 100 && discountValue > 0;
-
-  const totals = typeof getTotals === "function" ? getTotals() : { sub: 0 };
-  const sub = Math.max(0, Number(totals.sub) || 0);
+const discountValue = points; // 1 punto = $1 peso
+  const canAfford = points >= 3500 && discountValue > 0;
+  const cartItems = (typeof state !== "undefined" && Array.isArray(state.cart)) ? state.cart : [];
+  const sub = cartItems.reduce((sum, item) => {
+    const isBeverage = (item.ids || []).some(id => {
+      const p = (typeof CATALOG !== "undefined") ? CATALOG.find(x => x.id === id) : null;
+      return p && p.cat === "Bebidas";
+    });
+    return isBeverage ? sum : sum + (Number(item.price) * Number(item.qty));
+  }, 0);
   const pointsToEarn = Math.floor(sub * POINTS_RATE);
   const totalAfter = points + pointsToEarn;
 
@@ -2877,10 +2894,7 @@ async function renderPointsWidget() {
             </div>
           </div>
           <button type="button" class="btn-gold" style="padding:7px 12px;font-size:11px;white-space:nowrap;${!canAfford ? 'opacity:0.45;cursor:not-allowed;' : ''}" ${!canAfford ? 'disabled' : ''} onclick="redeemPointsDiscount()">
-            ${canAfford ? `Canjear $${discountValue.toLocaleString("es-AR")}` : 'Mín. 100 PTS'}
-          </button>
-        </div>
-      `;
+${canAfford ? `Canjear $${discountValue.toLocaleString("es-AR")}` : 'Mín. 3.500 PTS'} </button> </div>      `;
     }
   });
 }
@@ -2909,12 +2923,10 @@ async function redeemPointsDiscount() {
     return;
   }
   const points = await syncAndGetPoints(phone);
-  const discountValue = points * 10;
-  
-  if (points < 100 || discountValue <= 0) {
-    alert("Necesitás al menos 100 puntos ($1.000) para canjear.");
-    return;
-  }
+const discountValue = points; // 1 punto = $1 peso  
+if (points < 3500 || discountValue <= 0) {
+    alert("Necesitás al menos 3.500 puntos ($3.500) para canjear.");
+    return;  }
   
   await saveClientPoints(phone, 0); // Consume todos los puntos disponibles
   
