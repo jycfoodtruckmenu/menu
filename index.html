@@ -2843,11 +2843,9 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
   await saveClientPoints(phone, currentPoints + pointsEarned);
 }
 async function renderPointsWidget() {
-  const containers = [
-    document.getElementById("cart-step-1"),
-    document.getElementById("mobile-cart-body")
-  ].filter(Boolean);
-
+const containers = [
+  document.getElementById("cart-step-1")
+].filter(Boolean);
   if (!containers.length) return;
 
   const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
