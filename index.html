@@ -1028,14 +1028,26 @@ function addProd(id) {
     finalizeAddProd(id, optVal, false);
   }
 
-  function changeQty(k, d) {
-    const i = state.cart.findIndex(x => x.key === k);
-    if (i === -1) return;
-    state.cart[i].qty += d;
-    if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
-    renderCart();
-    renderMenu();
+async function changeQty(k, d) {
+  const i = state.cart.findIndex(x => x.key === k);
+  if (i === -1) return;
+  const item = state.cart[i];
+  item.qty += d;
+  if (item.qty <= 0) {
+    state.cart.splice(i, 1);
+    if (item.isReward && item.costPts) {
+      const phone = getCleanClientPhone();
+      if (phone) {
+        const currentPts = await syncAndGetPoints(phone);
+        await saveClientPoints(phone, currentPts + item.costPts);
+        renderPointsWidget();
+        toast(`Se devolvieron ${item.costPts.toLocaleString("es-AR")} PTS a tu cuenta.`);
+      }
+    }
   }
+  renderCart();
+  renderMenu();
+}
 function getTotals() {
   const sub = state.cart.reduce((a, i) => a + i.price * i.qty, 0);
   const disc = state.discPct > 0 ? round100((sub * state.discPct) / 100) : 0;
