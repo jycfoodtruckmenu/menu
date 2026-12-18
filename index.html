@@ -714,6 +714,8 @@ const CATALOG = [
         if (Array.isArray(saved.cart)) state.cart = saved.cart;
         if (saved.mode) state.mode = saved.mode;
         if (saved.pay) state.pay = saved.pay;
+        if (typeof saved.promoTxt === "string") state.promoTxt = saved.promoTxt;
+if (typeof saved.discPct === "number") state.discPct = saved.discPct;
         if (saved.clientInfo) {
           document.querySelectorAll("#cust-name").forEach(el => el.value = saved.clientInfo.name || "");
           document.querySelectorAll("#cust-phone").forEach(el => el.value = saved.clientInfo.phone || "");
