@@ -2896,9 +2896,7 @@ const discountValue = points; // 1 punto = $1 peso
       widget.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${phone.slice(-4)}): ${points} PTS</div>
-            <div style="font-size:11px;color:#34d399;margin-top:2px;">
-              Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong>
+${(() => { const n = (document.getElementById("cust-name")?.value || "").trim(); return `<div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${n ? n + " - " : ""}${phone.slice(-4)}): ${points} PTS</div>`; })()}              Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong>
             </div>
           </div>
           <button type="button" class="btn-gold" style="padding:7px 12px;font-size:11px;white-space:nowrap;${!canAfford ? 'opacity:0.45;cursor:not-allowed;' : ''}" ${!canAfford ? 'disabled' : ''} onclick="redeemPointsDiscount()">
