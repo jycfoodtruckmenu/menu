@@ -2933,15 +2933,13 @@ if (_origRenderCartForPoints) {
   };
 }
 renderPointsWidget();
-async function redeemPointsProduct() {
+async function redeemPointsProduct(prodId) {
   const phone = getCleanClientPhone();
   if (!phone) {
     alert("Ingresá tu número de teléfono arriba para poder canjear tus puntos.");
     return;
   }
 
-  const sel = document.getElementById("pts-reward-select");
-  const prodId = sel ? sel.value : null;
   const prod = (state.products || []).find(p => String(p.id) === String(prodId));
   if (!prod) {
     toast("Elegí un producto válido.");
@@ -2958,13 +2956,14 @@ async function redeemPointsProduct() {
   // Descuenta solo los puntos de ese producto y guarda en Firebase
   await saveClientPoints(phone, currentPts - costPts);
 
-  // Lo agrega al carrito a $0 como premio canjeado
+  // Lo agrega al carrito a $0 y guarda cuánto costó en puntos
   state.cart.push({
     key: `reward_${prod.id}_${Date.now()}`,
     name: `🎁 PREMIO (${costPts.toLocaleString("es-AR")} PTS): ${prod.name}`,
     price: 0,
     qty: 1,
-    isReward: true
+    isReward: true,
+    costPts: costPts
   });
 
   renderCart();
