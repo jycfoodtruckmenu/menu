@@ -2897,8 +2897,18 @@ const discountValue = points; // 1 punto = $1 peso
 ${(() => { const n = (document.getElementById("cust-name")?.value || "").trim(); return `<div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${n ? n + " - " : ""}${phone.slice(-4)}): ${points} PTS</div>`; })()}              Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong>
             </div>
           </div>
-          <button type="button" class="btn-gold" style="padding:7px 12px;font-size:11px;white-space:nowrap;${!canAfford ? 'opacity:0.45;cursor:not-allowed;' : ''}" ${!canAfford ? 'disabled' : ''} onclick="redeemPointsDiscount()">
-${canAfford ? `Canjear $${discountValue.toLocaleString("es-AR")}` : 'Mín. 3.500 PTS'} </button> </div>      `;
+${(() => {
+          const affordable = (state.products || []).filter(p => !p.soldOut && Number(p.price) > 0 && points >= Number(p.price));
+          if (!affordable.length) return `<div style="font-size:11px;color:#a1a1aa;margin-top:4px;">Sumá más puntos para canjear un producto (1 $ = 1 PTS).</div>`;
+          return `
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <select id="pts-reward-select" class="input" style="font-size:11.5px;padding:6px 8px;flex:1;">
+                ${affordable.map(p => `<option value="${p.id}">${p.name} (${Number(p.price).toLocaleString("es-AR")} PTS)</option>`).join("")}
+              </select>
+              <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;white-space:nowrap;" onclick="redeemPointsProduct()">Canjear</button>
+            </div>`;
+        })()}
+      </div>`;
     }
   });
 }
@@ -2920,29 +2930,43 @@ if (_origRenderCartForPoints) {
   };
 }
 renderPointsWidget();
-async function redeemPointsDiscount() {
+async function redeemPointsProduct() {
   const phone = getCleanClientPhone();
   if (!phone) {
     alert("Ingresá tu número de teléfono arriba para poder canjear tus puntos.");
     return;
   }
-  const points = await syncAndGetPoints(phone);
-const discountValue = points; // 1 punto = $1 peso  
-if (points < 3500 || discountValue <= 0) {
-    alert("Necesitás al menos 3.500 puntos ($3.500) para canjear.");
-    return;  }
-  
-  await saveClientPoints(phone, 0); // Consume todos los puntos disponibles
-  
+
+  const sel = document.getElementById("pts-reward-select");
+  const prodId = sel ? sel.value : null;
+  const prod = (state.products || []).find(p => String(p.id) === String(prodId));
+  if (!prod) {
+    toast("Elegí un producto válido.");
+    return;
+  }
+
+  const costPts = Number(prod.price || 0);
+  const currentPts = await syncAndGetPoints(phone);
+  if (currentPts < costPts) {
+    alert(`Necesitás ${costPts.toLocaleString("es-AR")} PTS para canjear ${prod.name}.`);
+    return;
+  }
+
+  // Descuenta solo los puntos de ese producto y guarda en Firebase
+  await saveClientPoints(phone, currentPts - costPts);
+
+  // Lo agrega al carrito a $0 como premio canjeado
   state.cart.push({
-    key: "discount_points",
-    name: `Descuento por Canje Total ($${discountValue.toLocaleString()})`,
-    price: -discountValue,
-    qty: 1
+    key: `reward_${prod.id}_${Date.now()}`,
+    name: `🎁 PREMIO (${costPts.toLocaleString("es-AR")} PTS): ${prod.name}`,
+    price: 0,
+    qty: 1,
+    isReward: true
   });
-  
+
   renderCart();
-  toast("¡Canje total aplicado con éxito!");
+  renderPointsWidget();
+  toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
 }
 
 // Módulo de Carga Rápida para el Dueño
