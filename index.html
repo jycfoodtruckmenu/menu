@@ -2218,9 +2218,11 @@ function renderOrdersPanels() {
     if (!orders.length) {
       adminBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">Todavía no hay pedidos cargados.</p>`;
     } else {
-      state.adminOrderTab = state.adminOrderTab || "pendientes";
+   state.adminOrderTab = state.adminOrderTab || "pendiente";
       const pends = orders.filter(o => o.status === "pendiente");
-      const cooking = orders.filter(o => ["cocina", "listo", "camino"].includes(o.status));
+      const cooking = orders.filter(o => o.status === "cocina");
+      const ready = orders.filter(o => o.status === "listo");
+      const onWay = orders.filter(o => ["camino", "en_camino"].includes(o.status));
       const done = orders.filter(o => o.status === "entregado");
 
       const tabStyle = (active, color) => `
@@ -2230,21 +2232,32 @@ function renderOrdersPanels() {
         color:${active ? "#fff" : "#9ca3af"};
       `;
 
- const tabsHtml = `
+const tabsHtml = `
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <button type="button" onclick="setAdminOrderTab('pendientes')" style="${tabStyle(state.adminOrderTab === 'pendientes', '#f59e0b')}">
+          <button type="button" onclick="setAdminOrderTab('pendiente')" style="${tabStyle(state.adminOrderTab === 'pendiente' || state.adminOrderTab === 'pendientes', '#f59e0b')}">
             🕒 Pendientes (${pends.length})
           </button>
-          <button type="button" onclick="setAdminOrderTab('cooking')" style="${tabStyle(state.adminOrderTab === 'cooking', '#38bdf8')}">
-            👨‍🍳 En Cocina/Envío (${cooking.length})
+          <button type="button" onclick="setAdminOrderTab('cocina')" style="${tabStyle(state.adminOrderTab === 'cocina' || state.adminOrderTab === 'cooking', '#38bdf8')}">
+            👨‍🍳 En Cocina (${cooking.length})
           </button>
-          <button type="button" onclick="setAdminOrderTab('done')" style="${tabStyle(state.adminOrderTab === 'done', '#10b981')}">
+          <button type="button" onclick="setAdminOrderTab('listo')" style="${tabStyle(state.adminOrderTab === 'listo', '#eab308')}">
+            📦 Listos (${ready.length})
+          </button>
+          <button type="button" onclick="setAdminOrderTab('en_camino')" style="${tabStyle(state.adminOrderTab === 'en_camino', '#a855f7')}">
+            🛵 En Camino (${onWay.length})
+          </button>
+          <button type="button" onclick="setAdminOrderTab('entregado')" style="${tabStyle(state.adminOrderTab === 'entregado' || state.adminOrderTab === 'done', '#10b981')}">
             ✅ Entregados (${done.length})
           </button>
         </div>
       `;
 
-      const list = state.adminOrderTab === "pendientes" ? pends : state.adminOrderTab === "cooking" ? cooking : done;
+      const list = (state.adminOrderTab === "pendiente" || state.adminOrderTab === "pendientes") ? pends
+        : (state.adminOrderTab === "cocina" || state.adminOrderTab === "cooking") ? cooking
+        : state.adminOrderTab === "listo" ? ready
+        : state.adminOrderTab === "en_camino" ? onWay
+        : done;
+
 const cardsHtml = !list.length
         ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:18px;background:#1c1c22;border-radius:10px;">No hay pedidos en esta solapa.</p>`
         : list.map(o => {
