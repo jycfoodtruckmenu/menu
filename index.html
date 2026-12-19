@@ -1554,17 +1554,16 @@ async function clearTestLedger() {
   if (!confirm("¿Borrar todos los movimientos actuales del libro contable (ventas/gastos de prueba)?")) return;
   state.ledger = [];
   saveState();
-  try {
-    if (typeof window.fbRef !== "undefined" && typeof window.remove !== "undefined" && window.db) {
-      await window.remove(window.fbRef(window.db, "ledger"));
-    } else if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined" && window.db) {
-      await window.set(window.fbRef(window.db, "ledger"), []);
-    }
-  } catch (e) {}
-  renderLedger();
-  toast("Libro contable limpiado");
+try {
+        if (typeof window.fbClearLedger === "function") {
+          await window.fbClearLedger();
+        } else if (typeof window.fbRef !== "undefined" && typeof window.remove !== "undefined" && window.db) {
+          await window.remove(window.fbRef(window.db, "ledger"));
+        } else if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined" && window.db) {
+          await window.set(window.fbRef(window.db, "ledger"), null);
+        }
+      } catch (e) {}
 }
-
   function toggleFreeShippingPromo() {
     const isFree = /env[ií]o\s*gratis/i.test(state.promoTxt || "");
     if (isFree) {
