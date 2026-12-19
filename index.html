@@ -2190,7 +2190,20 @@ function setAdminOrderTab(tabName) {
   state.adminOrderTab = tabName;
   renderOrdersPanels();
 }
-
+function rejectOrder(id) {
+  const o = (state.orders || []).find(x => String(x.id) === String(id));
+  if (!o) return;
+  if (!confirm(`¿Rechazar el pedido ${getOrderCode(o)} de ${o.name}?`)) return;
+  o.status = "rechazado";
+  if (typeof window.fbUpdateOrder === "function") {
+    window.fbUpdateOrder(id, { status: "rechazado", deleted: true }).catch(() => {});
+  }
+  state.orders = (state.orders || []).filter(x => String(x.id) !== String(id));
+  saveState();
+  renderOrdersPanels();
+  renderClientStatus();
+  toast("Pedido rechazado y quitado");
+}
 function renderOrdersPanels() {
   const orders = (state.orders || []).filter(o => !o.deleted);
   const activos = orders.filter(o => o.status !== "entregado");
@@ -2277,6 +2290,12 @@ const cardsHtml = !list.length
                     <button type="button" onclick="deleteOrder('${o.id}')" style="background:#dc2626;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🗑️ Borrar</button>
                   </div>
                 </div>
+                ${o.status === "pendiente" ? `
+                  <div style="display:flex;gap:8px;margin-top:8px;">
+                    <button type="button" onclick="changeOrderStatus('${o.id}', 'cocina')" style="flex:1;background:#16a34a;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:900;font-size:14px;cursor:pointer;">✅ ACEPTAR A COCINA</button>
+                    <button type="button" onclick="rejectOrder('${o.id}')" style="flex:1;background:#dc2626;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:900;font-size:14px;cursor:pointer;">❌ RECHAZAR</button>
+                  </div>
+                ` : ""}
               </div>
             `;
           }).join("");
