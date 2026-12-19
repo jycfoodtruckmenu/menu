@@ -2985,6 +2985,40 @@ async function redeemPointsProduct(prodId) {
 }
 
 // Módulo de Carga Rápida para el Dueño
+function startVoiceDictation(inputId, isNumeric = false) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Tu navegador no soporta dictado por voz. Probá desde Chrome.");
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = "es-AR";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  toast("Escuchando... hablá ahora");
+  recognition.onresult = (event) => {
+    let transcript = event.results[0][0].transcript.trim();
+    if (isNumeric) {
+      transcript = transcript.replace(/\D/g, "");
+    }
+    const el = document.getElementById(inputId);
+    if (el) el.value = transcript;
+    toast("Dictado cargado: " + transcript);
+  };
+  recognition.onerror = () => {
+    toast("No se pudo escuchar. Intentá de nuevo.");
+  };
+  recognition.start();
+}
+
+function toggleFastCoords() {
+  const mode = document.getElementById("fast-order-mode")?.value;
+  const coordsBox = document.getElementById("fast-coords-wrap");
+  if (coordsBox) {
+    coordsBox.style.display = mode === "delivery" ? "block" : "none";
+  }
+}
+
 function renderFastOrderPanel() {
   const adminAddons = document.getElementById("admin-products")?.parentNode;
   if (!adminAddons || document.getElementById("fast-order-box")) return;
@@ -2994,11 +3028,27 @@ function renderFastOrderPanel() {
   box.innerHTML = `
     <h4 style="color:#38bdf8;font-size:14px;margin-bottom:8px;">⚡ CARGA RÁPIDA DE PEDIDO (Dueño)</h4>
     <div style="display:flex;flex-direction:column;gap:8px;">
-      <input type="text" id="fast-client-name" placeholder="Nombre del cliente" class="input" />
-      <input type="tel" id="fast-client-phone" placeholder="Teléfono (opcional, para guardar puntos)" class="input" />
-      <input type="number" id="fast-total-amt" placeholder="Monto Total a cobrar ($)" class="input" />
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="fast-client-name" placeholder="Nombre del cliente" class="input" style="flex:1;" />
+        <button type="button" class="btn-secondary" onclick="startVoiceDictation('fast-client-name', false)" title="Dictar nombre" style="padding:0 12px;">🎤</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="tel" id="fast-client-phone" placeholder="Teléfono (opcional, para guardar puntos)" class="input" style="flex:1;" />
+        <button type="button" class="btn-secondary" onclick="startVoiceDictation('fast-client-phone', true)" title="Dictar teléfono" style="padding:0 12px;">🎤</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="number" id="fast-total-amt" placeholder="Monto Total a cobrar ($)" class="input" style="flex:1;" />
+        <button type="button" class="btn-secondary" onclick="startVoiceDictation('fast-total-amt', true)" title="Dictar monto" style="padding:0 12px;">🎤</button>
+      </div>
+      <select id="fast-order-mode" class="input" onchange="toggleFastCoords()">
+        <option value="pickup">Retiro / Mostrador</option>
+        <option value="delivery">Con Envío (Delivery)</option>
+      </select>
+      <div id="fast-coords-wrap" style="display:none;">
+        <input type="text" id="fast-client-coords" placeholder="Coordenadas (ej: -38.9516, -68.0591)" class="input" style="width:100%;" />
+      </div>
       <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
-        <input type="checkbox" id="fast-skip-points" />
+        <input type="checkbox" id="fast-skip-points" checked />
         <label for="fast-skip-points" style="color:#d4d4d8;">Cliente "amargado" (No sumar puntos)</label>
       </div>
       <button type="button" class="btn-green" onclick="processFastOrder()">Registrar Pedido Manual</button>
@@ -3011,17 +3061,23 @@ async function processFastOrder() {
   const name = document.getElementById("fast-client-name")?.value.trim() || "Mostrador";
   const phone = document.getElementById("fast-client-phone")?.value.trim().replace(/\D/g, "") || "";
   const total = Number(document.getElementById("fast-total-amt")?.value) || 0;
-  const skipPoints = document.getElementById("fast-skip-points")?.checked || false;
+  const mode = document.getElementById("fast-order-mode")?.value || "pickup";
+  const coords = document.getElementById("fast-client-coords")?.value.trim() || "";
+  const skipPoints = document.getElementById("fast-skip-points")?.checked ?? true;
   if (total <= 0) { alert("Ingresá un monto válido."); return; }
+  const addressText = mode === "delivery"
+    ? (coords ? `Envío - Coords: ${coords}` : "Envío (Sin coordenadas)")
+    : "Carga Manual / Mostrador";
   const newOrder = {
     id: Date.now(),
     code: `#R-${String(Date.now()).slice(-4)}`,
     name,
     phone: phone || "Sin Teléfono",
-    address: "Carga Manual / Mostrador",
+    address: addressText,
+    coords: mode === "delivery" ? coords : "",
     total,
     subtotal: total,
-    mode: "delivery",
+    mode,
     status: "recibido",
     paid: true,
     items: [{ name: "Carga Manual de Pedido", price: total, qty: 1 }],
@@ -3052,32 +3108,10 @@ async function processFastOrder() {
   document.getElementById("fast-client-name").value = "";
   document.getElementById("fast-client-phone").value = "";
   document.getElementById("fast-total-amt").value = "";
+  if (document.getElementById("fast-client-coords")) document.getElementById("fast-client-coords").value = "";
   toast("¡Pedido manual registrado con éxito!");
 }
 
-// Ganchos de integración
-const _origSubmitOrder = typeof submitOrder === "function" ? submitOrder : null;
-window.submitOrder = async function(e) {
-  if (e) e.preventDefault();
-  
-  const mode = state.mode;
-  const addr = document.getElementById("cust-address")?.value.trim() || "";
-  const phone = getCleanClientPhone();
-  
-  if (mode === "delivery") {
-    if (!addr) {
-      alert("Por favor, ingresá una dirección de entrega.");
-      return;
-    }
-  }
-
-  const { sub } = getTotals();
-  await addPointsForOrder(sub, phone, false);
-
-  if (_origSubmitOrder) {
-    await _origSubmitOrder.call(this, e);
-  }
-};
     const styleRedClose = document.createElement("style");
 styleRedClose.textContent = `
   .close-modal-x,
