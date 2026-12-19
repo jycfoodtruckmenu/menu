@@ -1755,6 +1755,47 @@ function renderLedger() {
     document.getElementById("sum-sales").textContent = fmt(sales);
     document.getElementById("sum-loss").textContent = fmt(loss);
     document.getElementById("sum-net").textContent = fmt(sales - loss);
+  // --- NUEVO: Resumen por Efectivo, Transferencia y Viajes Delivery ---
+    const salesEntries = periodFiltered.filter(x => x.type === "sale");
+    let totalCash = 0;
+    let totalTransf = 0;
+    let deliveryTrips = 0;
+
+    salesEntries.forEach(x => {
+      if (x.payMethod === "mixto") {
+        totalCash += Number(x.cashAmount) || 0;
+        totalTransf += Number(x.transfAmount) || 0;
+      } else if (x.payMethod === "transferencia") {
+        totalTransf += Number(x.amt) || 0;
+      } else {
+        totalCash += Number(x.amt) || 0;
+      }
+      if (x.isDelivery === true || (x.desc && x.desc.toLowerCase().includes("envío"))) {
+        deliveryTrips += 1;
+      }
+    });
+
+    let extraStats = document.getElementById("ledger-extra-stats");
+    if (!extraStats) {
+      extraStats = document.createElement("div");
+      extraStats.id = "ledger-extra-stats";
+      extraStats.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;";
+      ctrlPanel.parentElement.insertBefore(extraStats, ctrlPanel);
+    }
+    extraStats.innerHTML = `
+      <div style="background:#18181b;border:1px solid rgba(16,185,129,0.4);border-radius:10px;padding:8px;text-align:center;">
+        <div style="font-size:11px;color:#9ca3af;">💵 Efectivo</div>
+        <div style="font-size:14px;font-weight:800;color:#6ee7b7;">${fmt(totalCash)}</div>
+      </div>
+      <div style="background:#18181b;border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:8px;text-align:center;">
+        <div style="font-size:11px;color:#9ca3af;">📲 Transferencia</div>
+        <div style="font-size:14px;font-weight:800;color:#7dd3fc;">${fmt(totalTransf)}</div>
+      </div>
+      <div style="background:#18181b;border:1px solid rgba(250,204,21,0.4);border-radius:10px;padding:8px;text-align:center;">
+        <div style="font-size:11px;color:#9ca3af;">🛵 Viajes Delivery</div>
+        <div style="font-size:14px;font-weight:800;color:#fde047;">${deliveryTrips}</div>
+      </div>
+    `;
 
     const pBtn = (id, label) => `<button type="button" onclick="setLedgerPeriod('${id}')" style="padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;border:1px solid ${state.ledgerPeriod === id ? "#facc15" : "rgba(255,255,255,0.12)"};background:${state.ledgerPeriod === id ? "rgba(250,204,21,0.2)" : "#27272a"};color:${state.ledgerPeriod === id ? "#fde047" : "#d4d4d8"};">${label}</button>`;
 
