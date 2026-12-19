@@ -2230,51 +2230,137 @@ function renderOrdersPanels() {
 
       const list = state.adminOrderTab === "pendientes" ? pends : state.adminOrderTab === "cooking" ? cooking : done;
 
-      const cardsHtml = !list.length
-        ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:18px;background:#1c1c22;border-radius:10px;">No hay pedidos en esta solapa.</p>`
-        : list.map(o => {
-            const code = getOrderCode(o);
-            const cleanPhone = String(o.phone || "").replace(/\D/g, "");
-            const waPhone = cleanPhone.startsWith("54") ? cleanPhone : `549${cleanPhone}`;
-            const waZonaMsg = encodeURIComponent(`Hola ${o.name || ""}! Te escribimos de J & C Food Truck. Lamentablemente no podemos tomar tu pedido (${code}) con envío porque la dirección (${o.addr || ""}) queda fuera de nuestra zona de cobertura actual. ¡Disculpá las molestias!`);
-            return `
-              <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:12px;padding:12px;margin-bottom:10px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                  <div>
-                    <strong style="font-size:14px;color:#fff;">Pedido ${code} · ${o.name}</strong>
-                    <span style="font-size:11px;color:#9ca3af;"> • ${o.time} hs • ${o.phone}</span>
-                  </div>
-                  <div style="display:flex;gap:6px;align-items:center;">
-                    ${getStatusBadge(o.status)}
-                    <button type="button" onclick="toggleOrderPaid('${o.id}')" style="background:${o.paid ? "#059669" : "#d97706"};color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">
-                      ${o.paid ? "✅ PAGADO" : "⏳ PENDIENTE"}
-                    </button>
-                  </div>
-                </div>
-                <p style="font-size:12px;color:#e5e5e7;margin-bottom:4px;">${(o.items || []).join(" • ")}</p>
-                <p style="font-size:12px;color:#facc15;font-weight:700;margin-bottom:4px;">Total: ${fmt(o.total)} (${o.pay === "cash" ? "Efectivo" : o.pay === "transfer" ? "Transf." : "Mixto"})</p>
-                <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
-                ${o.notes ? `<p style="font-size:11px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <select onchange="changeOrderStatus('${o.id}', this.value)" class="input" style="width:auto;padding:5px 8px;font-size:12px;">
-                    <option value="pendiente" ${o.status === "pendiente" ? "selected" : ""}>🕒 Pendiente</option>
-                    <option value="cocina" ${o.status === "cocina" ? "selected" : ""}>👨‍🍳 En cocina</option>
-                    <option value="listo" ${o.status === "listo" ? "selected" : ""}>📦 Listo para retirar</option>
-                    <option value="camino" ${o.status === "camino" ? "selected" : ""}>🛵 En camino</option>
-                    <option value="entregado" ${o.status === "entregado" ? "selected" : ""}>✅ Entregado</option>
-                  </select>
-                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                    <button type="button" onclick="copyClientTrackingLink('${o.id}')" style="background:#1e3a8a;color:#dbeafe;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🔗 Link cliente</button>
-                    <a href="https://wa.me/${waPhone}?text=${waZonaMsg}" target="_blank" rel="noopener noreferrer" style="background:#b45309;color:#fef3c7;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🚫 Fuera de zona</a>
-                    <button type="button" onclick="deleteOrder('${o.id}')" style="background:#dc2626;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🗑️ Borrar</button>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join("");
+    // === MODAL EDITAR PEDIDO (Forma de pago + Agregar productos) ===
+  function openEditOrderModal(orderId) {
+    const o = (state.orders || []).find(x => String(x.id) === String(orderId));
+    if (!o) return;
 
-      adminBox.innerHTML = tabsHtml + cardsHtml;
+    const oldModal = document.getElementById("edit-order-modal");
+    if (oldModal) oldModal.remove();
+
+    const currentPay = o.pay || o.payMethod || "efectivo";
+    const normPay = currentPay === "cash" ? "efectivo" : currentPay === "transfer" ? "transferencia" : currentPay;
+    const isManual = String(o.code || "").startsWith("#R-");
+
+    const prodOpts = (state.products || [])
+      .map(p => `<option value="${p.id}">${p.name} - $${Number(p.price).toLocaleString("es-AR")}</option>`)
+      .join("");
+
+    const modal = document.createElement("div");
+    modal.id = "edit-order-modal";
+    modal.className = "modal-backdrop";
+    modal.innerHTML = `
+      <div class="modal-card">
+        <h3 style="color:#facc15;margin-bottom:10px;">✏️ Editar Pedido ${o.code || ""}</h3>
+        <p style="font-size:12px;color:#9ca3af;margin-bottom:12px;">
+          Cliente: <strong>${o.name}</strong> • Total actual: <strong>${fmt(o.total)}</strong>
+          ${isManual ? "<br><span style='color:#fca5a5;'>Carga manual (no suma puntos)</span>" : "<br><span style='color:#6ee7b7;'>Pedido web (si agregás productos, suma puntos)</span>"}
+        </p>
+
+        <div class="field">
+          <label>Cambiar forma de pago</label>
+          <select id="edit-order-pay" class="input" onchange="document.getElementById('edit-order-mix').style.display = this.value==='mixto' ? 'flex' : 'none'">
+            <option value="efectivo" ${normPay === "efectivo" ? "selected" : ""}>💵 Efectivo</option>
+            <option value="transferencia" ${normPay === "transferencia" ? "selected" : ""}>📲 Transferencia</option>
+            <option value="mixto" ${normPay === "mixto" ? "selected" : ""}>💵📲 Mixto</option>
+          </select>
+        </div>
+
+        <div id="edit-order-mix" style="display:${normPay === "mixto" ? "flex" : "none"};gap:6px;margin-bottom:10px;">
+          <input type="number" id="edit-mix-cash" class="input" placeholder="Efectivo $" value="${o.cashAmount || ""}" />
+          <input type="number" id="edit-mix-transf" class="input" placeholder="Transf. $" value="${o.transfAmount || ""}" />
+        </div>
+
+        <div class="field" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
+          <label>Agregar producto al pedido (opcional)</label>
+          <div style="display:flex;gap:6px;">
+            <select id="edit-add-prod" class="input" style="flex:2;">
+              <option value="">-- No agregar nada --</option>
+              ${prodOpts}
+            </select>
+            <input type="number" id="edit-add-qty" class="input" value="1" min="1" style="width:65px;" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+          <button type="button" class="btn-dark" onclick="document.getElementById('edit-order-modal').remove()">Cancelar</button>
+          <button type="button" class="btn-gold" onclick="saveEditedOrder('${o.id}')">Guardar cambios</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  async function saveEditedOrder(orderId) {
+    const o = (state.orders || []).find(x => String(x.id) === String(orderId));
+    if (!o) return;
+
+    const newPay = document.getElementById("edit-order-pay")?.value || "efectivo";
+    const addProdId = document.getElementById("edit-add-prod")?.value || "";
+    const addQty = Math.max(1, parseInt(document.getElementById("edit-add-qty")?.value, 10) || 1);
+
+    let extraAmt = 0;
+    if (addProdId) {
+      const prod = (state.products || []).find(p => String(p.id) === String(addProdId));
+      if (prod) {
+        extraAmt = (Number(prod.price) || 0) * addQty;
+        o.items = Array.isArray(o.items) ? o.items : [];
+        o.items.push(`${addQty}x ${prod.name}`);
+        o.total = (Number(o.total) || 0) + extraAmt;
+        prod.soldCount = (Number(prod.soldCount) || 0) + addQty;
+
+        // Solo sumar puntos si es pedido WEB (no Carga Rápida)
+        const isManual = String(o.code || "").startsWith("#R-");
+        const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+        if (!isManual && cleanPhone.length >= 7 && typeof addPointsForOrder === "function") {
+          await addPointsForOrder(extraAmt, cleanPhone, false);
+        }
+      }
     }
+
+    o.pay = newPay === "efectivo" ? "cash" : newPay === "transferencia" ? "transfer" : "mixto";
+    o.payMethod = newPay;
+    if (newPay === "efectivo") {
+      o.cashAmount = Number(o.total) || 0;
+      o.transfAmount = 0;
+    } else if (newPay === "transferencia") {
+      o.cashAmount = 0;
+      o.transfAmount = Number(o.total) || 0;
+    } else {
+      o.cashAmount = Number(document.getElementById("edit-mix-cash")?.value) || 0;
+      o.transfAmount = Number(document.getElementById("edit-mix-transf")?.value) || 0;
+    }
+
+    // Actualizar en Firebase si está disponible
+    try {
+      if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined" && window.db) {
+        await window.set(window.fbRef(window.db, "orders/" + o.id), o);
+      }
+    } catch (e) {}
+
+    // Si hay extra en el libro contable, sumarlo
+    if (extraAmt > 0) {
+      state.ledger.unshift({
+        id: Date.now(),
+        type: "sale",
+        category: "Ventas",
+        desc: `Agregado a pedido ${o.code || ""}: ${o.name}`,
+        amt: extraAmt,
+        payMethod: newPay,
+        cashAmount: newPay === "efectivo" ? extraAmt : 0,
+        transfAmount: newPay === "transferencia" ? extraAmt : 0,
+        isDelivery: false,
+        date: new Date().toISOString().split("T")[0],
+        createdAt: Date.now(),
+        time: new Date().toLocaleTimeString("es-AR")
+      });
+    }
+
+    saveState();
+    document.getElementById("edit-order-modal")?.remove();
+    if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+    if (typeof renderLedger === "function") renderLedger();
+    toast("Pedido actualizado correctamente");
   }
 
   const delivBox = document.getElementById("delivery-orders-list");
