@@ -3035,9 +3035,13 @@ function toggleFastCoords() {
 function renderFastOrderPanel() {
   const adminAddons = document.getElementById("admin-products")?.parentNode;
   if (!adminAddons || document.getElementById("fast-order-box")) return;
+
   const box = document.createElement("div");
   box.id = "fast-order-box";
   box.style.cssText = "margin:20px 0;padding:14px;border-radius:14px;background:#18181b;border:1px solid #38bdf8;";
+
+  const productOptions = (state.products || []).map(p => `<option value="${p.id}">${p.name} - $${p.price.toLocaleString("es-AR")}</option>`).join("");
+
   box.innerHTML = `
     <h4 style="color:#38bdf8;font-size:14px;margin-bottom:8px;">⚡ CARGA RÁPIDA DE PEDIDO (Dueño)</h4>
     <div style="display:flex;flex-direction:column;gap:8px;">
@@ -3049,10 +3053,22 @@ function renderFastOrderPanel() {
         <input type="tel" id="fast-client-phone" placeholder="Teléfono (opcional, para guardar puntos)" class="input" style="flex:1;" />
         <button type="button" class="btn-secondary" onclick="startVoiceDictation('fast-client-phone', true)" title="Dictar teléfono" style="padding:0 12px;">🎤</button>
       </div>
-      <div style="display:flex;gap:6px;">
-        <input type="number" id="fast-total-amt" placeholder="Monto Total a cobrar ($)" class="input" style="flex:1;" />
-        <button type="button" class="btn-secondary" onclick="startVoiceDictation('fast-total-amt', true)" title="Dictar monto" style="padding:0 12px;">🎤</button>
+      
+      <div style="margin-top:10px; border-top: 1px solid #333; padding-top: 10px;">
+        <label style="color:#d4d4d8; font-size: 13px; display: block; margin-bottom: 4px;">Agregar Productos:</label>
+        <div style="display:flex;gap:6px; margin-bottom: 8px;">
+          <select id="fast-prod-select" class="input" style="flex:2;">${productOptions}</select>
+          <input type="number" id="fast-prod-qty" class="input" value="1" min="1" style="width: 70px;" />
+          <button type="button" class="btn-gold" onclick="addProdToFastOrder()" style="padding: 0 12px;">+ Agregar</button>
+        </div>
+        <div id="fast-order-items-list" style="background: #000; border-radius: 8px; padding: 8px; font-size: 12px; margin-bottom: 10px; max-height: 120px; overflow-y: auto;">
+          <span style="color: #666;">No hay productos agregados.</span>
+        </div>
+        <div style="text-align: right; font-weight: bold; font-size: 14px; color: #facc15; margin-bottom: 10px;">
+          Total Calculado: $<span id="fast-order-total">0</span>
+        </div>
       </div>
+
       <select id="fast-order-mode" class="input" onchange="toggleFastCoords()">
         <option value="pickup">Retiro / Mostrador</option>
         <option value="delivery">Con Envío (Delivery)</option>
@@ -3070,17 +3086,85 @@ function renderFastOrderPanel() {
   adminAddons.appendChild(box);
 }
 
+window._fastOrderItems = [];
+
+function addProdToFastOrder() {
+  const select = document.getElementById("fast-prod-select");
+  const qtyInput = document.getElementById("fast-prod-qty");
+  if (!select || !qtyInput) return;
+
+  const prodId = select.value;
+  const qty = parseInt(qtyInput.value, 10) || 1;
+  const prod = state.products.find(p => p.id === prodId);
+  if (!prod || qty <= 0) return;
+
+  const existingIndex = window._fastOrderItems.findIndex(i => i.id === prodId);
+  if (existingIndex >= 0) {
+    window._fastOrderItems[existingIndex].qty += qty;
+  } else {
+    window._fastOrderItems.push({ id: prodId, name: prod.name, price: prod.price, qty: qty });
+  }
+
+  updateFastOrderUI();
+}
+
+function removeProdFromFastOrder(index) {
+  window._fastOrderItems.splice(index, 1);
+  updateFastOrderUI();
+}
+
+function updateFastOrderUI() {
+  const listContainer = document.getElementById("fast-order-items-list");
+  const totalSpan = document.getElementById("fast-order-total");
+  if (!listContainer || !totalSpan) return;
+
+  if (window._fastOrderItems.length === 0) {
+    listContainer.innerHTML = '<span style="color: #666;">No hay productos agregados.</span>';
+    totalSpan.textContent = "0";
+    return;
+  }
+
+  let total = 0;
+  listContainer.innerHTML = window._fastOrderItems.map((item, index) => {
+    const itemTotal = item.price * item.qty;
+    total += itemTotal;
+    return `
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; border-bottom: 1px solid #222; padding-bottom: 4px;">
+        <span>${item.qty}x ${item.name} ($${item.price.toLocaleString("es-AR")} c/u)</span>
+        <span>
+          <strong>$${itemTotal.toLocaleString("es-AR")}</strong>
+          <button type="button" onclick="removeProdFromFastOrder(${index})" style="background: red; color: #fff; border: none; border-radius: 4px; padding: 2px 6px; margin-left: 6px; cursor: pointer;">X</button>
+        </span>
+      </div>
+    `;
+  }).join("");
+
+  totalSpan.textContent = total.toLocaleString("es-AR");
+}
 async function processFastOrder() {
   const name = document.getElementById("fast-client-name")?.value.trim() || "Mostrador";
   const phone = document.getElementById("fast-client-phone")?.value.trim().replace(/\D/g, "") || "";
-  const total = Number(document.getElementById("fast-total-amt")?.value) || 0;
   const mode = document.getElementById("fast-order-mode")?.value || "pickup";
   const coords = document.getElementById("fast-client-coords")?.value.trim() || "";
   const skipPoints = document.getElementById("fast-skip-points")?.checked ?? true;
-  if (total <= 0) { alert("Ingresá un monto válido."); return; }
+
+  if (!window._fastOrderItems || window._fastOrderItems.length === 0) {
+    alert("Agregá al menos un producto al pedido.");
+    return;
+  }
+
+  const total = window._fastOrderItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
   const addressText = mode === "delivery"
     ? (coords ? `Envío - Coords: ${coords}` : "Envío (Sin coordenadas)")
     : "Carga Manual / Mostrador";
+
+  const itemsFormatted = window._fastOrderItems.map(i => ({
+    name: i.name,
+    price: i.price,
+    qty: i.qty
+  }));
+  const itemsText = window._fastOrderItems.map(i => `${i.qty}x ${i.name}`).join(", ");
+
   const newOrder = {
     id: Date.now(),
     code: `#R-${String(Date.now()).slice(-4)}`,
@@ -3093,35 +3177,54 @@ async function processFastOrder() {
     mode,
     status: "recibido",
     paid: true,
-    items: [{ name: "Carga Manual de Pedido", price: total, qty: 1 }],
+    items: itemsFormatted,
     createdAt: Date.now()
   };
+
   state.orders.unshift(newOrder);
+
+  // Actualizar contadores de vendidos de los productos
+  window._fastOrderItems.forEach(item => {
+    const prod = state.products.find(p => p.id === item.id);
+    if (prod) {
+      prod.soldCount = (Number(prod.soldCount) || 0) + item.qty;
+    }
+  });
+  saveState();
+
   try {
     if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined") {
       await window.set(window.fbRef(window.db, "orders/" + newOrder.id), newOrder);
     }
   } catch {}
+
   if (!skipPoints && phone.length >= 7) {
     await addPointsForOrder(total, phone, false);
   }
+
   state.ledger.unshift({
     id: Date.now(),
     type: "sale",
     category: "Ventas",
-    desc: `Venta Rápida: ${name}`,
+    desc: `Venta Rápida: ${name} (${itemsText})`,
     amt: total,
     date: new Date().toISOString().split("T")[0],
     createdAt: Date.now(),
     time: new Date().toLocaleTimeString("es-AR")
   });
   saveState();
+
   if (typeof renderOrdersPanels === "function") renderOrdersPanels();
   if (typeof renderLedger === "function") renderLedger();
+  if (typeof renderAdmin === "function") renderAdmin();
+
+  // Resetear formulario y lista temporal
+  window._fastOrderItems = [];
+  updateFastOrderUI();
   document.getElementById("fast-client-name").value = "";
   document.getElementById("fast-client-phone").value = "";
-  document.getElementById("fast-total-amt").value = "";
   if (document.getElementById("fast-client-coords")) document.getElementById("fast-client-coords").value = "";
+
   toast("¡Pedido manual registrado con éxito!");
 }
 
