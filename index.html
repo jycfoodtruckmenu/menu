@@ -1640,13 +1640,25 @@ function submitOrder(e) {
     renderLedger();
   }
 
-  function deleteLedgerItem(id) {
-    if (!confirm("¿Borrar este movimiento del libro contable?")) return;
-    state.ledger = (state.ledger || []).filter(x => String(x.id) !== String(id));
-    saveState();
-    renderLedger();
-    toast("Movimiento eliminado");
+async function deleteLedgerItem(id) {
+  if (!confirm("¿Borrar este movimiento del libro contable?")) return;
+  
+  // Lo borramos del estado local
+  state.ledger = (state.ledger || []).filter(x => String(x.id) !== String(id));
+  saveState();
+  renderLedger();
+  toast("Movimiento eliminado");
+
+  // Y ahora lo eliminamos también de Firebase
+  try {
+    if (typeof window.db !== "undefined" && typeof window.ref !== "undefined" && typeof window.remove !== "undefined") {
+      const itemRef = window.ref(window.db, "ledger/" + id);
+      await window.remove(itemRef);
+    }
+  } catch (err) {
+    console.error("Error al borrar de Firebase:", err);
   }
+}
 
   function addLedger(e) {
     e.preventDefault();
