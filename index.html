@@ -598,12 +598,15 @@
       return set(newEntryRef, finalEntry).then(() => finalEntry);
     };
 
-    window.fbWatchLedger = function(callback) {
-      return onValue(ref(db, "ledger"), (snap) => {
-        const val = snap.val() || {};
-        callback(Object.values(val));
-      });
-    };
+window.fbWatchLedger = function(callback) {
+    return onValue(ref(db, "ledger"), (snap) => {
+      const val = snap.val();
+      callback(val ? Object.values(val) : []);
+    });
+  };
+  window.fbClearLedger = function() {
+    return set(ref(db, "ledger"), null);
+  };
     window.fbGetPoints = async function(phone) {
       if (!phone) return 0;
       const snap = await get(ref(db, `points/${phone}`));
