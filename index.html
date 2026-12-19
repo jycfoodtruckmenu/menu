@@ -686,7 +686,7 @@ const CATALOG = [
       ledger: saved?.ledger || []
     };
 
- function saveState() {
+function saveState() {
       const nameEl = document.getElementById("cust-name");
       const phoneEl = document.getElementById("cust-phone");
       const addrEl = document.getElementById("cust-address");
@@ -707,6 +707,14 @@ const CATALOG = [
           notes: notesEl ? notesEl.value : ""
         }
       }));
+      if (typeof window.fbSaveConfig === "function") {
+        window.fbSaveConfig({
+          products: state.products,
+          eta: state.eta,
+          discPct: state.discPct,
+          promoTxt: state.promoTxt
+        });
+      }
     }
 
     function restoreCartAndClient() {
