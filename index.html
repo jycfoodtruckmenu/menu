@@ -3324,9 +3324,16 @@ function renderFastOrderPanel() {
         <option value="pickup">Retiro / Mostrador</option>
         <option value="delivery">Con Envío (Delivery)</option>
       </select>
-      <div id="fast-coords-wrap" style="display:none;">
-        <input type="text" id="fast-client-coords" placeholder="Coordenadas (ej: -38.9516, -68.0591)" class="input" style="width:100%;" />
-      </div>
+    <div id="fast-coords-wrap" style="display:none;">
+  <input type="text" id="fast-client-coords" oninput="updateFastCoordsMap()" placeholder="Coordenadas (ej: -38.9516, -68.0591)" class="input" style="width:100%;" />
+  <div id="fast-map-preview-wrap" style="display:none; margin-top:8px; border-radius:10px; overflow:hidden; border:1px solid rgba(250,204,21,0.45); background:#000;">
+    <iframe id="fast-map-preview-iframe" style="width:100%; height:170px; border:0; display:block;" loading="lazy"></iframe>
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#141418; font-size:11.5px;">
+      <span style="color:#fde047; font-weight:700;">📍 Vista previa de ubicación</span>
+      <a id="fast-map-preview-link" href="#" target="_blank" style="color:#6ee7b7; text-decoration:none; font-weight:700;">Abrir en Google Maps ↗</a>
+    </div>
+  </div>
+</div>
 
       <select id="fast-pay-method" class="input" onchange="toggleFastMix()">
         <option value="efectivo">💵 Efectivo</option>
@@ -3404,6 +3411,26 @@ function updateFastOrderUI() {
 
   totalSpan.textContent = total.toLocaleString("es-AR");
 }
+  function updateFastCoordsMap() {
+  const input = document.getElementById("fast-client-coords")?.value.trim() || "";
+  const wrap = document.getElementById("fast-map-preview-wrap");
+  const iframe = document.getElementById("fast-map-preview-iframe");
+  const link = document.getElementById("fast-map-preview-link");
+  if (!wrap || !iframe || !link) return;
+
+  const clean = input.replace(/\s+/g, "");
+  const parts = clean.split(",");
+  if (parts.length === 2 && !isNaN(Number(parts[0])) && !isNaN(Number(parts[1]))) {
+    const lat = Number(parts[0]);
+    const lng = Number(parts[1]);
+    iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+    link.href = `https://www.google.com/maps?q=${lat},${lng}`;
+    wrap.style.display = "block";
+  } else {
+    iframe.src = "";
+    wrap.style.display = "none";
+  }
+}  
 async function processFastOrder() {
   const name = document.getElementById("fast-client-name")?.value.trim() || "Mostrador";
   const phone = document.getElementById("fast-client-phone")?.value.trim().replace(/\D/g, "") || "";
