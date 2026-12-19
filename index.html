@@ -2229,7 +2229,61 @@ function renderOrdersPanels() {
       `;
 
       const list = state.adminOrderTab === "pendientes" ? pends : state.adminOrderTab === "cooking" ? cooking : done;
+const cardsHtml = !list.length
+        ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:18px;background:#1c1c22;border-radius:10px;">No hay pedidos en esta solapa.</p>`
+        : list.map(o => {
+            const code = getOrderCode(o);
+            const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+            const waPhone = cleanPhone.startsWith("54") ? cleanPhone : `549${cleanPhone}`;
+            const waZonaMsg = encodeURIComponent(`Hola ${o.name || ""}! Te escribimos de J & C Food Truck. Lamentablemente no podemos tomar tu pedido (${code}) con envío porque la dirección (${o.addr || ""}) queda fuera de nuestra zona de cobertura actual. ¡Disculpá las molestias!`);
+            const itemsText = Array.isArray(o.items)
+              ? o.items.map(it => typeof it === "object" ? `${it.qty}x ${it.name}` : it).join(" • ")
+              : "";
+            const payVal = o.pay || o.payMethod || "cash";
+            const payLabel = (payVal === "cash" || payVal === "efectivo") ? "Efectivo"
+              : (payVal === "transfer" || payVal === "transferencia") ? "Transf."
+              : "Mixto";
 
+            return `
+              <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:12px;padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                  <div>
+                    <strong style="font-size:14px;color:#fff;">Pedido ${code} · ${o.name}</strong>
+                    <span style="font-size:11px;color:#9ca3af;"> • ${o.time || ""} hs • ${o.phone}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    ${getStatusBadge(o.status)}
+                    <button type="button" onclick="toggleOrderPaid('${o.id}')" style="background:${o.paid ? "#059669" : "#d97706"};color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">
+                      ${o.paid ? "✅ PAGADO" : "⏳ PENDIENTE"}
+                    </button>
+                  </div>
+                </div>
+                <p style="font-size:12px;color:#e5e5e7;margin-bottom:4px;">${itemsText}</p>
+                <p style="font-size:12px;color:#facc15;font-weight:700;margin-bottom:4px;">Total: ${fmt(o.total)} (${payLabel})</p>
+                <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr || o.address || ""} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
+                ${o.notes ? `<p style="font-size:11px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <select onchange="changeOrderStatus('${o.id}', this.value)" class="input" style="width:auto;padding:5px 8px;font-size:12px;">
+                    <option value="pendiente" ${o.status === "pendiente" ? "selected" : ""}>🕒 Pendiente</option>
+                    <option value="cocina" ${o.status === "cocina" ? "selected" : ""}>👨‍🍳 En cocina</option>
+                    <option value="listo" ${o.status === "listo" ? "selected" : ""}>📦 Listo para retirar</option>
+                    <option value="camino" ${o.status === "camino" ? "selected" : ""}>🛵 En camino</option>
+                    <option value="entregado" ${o.status === "entregado" ? "selected" : ""}>✅ Entregado</option>
+                  </select>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" onclick="openEditOrderModal('${o.id}')" style="background:#7c3aed;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">✏️ Editar</button>
+                    <button type="button" onclick="copyClientTrackingLink('${o.id}')" style="background:#1e3a8a;color:#dbeafe;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🔗 Link cliente</button>
+                    <a href="https://wa.me/${waPhone}?text=${waZonaMsg}" target="_blank" rel="noopener noreferrer" style="background:#b45309;color:#fef3c7;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🚫 Fuera de zona</a>
+                    <button type="button" onclick="deleteOrder('${o.id}')" style="background:#dc2626;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🗑️ Borrar</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      adminBox.innerHTML = tabsHtml + cardsHtml;
+    }
+  }
     // === MODAL EDITAR PEDIDO (Forma de pago + Agregar productos) ===
   function openEditOrderModal(orderId) {
     const o = (state.orders || []).find(x => String(x.id) === String(orderId));
