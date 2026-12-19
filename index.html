@@ -2737,15 +2737,16 @@ function initRealtimeSync() {
       if (typeof syncModalTrackingView === "function") syncModalTrackingView();
     });
   }
-  if (typeof window.fbWatchLedger === "function") {
-    window.fbWatchLedger((ledgerList) => {
-      if (Array.isArray(ledgerList) && ledgerList.length) {
-        state.ledger = ledgerList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+if (typeof window.fbWatchLedger === "function") {
+      window.fbWatchLedger((ledgerList) => {
+        state.ledger = Array.isArray(ledgerList)
+          ? ledgerList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          : [];
         if (typeof renderAdmin === "function") renderAdmin();
-      }
-    });
+      });
+    }
   }
-}
+
 
 if (document.readyState === "complete") {
   initRealtimeSync();
