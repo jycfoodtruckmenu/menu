@@ -1542,6 +1542,7 @@ function submitOrder(e) {
     if (!confirm("¿Seguro que querés poner en 0 todos los contadores de vendidos (pizzas de prueba, etc.)?")) return;
     state.products.forEach(p => { p.soldCount = 0; });
     saveState();
+   pushConfigToFirebase();
     renderAdmin();
     toast("Contadores de vendidos reiniciados a 0");
   }
