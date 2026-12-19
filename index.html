@@ -3433,6 +3433,22 @@ async function processFastOrder() {
     transfAmount = Number(document.getElementById("fast-mix-transf")?.value) || 0;
   }
 
+// Extraer lat, lng y armar link de Google Maps si hay coordenadas
+  let lat = null;
+  let lng = null;
+  let mapsLink = "";
+  if (mode === "delivery" && coords) {
+    const clean = coords.replace(/\s+/g, "");
+    const parts = clean.split(",");
+    if (parts.length === 2 && !isNaN(Number(parts[0])) && !isNaN(Number(parts[1]))) {
+      lat = Number(parts[0]);
+      lng = Number(parts[1]);
+      mapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+    } else if (coords.startsWith("http")) {
+      mapsLink = coords;
+    }
+  }
+
   const addressText = mode === "delivery"
     ? (coords ? `Envío - Coords: ${coords}` : "Envío (Sin coordenadas)")
     : "Carga Manual / Mostrador";
@@ -3450,20 +3466,24 @@ async function processFastOrder() {
     name,
     phone: phone || "Sin Teléfono",
     address: addressText,
+    addr: addressText,
     coords: mode === "delivery" ? coords : "",
+    lat,
+    lng,
+    mapsLink,
     total,
     subtotal: total,
     mode,
+    pay: payMethod,
     payMethod,
     cashAmount,
     transfAmount,
     notes,
     status: "recibido",
-    paid: true,
+    paid: payMethod === "transferencia",
     items: itemsFormatted,
     createdAt: Date.now()
   };
-
   state.orders.unshift(newOrder);
 
   // Actualizar contadores de vendidos de los productos
