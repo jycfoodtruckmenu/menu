@@ -3273,8 +3273,8 @@ function toggleFastCoords() {
   if (coordsBox) {
     coordsBox.style.display = mode === "delivery" ? "block" : "none";
   }
+  updateFastOrderUI();
 }
-
 function toggleFastMix() {
   const pay = document.getElementById("fast-pay-method")?.value;
   const mixBox = document.getElementById("fast-mix-wrap");
