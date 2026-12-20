@@ -3493,14 +3493,17 @@ const total = mode === "delivery" ? itemTotal + SHIPPING_COST : itemTotal;
   }));
   const itemsText = window._fastOrderItems.map(i => `${i.qty}x ${i.name}`).join(", ");
 
+ const now = new Date();
+  const timeStr = now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+
   const newOrder = {
     id: Date.now(),
     code: `#R-${String(Date.now()).slice(-4)}`,
-    name,
+    name: name || "Mostrador",
     phone: phone || "Sin Teléfono",
     address: addressText,
     addr: addressText,
-    coords: mode === "delivery" ? coords : "",
+    coords: mode === "delivery" ? (mapsLink || coords) : "",
     lat,
     lng,
     mapsLink,
@@ -3512,8 +3515,10 @@ const total = mode === "delivery" ? itemTotal + SHIPPING_COST : itemTotal;
     cashAmount,
     transfAmount,
     notes,
-status: "pendiente",    paid: payMethod === "transferencia",
+    status: "pendiente",
+    paid: payMethod === "transferencia",
     items: itemsFormatted,
+    time: timeStr,
     createdAt: Date.now()
   };
   state.orders.unshift(newOrder);
