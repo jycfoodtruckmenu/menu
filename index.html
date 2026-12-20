@@ -3512,8 +3512,7 @@ const total = mode === "delivery" ? itemTotal + SHIPPING_COST : itemTotal;
     cashAmount,
     transfAmount,
     notes,
-    status: "recibido",
-    paid: payMethod === "transferencia",
+status: "pendiente",    paid: payMethod === "transferencia",
     items: itemsFormatted,
     createdAt: Date.now()
   };
