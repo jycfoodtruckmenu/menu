@@ -3385,6 +3385,7 @@ function removeProdFromFastOrder(index) {
 function updateFastOrderUI() {
   const listContainer = document.getElementById("fast-order-items-list");
   const totalSpan = document.getElementById("fast-order-total");
+  const modeSelect = document.getElementById("fast-order-mode");
   if (!listContainer || !totalSpan) return;
 
   if (window._fastOrderItems.length === 0) {
@@ -3393,7 +3394,7 @@ function updateFastOrderUI() {
     return;
   }
 
-  let total = 0;
+let total = 0;
   listContainer.innerHTML = window._fastOrderItems.map((item, index) => {
     const itemTotal = item.price * item.qty;
     total += itemTotal;
@@ -3408,9 +3409,14 @@ function updateFastOrderUI() {
     `;
   }).join("");
 
+  if (modeSelect && modeSelect.value === "delivery") {
+    total += SHIPPING_COST;
+  }
+
   totalSpan.textContent = total.toLocaleString("es-AR");
 }
-  function updateFastCoordsMap() {
+
+function updateFastCoordsMap() {
   const input = document.getElementById("fast-client-coords")?.value.trim() || "";
   const wrap = document.getElementById("fast-map-preview-wrap");
   const iframe = document.getElementById("fast-map-preview-iframe");
@@ -3429,7 +3435,7 @@ function updateFastOrderUI() {
     iframe.src = "";
     wrap.style.display = "none";
   }
-}  
+}
 async function processFastOrder() {
   const name = document.getElementById("fast-client-name")?.value.trim() || "Mostrador";
   const phone = document.getElementById("fast-client-phone")?.value.trim().replace(/\D/g, "") || "";
@@ -3448,7 +3454,8 @@ async function processFastOrder() {
     return;
   }
 
-  const total = window._fastOrderItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+ const itemTotal = window._fastOrderItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+const total = mode === "delivery" ? itemTotal + SHIPPING_COST : itemTotal;
 
   if (payMethod === "efectivo") {
     cashAmount = total;
