@@ -2518,7 +2518,7 @@ const delivBox = document.getElementById("delivery-orders-list");
 
         let digits = String(o.phone || "").replace(/\D/g, "").replace(/^0+/, "");
         if (digits && !digits.startsWith("54")) digits = "549" + digits;
-        const waMsg = encodeURIComponent(`Hola ${customerName}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
+      const waMsg = encodeURIComponent(`Hola ${customerName}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
         const waLink = digits ? `https://wa.me/${digits}?text=${waMsg}` : "";
         return `
         <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;margin-bottom:10px;">
