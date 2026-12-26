@@ -2868,6 +2868,26 @@ function initRealtimeSync() {
       if (typeof cfg.discPct !== "undefined") state.discPct = cfg.discPct;
       if (typeof cfg.promoTxt !== "undefined") state.promoTxt = cfg.promoTxt;
       if (typeof saveState === "function") saveState();
+      if (typeof refreshAllViewsFromStorage === "function") refreshAllViewsFromStorage();
+    });
+  }
+  if (typeof window.fbWatchOrders === "function") {
+    window.fbWatchOrders((ordersList) => {
+      state.orders = (Array.isArray(ordersList) ? ordersList : []).filter(o => o && !o.deleted);
+      if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+      if (typeof renderClientStatus === "function") renderClientStatus();
+      if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+    });
+  }
+  if (typeof window.fbWatchLedger === "function") {
+    window.fbWatchLedger((ledgerList) => {
+      if (Array.isArray(ledgerList)) {
+        state.ledger = ledgerList;
+        if (typeof renderLedger === "function") renderLedger();
+      }
+    });
+  }
+}
 
 if (document.readyState === "complete") {
   initRealtimeSync();
@@ -2923,8 +2943,8 @@ function usarUbicacionActual() {
       }
     },
     () => {
-  if (inputDir) inputDir.value = "";
-    alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
+      if (inputDir) inputDir.value = "";
+      alert("No pudimos acceder a tu ubicación. Activá el GPS del celular o escribí una referencia de tu casa.");
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );
@@ -2995,7 +3015,8 @@ function openDeliveryStepModal() {
   nameInputs.forEach(el => { el.value = name; });
   phoneInputs.forEach(el => { el.value = phone; });
   notesInputs.forEach(el => { el.value = notes; });
-const mobModal = document.getElementById("mobile-cart-modal");
+
+  const mobModal = document.getElementById("mobile-cart-modal");
   if (mobModal) {
     mobModal.classList.add("hidden");
     mobModal.style.setProperty("display", "none", "important");
@@ -3030,7 +3051,6 @@ function closeDeliveryStepModal() {
     }
   }
 }
-
 function chooseDeliveryInModal(mode) {
   setDeliveryMode(mode);
   const addrGroup = document.getElementById("addr-group");
