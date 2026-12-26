@@ -2494,28 +2494,28 @@ const o = (state.orders || []).find(x => String(x.id) === String(orderId) || Str
   }
 
 const delivBox = document.getElementById("delivery-orders-list");
-  if (delivBox) {
-    const envios = orders.filter(o => {
-      const isDelivery =
-        o.mode === "delivery" ||
-        o.delivery === true ||
-        o.type === "delivery" ||
-        Boolean(o.coords || o.mapsLink);
-      return isDelivery && !["entregado", "rechazado"].includes(o.status);
-    });
-    if (!envios.length) {
-      delivBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">No hay envíos pendientes en este momento.</p>`;
-    } else {
-      delivBox.innerHTML = envios.map(o => {
-        const customerName = o.name || o.customer || o.customerName || "Mostrador";
-        const orderTotal = Number(o.total ?? o.finalTotal ?? o.subtotal ?? 0) || 0;
-        const orderAddr = o.addr || o.address || "Sin dirección";
-        const mapUrl = String(o.mapsLink || o.coords || "").trim();
-        const hasMap = /^https?:\/\//i.test(mapUrl);
-        const itemsText = Array.isArray(o.items)
-          ? o.items.map(it => (typeof it === "object" ? `${it.qty}x ${it.name}` : it)).join(" • ")
-          : (o.itemsText || "");
-
+if (delivBox) {
+  const sourceOrders = Array.isArray(orders) ? orders : (state.orders || []);
+  const envios = sourceOrders.filter(o => {
+    const isDelivery =
+      o.mode === "delivery" ||
+      o.delivery === true ||
+      o.type === "delivery" ||
+      Boolean(o.coords || o.mapsLink);
+    return isDelivery && !["entregado", "rechazado"].includes(o.status);
+  });
+  if (!envios.length) {
+    delivBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">No hay envíos pendientes en este momento.</p>`;
+  } else {
+    delivBox.innerHTML = envios.map(o => {
+      const customerName = o.name || o.customer || o.customerName || "Mostrador";
+      const orderTotal = Number(o.total ?? o.finalTotal ?? o.subtotal ?? 0) || 0;
+      const orderAddr = o.addr || o.address || "Sin dirección";
+      const mapUrl = String(o.mapsLink || o.coords || "").trim();
+      const hasMap = /^https?:\/\//i.test(mapUrl);
+      const itemsText = Array.isArray(o.items)
+        ? o.items.map(it => (typeof it === "object" ? `${it.qty}x ${it.name}` : it)).join(" • ")
+        : (o.itemsText || "");
         let digits = String(o.phone || "").replace(/\D/g, "").replace(/^0+/, "");
         if (digits && !digits.startsWith("54")) digits = "549" + digits;
       const waMsg = encodeURIComponent(`Hola ${customerName}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
