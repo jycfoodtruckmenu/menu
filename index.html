@@ -2417,11 +2417,13 @@ function renderOrdersPanels() {
                   </div>
                 ` : ""}
               </div>
-            `;
+  `;
           }).join("");
       adminBox.innerHTML = tabsHtml + cardsHtml;
     }
   }
+}
+  
 // === MODAL EDITAR PEDIDO (Forma de pago + Agregar productos) ===
 function openEditOrderModal(orderId) {
   const o = (state.orders || []).find(x => String(x.id) === String(orderId));
