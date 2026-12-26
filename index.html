@@ -802,28 +802,45 @@ function renderCats() {
     "Papas y Acompañamientos": "Papas",
     "Pollo al Spiedo": "Pollo"
   };
-  document.getElementById("category-tabs").innerHTML = cats.map(c =>
-    `<button type="button" class="btn-dark ${state.cat === c ? "active" : ""}" onclick="setCat('${c}')">${getCatIcon(c)} ${labels[c] || c}</button>`
+  const tabsEl = document.getElementById("category-tabs");
+  if (!tabsEl) return;
+  const activeCat = state.cat || "Todas";
+  tabsEl.innerHTML = cats.map(c =>
+    `<button type="button" class="btn-dark ${activeCat === c ? "active" : ""}" onclick="setCat('${c}')">${getCatIcon(c)} ${labels[c] || c}</button>`
   ).join("");
 }
-    function setCat(c) { state.cat = c; renderCats(); renderMenu(); }
 
-    function getProductCartQty(prodId) {
-      return state.cart.reduce((sum, item) => {
-        if (Array.isArray(item.ids) && item.ids.includes(prodId)) {
-          return sum + (Number(item.qty) || 0);
-        }
-        return sum;
-      }, 0);
+function setCat(c) {
+  state.cat = c;
+  renderCats();
+  renderMenu();
+}
+
+function getProductCartQty(prodId) {
+  const cart = Array.isArray(state.cart) ? state.cart : [];
+  return cart.reduce((sum, item) => {
+    if (Array.isArray(item?.ids) && item.ids.includes(prodId)) {
+      return sum + (Number(item.qty) || 0);
     }
+    return sum;
+  }, 0);
+}
 
-    function renderMenu() {
-      saveState();
-      const q = (document.getElementById("menu-search").value || "").toLowerCase().trim();
-      const list = state.products.filter(
-        p => (state.cat === "Todas" || p.cat === state.cat) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
-      );
-      const grid = document.getElementById("menu-grid");
+function renderMenu() {
+  if (typeof saveState === "function") saveState();
+  const searchEl = document.getElementById("menu-search");
+  const q = (searchEl?.value || "").toLowerCase().trim();
+  const products = Array.isArray(state.products) ? state.products : [];
+  const activeCat = state.cat || "Todas";
+  const list = products.filter(p => {
+    if (!p) return false;
+    const matchCat = activeCat === "Todas" || p.cat === activeCat;
+    const name = String(p.name || "").toLowerCase();
+    const desc = String(p.desc || "").toLowerCase();
+    return matchCat && (!q || name.includes(q) || desc.includes(q));
+  });
+  const grid = document.getElementById("menu-grid");
+  if (!grid) return;
       if (!list.length) {
         grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:#9ca3af;">No hay productos con ese filtro.</div>`;
         return;
