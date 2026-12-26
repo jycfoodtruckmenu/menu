@@ -2109,22 +2109,41 @@ function updateEta(v) {
     toast(ord.paid ? "Marcado como PAGADO" : "Marcado como PENDIENTE");
   }
 
-  function changeOrderStatus(id, newStatus) {
-    const ord = (state.orders || []).find(o => String(o.id) === String(id));
-    if (!ord) return;
-    ord.status = newStatus;
-    if (typeof window.fbUpdateOrder === "function") {
-      window.fbUpdateOrder(ord.id, { status: ord.status }).catch((err) => {
-        console.error("Error actualizando estado en Firebase:", err);
-      });
-    }
-    saveState();
-    renderOrdersPanels();
-    renderClientStatus();
-    if (typeof syncModalTrackingView === "function") syncModalTrackingView();
-    toast("Estado actualizado");
+function changeOrderStatus(id, newStatus) {
+  const ord = (state.orders || []).find(o => String(o.id) === String(id));
+  if (!ord) return;
+
+  const normalizedTotal = Number(ord.total ?? ord.finalTotal ?? ord.subtotal ?? 0) || 0;
+  const normalizedTime = ord.time || ord.hour || "";
+  const normalizedAddr = ord.addr || ord.address || "";
+  const normalizedName = ord.name || ord.customer || ord.customerName || "Mostrador";
+
+  ord.status = newStatus;
+  ord.total = normalizedTotal;
+  if (normalizedTime && !ord.time) ord.time = normalizedTime;
+  if (normalizedAddr && !ord.addr) ord.addr = normalizedAddr;
+  if (normalizedName && !ord.name) ord.name = normalizedName;
+
+  if (typeof window.fbUpdateOrder === "function") {
+    const patch = {
+      status: ord.status,
+      total: ord.total
+    };
+    if (ord.time) patch.time = ord.time;
+    if (ord.addr) patch.addr = ord.addr;
+    if (ord.name) patch.name = ord.name;
+
+    window.fbUpdateOrder(String(ord.id), patch).catch((err) => {
+      console.error("Error actualizando estado en Firebase:", err);
+    });
   }
 
+  saveState();
+  renderOrdersPanels();
+  renderClientStatus();
+  if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+  toast("Estado actualizado");
+}
 function deleteOrder(id) {
   if (!confirm("¿Seguro que querés borrar este pedido?")) return;
   const orderToDelete = (state.orders || []).find(o => String(o.id) === String(id));
