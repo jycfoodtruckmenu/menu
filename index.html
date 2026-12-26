@@ -498,7 +498,7 @@
   </div>
 
   <div id="login-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:340px;">
+ <div class="modal-card" style="max-width:340px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;min-width:0;max-width:100%;">
         <h3 id="login-title" style="color:#facc15;font-weight:900;min-width:0;max-width:100%;overflow-wrap:anywhere;">ACCESO RESTRINGIDO</h3>
         <button type="button" class="btn-dark" onclick="closeLoginModal()">X</button>
@@ -585,7 +585,7 @@
           id: (item && item.id) || key
         }));
         callback(list);
- });
+      });
     };
 
     window.fbAddLedger = function(entryData) {
@@ -798,7 +798,7 @@ setInterval(renderOpenStatus, 60000);
 function renderCats() {
   const cats = ["Todas", "Pizzas", "Hamburguesas", "Lomitos", "Papas y Acompañamientos", "Pollo al Spiedo", "Bebidas"];
   const labels = {
-    "Lomitos": "Lomos",
+   "Lomitos": "Lomos",
     "Papas y Acompañamientos": "Papas",
     "Pollo al Spiedo": "Pollo"
   };
@@ -841,63 +841,64 @@ function renderMenu() {
   });
   const grid = document.getElementById("menu-grid");
   if (!grid) return;
-      if (!list.length) {
-        grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:#9ca3af;">No hay productos con ese filtro.</div>`;
-        return;
-      }
-     grid.innerHTML = list.map(p => {
-  const ok = p.available !== false;
-  const inCartQty = getProductCartQty(p.id);
-  const imgSrc = String(p.img || "").trim();
-  const safeId = String(p.id ?? "").replace(/'/g, "\\'");
-  const safeName = String(p.name ?? "").replace(/"/g, "&quot;");
-  const safeDesc = String(p.desc ?? "");
-  const safeCat = String(p.cat ?? "");
-  const imgHtml = imgSrc
-    ? `<img src="${imgSrc}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid rgba(250,204,21,0.3);background:#181818;flex-shrink:0;" />`
-    : "";
-  const optHtml = Array.isArray(p.opts) && p.opts.length
-    ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel || "Opción"}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${String(o).replace(/"/g, "&quot;")}">${o}</option>`).join("")}</select></div>`
-    : "";
-  return `
-    <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
-      <div style="display:flex;align-items:flex-start;gap:12px;">
-        ${imgHtml}
-        <div style="min-width:0;flex:1;">
-          <div class="prod-top">
-            <div>
-              <span class="cat-tag">${safeCat}</span>
-              ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
+  if (!list.length) {
+    grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:#9ca3af;">No hay productos con ese filtro.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => {
+    const ok = p.available !== false;
+    const inCartQty = getProductCartQty(p.id);
+    const imgSrc = String(p.img || "").trim();
+    const safeId = String(p.id ?? "").replace(/'/g, "\\'");
+    const safeName = String(p.name ?? "").replace(/"/g, """);
+    const safeDesc = String(p.desc ?? "");
+    const safeCat = String(p.cat ?? "");
+    const imgHtml = imgSrc
+      ? `<img src="${imgSrc}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid rgba(250,204,21,0.3);background:#181818;flex-shrink:0;" />`
+      : "";
+    const optHtml = Array.isArray(p.opts) && p.opts.length
+      ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel || "Opción"}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${String(o).replace(/"/g, """)}">${o}</option>`).join("")}</select></div>`
+      : "";
+    return `
+      <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          ${imgHtml}
+          <div style="min-width:0;flex:1;">
+            <div class="prod-top">
+              <div>
+                <span class="cat-tag">${safeCat}</span>
+                ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
+              </div>
             </div>
+            <h4>${safeName}</h4>
+            <p>${safeDesc}</p>
+            ${optHtml}
           </div>
-          <h4>${safeName}</h4>
-          <p>${safeDesc}</p>
-          ${optHtml}
         </div>
-      </div>
-      <div class="prod-footer">
-        <span class="price">${fmt(p.price)}</span>
-        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
-          ${inCartQty > 0 ? `<span class="prod-qty-badge" style="background-color: #EA580C; color: #FFFFFF; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; display: inline-block; box-shadow: 0 2px 5px rgba(234, 88, 12, 0.35);">${inCartQty} en carrito</span>` : ""}
-          ${ok ? `<button type="button" class="btn-gold" onclick="addProd('${safeId}')">+ Agregar</button>` : `<span style="font-size:12px;color:#f87171;font-weight:700;">No disponible</span>`}
+        <div class="prod-footer">
+          <span class="price">${fmt(p.price)}</span>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+            ${inCartQty > 0 ? `<span class="prod-qty-badge" style="background-color: #EA580C; color: #FFFFFF; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; display: inline-block; box-shadow: 0 2px 5px rgba(234, 88, 12, 0.35);">${inCartQty} en carrito</span>` : ""}
+            ${ok ? `<button type="button" class="btn-gold" onclick="addProd('${safeId}')">+ Agregar</button>` : `<span style="font-size:12px;color:#f87171;font-weight:700;">No disponible</span>`}
+          </div>
         </div>
-      </div>
-    </article>
-  `;
-}).join("");
-      }
+      </article>
+    `;
+  }).join("");
+}
+
 function reproducirSonidoCarrito() {
-      try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const oscilador = audioCtx.createOscillator();
-        const ganancia = audioCtx.createGain();
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const oscilador = audioCtx.createOscillator();
+    const ganancia = audioCtx.createGain();
 
-        oscilador.type = 'sine';
-        oscilador.frequency.setValueAtTime(587.33, audioCtx.currentTime);
-        oscilador.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+    oscilador.type = 'sine';
+    oscilador.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+    oscilador.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
 
-        ganancia.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    ganancia.gain.setValueAtTime(0.15, audioCtx.currentTime);
         ganancia.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
 
         oscilador.connect(ganancia);
@@ -1597,7 +1598,7 @@ function submitOrder(e) {
     const p = state.products.find(x => x.id === id);
     if (!p) return;
     p.price = Math.max(0, Number(val || 0));
-    saveState();
+   saveState();
     renderMenu();
     toast("Precio actualizado");
   }
@@ -1611,29 +1612,32 @@ function submitOrder(e) {
     renderAdmin();
   }
 
- function resetAllSoldCounts() {
+  function resetAllSoldCounts() {
     if (!confirm("¿Seguro que querés poner en 0 todos los contadores de vendidos (pizzas de prueba, etc.)?")) return;
     state.products.forEach(p => { p.soldCount = 0; });
     saveState();
-   pushConfigToFirebase();
+    pushConfigToFirebase();
     renderAdmin();
     toast("Contadores de vendidos reiniciados a 0");
   }
 
-async function clearTestLedger() {
-  if (!confirm("¿Borrar todos los movimientos actuales del libro contable (ventas/gastos de prueba)?")) return;
-  state.ledger = [];
-  saveState();
-try {
-        if (typeof window.fbClearLedger === "function") {
-          await window.fbClearLedger();
-        } else if (typeof window.fbRef !== "undefined" && typeof window.remove !== "undefined" && window.db) {
-          await window.remove(window.fbRef(window.db, "ledger"));
-        } else if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined" && window.db) {
-          await window.set(window.fbRef(window.db, "ledger"), null);
-        }
-      } catch (e) {}
-}
+  async function clearTestLedger() {
+    if (!confirm("¿Borrar todos los movimientos actuales del libro contable (ventas/gastos de prueba)?")) return;
+    state.ledger = [];
+    saveState();
+    try {
+      if (typeof window.fbClearLedger === "function") {
+        await window.fbClearLedger();
+      } else if (typeof window.fbRef !== "undefined" && typeof window.remove !== "undefined" && window.db) {
+        await window.remove(window.fbRef(window.db, "ledger"));
+      } else if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined" && window.db) {
+        await window.set(window.fbRef(window.db, "ledger"), null);
+      }
+    } catch (e) {}
+    renderLedger();
+    toast("Libro contable vaciado");
+  }
+
   function toggleFreeShippingPromo() {
     const isFree = /env[ií]o\s*gratis/i.test(state.promoTxt || "");
     if (isFree) {
@@ -1693,7 +1697,7 @@ try {
     renderFastOrderPanel();
   }
 
-  function addLossTabPrompt() {
+function addLossTabPrompt() {
     const name = prompt("Nombre de la nueva pestaña de gastos/pérdidas (ej: Mercadería, Gas, Packaging, Sueldos):");
     if (!name || !name.trim()) return;
     const clean = name.trim();
@@ -1719,25 +1723,20 @@ try {
     renderLedger();
   }
 
-async function deleteLedgerItem(id) {
-  if (!confirm("¿Borrar este movimiento del libro contable?")) return;
-  
-  // Lo borramos del estado local
-  state.ledger = (state.ledger || []).filter(x => String(x.id) !== String(id));
-  saveState();
-  renderLedger();
-  toast("Movimiento eliminado");
-
-  // Y ahora lo eliminamos también de Firebase
-  try {
-    if (typeof window.db !== "undefined" && typeof window.ref !== "undefined" && typeof window.remove !== "undefined") {
-      const itemRef = window.ref(window.db, "ledger/" + id);
-      await window.remove(itemRef);
+  async function deleteLedgerItem(id) {
+    if (!confirm("¿Borrar este movimiento del libro contable?")) return;
+    state.ledger = (state.ledger || []).filter(x => String(x.id) !== String(id));
+    saveState();
+    renderLedger();
+    toast("Movimiento eliminado");
+    try {
+      if (typeof window.db !== "undefined" && typeof window.ref !== "undefined" && typeof window.remove !== "undefined") {
+        await window.remove(window.ref(window.db, "ledger/" + id));
+      }
+    } catch (err) {
+      console.error("Error al borrar de Firebase:", err);
     }
-  } catch (err) {
-    console.error("Error al borrar de Firebase:", err);
   }
-}
 
   function addLedger(e) {
     e.preventDefault();
@@ -1766,7 +1765,7 @@ async function deleteLedgerItem(id) {
     toast("Movimiento cargado");
   }
 
-function renderLedger() {
+  function renderLedger() {
     state.lossTabs = Array.isArray(state.lossTabs) && state.lossTabs.length ? state.lossTabs : ["Mercadería", "Servicios", "Varios"];
     state.activeLossTab = state.activeLossTab || "TODAS";
     state.ledgerPeriod = state.ledgerPeriod || "all";
@@ -1791,9 +1790,8 @@ function renderLedger() {
       };
     }
 
-    const box = document.getElementById("ledger-list");
+ const box = document.getElementById("ledger-list");
     if (!box) return;
-
     let ctrlPanel = document.getElementById("ledger-advanced-controls");
     if (!ctrlPanel) {
       ctrlPanel = document.createElement("div");
@@ -1834,7 +1832,7 @@ function renderLedger() {
     document.getElementById("sum-sales").textContent = fmt(sales);
     document.getElementById("sum-loss").textContent = fmt(loss);
     document.getElementById("sum-net").textContent = fmt(sales - loss);
-  // --- NUEVO: Resumen por Efectivo, Transferencia y Viajes Delivery ---
+    // --- NUEVO: Resumen por Efectivo, Transferencia y Viajes Delivery ---
     const salesEntries = periodFiltered.filter(x => x.type === "sale");
     let totalCash = 0;
     let totalTransf = 0;
@@ -1886,7 +1884,7 @@ function renderLedger() {
     }).join("");
 
     const byDayMap = {};
-    periodFiltered.forEach(x => {
+  periodFiltered.forEach(x => {
       const d = getEntryDate(x);
       if (!byDayMap[d]) byDayMap[d] = { sales: 0, loss: 0, count: 0 };
       if (x.type === "sale") { byDayMap[d].sales += x.amt; byDayMap[d].count += 1; }
@@ -1984,8 +1982,7 @@ function renderLedger() {
       { enableHighAccuracy: true }
     );
   }
-
-  function toggleSimGps() {
+ function toggleSimGps() {
     if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
     const btn = document.getElementById("btn-sim");
     if (simTimer) { clearInterval(simTimer); simTimer = null; btn.textContent = "Simular Ruta"; document.getElementById("gps-stat").textContent = "Pausado"; return; }
@@ -2086,7 +2083,7 @@ function renderLedger() {
       };
       state.unlocked = state.unlocked || {};
       state.unlocked.truck = esDueno;
-      state.unlocked.delivery = true;
+     state.unlocked.delivery = true;
 
       document.body.classList.add("staff-logged-in");
       document.body.classList.remove("client-only");
@@ -2123,37 +2120,37 @@ function renderLedger() {
     return `${Math.max(5, mins - 5)} a ${mins + 5}`;
   }
 
-function syncEtaDom() {
-  const rango = formatEtaRange(state.eta);
-  const etaSpan = document.getElementById("eta-display");
-  if (etaSpan) etaSpan.textContent = rango;
-  const truckSelect = document.getElementById("truck-eta");
-  if (truckSelect && String(truckSelect.value) !== String(state.eta)) {
-    truckSelect.value = String(state.eta);
+  function syncEtaDom() {
+    const rango = formatEtaRange(state.eta);
+    const etaSpan = document.getElementById("eta-display");
+    if (etaSpan) etaSpan.textContent = rango;
+    const truckSelect = document.getElementById("truck-eta");
+    if (truckSelect && String(truckSelect.value) !== String(state.eta)) {
+      truckSelect.value = String(state.eta);
+    }
   }
-}
 
-function pushConfigToFirebase() {
-  if (typeof window.fbSaveConfig === "function") {
-    window.fbSaveConfig({
-      products: state.products,
-      eta: Number(state.eta) || 30,
-      discPct: Number(state.discPct) || 0,
-      promoTxt: state.promoTxt || ""
-    }).catch((err) => {
-      console.error("Error sincronizando config en Firebase:", err);
-    });
+  function pushConfigToFirebase() {
+    if (typeof window.fbSaveConfig === "function") {
+      window.fbSaveConfig({
+        products: state.products,
+        eta: Number(state.eta) || 30,
+        discPct: Number(state.discPct) || 0,
+        promoTxt: state.promoTxt || ""
+      }).catch((err) => {
+        console.error("Error sincronizando config en Firebase:", err);
+      });
+    }
   }
-}
 
-function updateEta(v) {
-  state.eta = Number(v) || 30;
-  saveState();
-  syncEtaDom();
-  pushConfigToFirebase();
-  renderClientStatus();
-  toast(`Demora: ${formatEtaRange(state.eta)} min`);
-}
+  function updateEta(v) {
+    state.eta = Number(v) || 30;
+    saveState();
+    syncEtaDom();
+    pushConfigToFirebase();
+    renderClientStatus();
+    toast(`Demora: ${formatEtaRange(state.eta)} min`);
+  }
 
   function toggleOrderPaid(id) {
     const ord = (state.orders || []).find(o => String(o.id) === String(id));
@@ -2171,22 +2168,22 @@ function updateEta(v) {
     toast(ord.paid ? "Marcado como PAGADO" : "Marcado como PENDIENTE");
   }
 
-function changeOrderStatus(id, newStatus) {
-  const ord = (state.orders || []).find(o => String(o.id) === String(id));
-  if (!ord) return;
+  function changeOrderStatus(id, newStatus) {
+    const ord = (state.orders || []).find(o => String(o.id) === String(id));
+    if (!ord) return;
 
-  const normalizedTotal = Number(ord.total ?? ord.finalTotal ?? ord.subtotal ?? 0) || 0;
-  const normalizedTime = ord.time || ord.hour || "";
-  const normalizedAddr = ord.addr || ord.address || "";
-  const normalizedName = ord.name || ord.customer || ord.customerName || "Mostrador";
+    const normalizedTotal = Number(ord.total ?? ord.finalTotal ?? ord.subtotal ?? 0) || 0;
+    const normalizedTime = ord.time || ord.hour || "";
+    const normalizedAddr = ord.addr || ord.address || "";
+    const normalizedName = ord.name || ord.customer || ord.customerName || "Mostrador";
 
-  ord.status = newStatus;
-  ord.total = normalizedTotal;
-  if (normalizedTime && !ord.time) ord.time = normalizedTime;
-  if (normalizedAddr && !ord.addr) ord.addr = normalizedAddr;
-  if (normalizedName && !ord.name) ord.name = normalizedName;
+    ord.status = newStatus;
+    ord.total = normalizedTotal;
+    if (normalizedTime && !ord.time) ord.time = normalizedTime;
+    if (normalizedAddr && !ord.addr) ord.addr = normalizedAddr;
+    if (normalizedName && !ord.name) ord.name = normalizedName;
 
-  if (typeof window.fbUpdateOrder === "function") {
+if (typeof window.fbUpdateOrder === "function") {
     const patch = {
       status: ord.status,
       total: ord.total
@@ -2206,6 +2203,7 @@ function changeOrderStatus(id, newStatus) {
   if (typeof syncModalTrackingView === "function") syncModalTrackingView();
   toast("Estado actualizado");
 }
+
 function deleteOrder(id) {
   if (!confirm("¿Seguro que querés borrar este pedido?")) return;
   const orderToDelete = (state.orders || []).find(o => String(o.id) === String(id));
@@ -2306,7 +2304,7 @@ function renderOrdersPanels() {
     if (!orders.length) {
       adminBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">Todavía no hay pedidos cargados.</p>`;
     } else {
-   state.adminOrderTab = state.adminOrderTab || "pendiente";
+      state.adminOrderTab = state.adminOrderTab || "pendiente";
       const pends = orders.filter(o => o.status === "pendiente");
       const cooking = orders.filter(o => o.status === "cocina");
       const ready = orders.filter(o => o.status === "listo");
@@ -2320,7 +2318,7 @@ function renderOrdersPanels() {
         color:${active ? "#fff" : "#9ca3af"};
       `;
 
-const tabsHtml = `
+      const tabsHtml = `
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
           <button type="button" onclick="setAdminOrderTab('pendiente')" style="${tabStyle(state.adminOrderTab === 'pendiente' || state.adminOrderTab === 'pendientes', '#f59e0b')}">
             🕒 Pendientes (${pends.length})
@@ -2339,13 +2337,13 @@ const tabsHtml = `
           </button>
         </div>
       `;
-const list = (state.adminOrderTab === "pendiente" || state.adminOrderTab === "pendientes") ? pends
+      const list = (state.adminOrderTab === "pendiente" || state.adminOrderTab === "pendientes") ? pends
         : (state.adminOrderTab === "cocina" || state.adminOrderTab === "cooking") ? cooking
         : state.adminOrderTab === "listo" ? ready
         : state.adminOrderTab === "en_camino" ? onWay
         : done;
 
-const cardsHtml = !list.length
+      const cardsHtml = !list.length
         ? `<p style="font-size:12px;color:#9ca3af;text-align:center;padding:18px;background:#1c1c22;border-radius:10px;">No hay pedidos en esta solapa.</p>`
         : list.map(o => {
             const safeId = String(o.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -2365,7 +2363,7 @@ const cardsHtml = !list.length
               : (payVal === "transfer" || payVal === "transferencia") ? "Transf."
               : "Mixto";
 
-          return `
+            return `
               <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:12px;padding:12px;margin-bottom:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                   <div>
@@ -2381,7 +2379,7 @@ const cardsHtml = !list.length
                 </div>
                 <p style="font-size:12px;color:#e5e5e7;margin-bottom:4px;">${itemsText}</p>
                 <p style="font-size:12px;color:#facc15;font-weight:700;margin-bottom:4px;">Total: ${fmt(orderTotal)} (${payLabel})</p>
-                <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr || o.address || "Sin ubicación"} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim().replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
+                <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr || o.address || "Sin ubicación"} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim().replace(/"/g, """)}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
                 ${o.notes ? `<p style="font-size:11px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -2397,7 +2395,7 @@ const cardsHtml = !list.length
                     <button type="button" onclick="rejectOrder('${safeId}')" style="flex:1;background:#dc2626;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:900;font-size:14px;cursor:pointer;">❌ RECHAZAR</button>
                   </div>
                 ` : ""}
-            ${o.status === "cocina" ? `
+                ${o.status === "cocina" ? `
                   <div style="display:flex;gap:8px;margin-top:8px;">
                     <button type="button" onclick="changeOrderStatus('${safeId}', 'listo')" style="flex:1;background:#facc15;color:#000;border:none;padding:9px;border-radius:10px;font-weight:800;cursor:pointer;">📦 Marcar Listo</button>
                   </div>
@@ -2431,11 +2429,11 @@ function openEditOrderModal(orderId) {
   const oldModal = document.getElementById("edit-order-modal");
   if (oldModal) oldModal.remove();
 
- const escHtml = (v) => String(v ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  const escHtml = (v) => String(v ?? "")
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """);
 
   const currentPay = o.pay || o.payMethod || "efectivo";
   const normPay = currentPay === "cash" ? "efectivo" : currentPay === "transfer" ? "transferencia" : currentPay;
@@ -2456,7 +2454,7 @@ function openEditOrderModal(orderId) {
         ${isManual ? "<br><span style='color:#fca5a5;'>Carga manual (no suma puntos)</span>" : "<br><span style='color:#6ee7b7;'>Pedido web (si agregás productos, suma puntos)</span>"}
       </p>
 
-    <div class="field">
+      <div class="field">
         <label>Cambiar forma de pago</label>
         <select id="edit-order-pay" class="input" onchange="document.getElementById('edit-order-mix').style.display = this.value==='mixto' ? 'flex' : 'none'">
           <option value="efectivo" ${normPay === "efectivo" ? "selected" : ""}>💵 Efectivo</option>
@@ -2489,8 +2487,7 @@ function openEditOrderModal(orderId) {
   `;
   document.body.appendChild(modal);
 }
-
-  async function saveEditedOrder(orderId) {
+ async function saveEditedOrder(orderId) {
     const decodedId = decodeURIComponent(String(orderId || ""));
     const o = (state.orders || []).find(x => String(x.id) === String(orderId) || String(x.id) === decodedId);
     if (!o) return;
@@ -2514,7 +2511,11 @@ function openEditOrderModal(orderId) {
         const cleanPhone = String(o.phone || "").replace(/\D/g, "");
         if (!isManual && cleanPhone.length >= 7 && typeof addPointsForOrder === "function") {
           await addPointsForOrder(extraAmt, cleanPhone, false);
- o.pay = newPay === "efectivo" ? "cash" : newPay === "transferencia" ? "transfer" : "mixto";
+        }
+      }
+    }
+
+    o.pay = newPay === "efectivo" ? "cash" : newPay === "transferencia" ? "transfer" : "mixto";
     o.payMethod = newPay;
     if (newPay === "efectivo") {
       o.cashAmount = Number(o.total) || 0;
@@ -2566,11 +2567,11 @@ function openEditOrderModal(orderId) {
 
   const delivBox = document.getElementById("delivery-orders-list");
   if (delivBox) {
-  const escAttr = (v) => String(v ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;")
-      .replace(/</g, "&lt;");
+    const escAttr = (v) => String(v ?? "")
+      .replace(/&/g, "&")
+      .replace(/"/g, """)
+      .replace(/'/g, "'")
+      .replace(/</g, "<");
     const delivOrders = (state.orders || []).filter(o => !o.deleted);
     const envios = delivOrders.filter(o => {
       const isDelivery =
@@ -2591,7 +2592,7 @@ function openEditOrderModal(orderId) {
         const hasMap = /^https?:\/\//i.test(mapUrl);
         const itemsText = Array.isArray(o.items)
           ? o.items.map(it => (typeof it === "object" ? `${it.qty}x ${it.name}` : it)).join(" • ")
-          : (o.itemsText || "");
+      : (o.itemsText || "");
         let digits = String(o.phone || "").replace(/\D/g, "").replace(/^0+/, "");
         if (digits && !digits.startsWith("54")) digits = "549" + digits;
         const waMsg = encodeURIComponent(`Hola ${customerName}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
@@ -2642,7 +2643,7 @@ function openEditOrderModal(orderId) {
     return deliveryMap[status] || "🕒 Recibido";
   }
 
-function getStepIndex(status) {
+  function getStepIndex(status) {
     if (status === "entregado") return 3;
     if (status === "camino") return 2;
     if (status === "cocina" || status === "listo") return 1;
@@ -2693,7 +2694,7 @@ function getStepIndex(status) {
     let activeIdx = getStepIndex(status);
     if (isPickup && status === "listo") activeIdx = 2;
     return `
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
+     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
         ${steps.map((label, idx) => {
           const doneOrCurrent = idx <= activeIdx;
           const isCurrent = idx === activeIdx;
@@ -2732,66 +2733,68 @@ function getStepIndex(status) {
 
   function escapeHtml(v) {
     return String(v ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-function renderClientStatus() {
-  document.querySelectorAll("[data-eta]").forEach(el => {
-    el.textContent = `${formatEtaRange(state.eta)} min`;
-  });
-  const etaDirecto = document.getElementById("client-eta");
-  if (etaDirecto) etaDirecto.textContent = `${formatEtaRange(state.eta)} min`;
-
-  const viewClient = document.getElementById("view-client");
-  if (!viewClient) return;
-
-  let box = document.getElementById("client-order-tracker");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "client-order-tracker";
-    box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:#1c1c22;border:1px solid rgba(250,204,21,0.35);";
-    viewClient.prepend(box);
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
   }
 
-  const targetOrder = findTrackedOrder() || window._justCreatedOrder || null;
-  if (targetOrder && targetOrder.status === "entregado") {
-    try { localStorage.removeItem("jc_last_order_id"); } catch {}
-    window._lastTrackedStatus = null;
-    window._justCreatedOrder = null;
-    if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>`;
-    return;
-  }
+  function renderClientStatus() {
+    document.querySelectorAll("[data-eta]").forEach(el => {
+      el.textContent = `${formatEtaRange(state.eta)} min`;
+    });
+    const etaDirecto = document.getElementById("client-eta");
+    if (etaDirecto) etaDirecto.textContent = `${formatEtaRange(state.eta)} min`;
 
-  const gps = state.deliveryGps;
-  const lat = Number(gps?.lat);
-  const lng = Number(gps?.lng);
-  const mapsUrl = Number.isFinite(lat) && Number.isFinite(lng)
-    ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`
-    : "";
-  const gpsHtml = mapsUrl
-    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><span style="color:#9ca3af;">🛵 Reparto: <strong style="color:#f5f5f7;">${escapeHtml(gps.status || "GPS")}</strong>${gps.detail ? ` — ${escapeHtml(gps.detail)}` : ""} ${gps.updatedAt ? `(${escapeHtml(gps.updatedAt)})` : ""}</span><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a></div>`
-    : "";
+    const viewClient = document.getElementById("view-client");
+    if (!viewClient) return;
 
-  if (!targetOrder) {
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>`;
-    return;
-  }
-  const orderCode = escapeHtml(getOrderCode(targetOrder));
-  const isDelivered = targetOrder.status === "entregado";
-  const pickupMapHtml = typeof renderPickupMapBox === "function" ? renderPickupMapBox(targetOrder) : "";
-  const closedNotice = isDelivered
-    ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.</div>`
-    : "";
+    let box = document.getElementById("client-order-tracker");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "client-order-tracker";
+      box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:#1c1c22;border:1px solid rgba(250,204,21,0.35);";
+      viewClient.prepend(box);
+    }
 
-  const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
-  if (window._lastTrackedStatus && window._lastTrackedStatus !== _prevStatusKey && window._lastTrackedStatus.startsWith(`${targetOrder.id}:`)) {
-    if (typeof reproducirSonidoEstado === "function") reproducirSonidoEstado(targetOrder.status);
-    if (document.hidden && typeof alertarPestanaPedido === "function") alertarPestanaPedido(targetOrder.status);
-  }
-  window._lastTrackedStatus = _prevStatusKey;
+    const targetOrder = findTrackedOrder() || window._justCreatedOrder || null;
+    if (targetOrder && targetOrder.status === "entregado") {
+      try { localStorage.removeItem("jc_last_order_id"); } catch {}
+      window._lastTrackedStatus = null;
+      window._justCreatedOrder = null;
+      if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>`;
+      return;
+    }
+
+    const gps = state.deliveryGps;
+    const lat = Number(gps?.lat);
+    const lng = Number(gps?.lng);
+    const mapsUrl = Number.isFinite(lat) && Number.isFinite(lng)
+      ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`
+      : "";
+    const gpsHtml = mapsUrl
+      ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><span style="color:#9ca3af;">🛵 Reparto: <strong style="color:#f5f5f7;">${escapeHtml(gps.status || "GPS")}</strong>${gps.detail ? ` — ${escapeHtml(gps.detail)}` : ""} ${gps.updatedAt ? `(${escapeHtml(gps.updatedAt)})` : ""}</span><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#facc15;font-weight:700;text-decoration:none;">Ver ubicación en mapa</a></div>`
+      : "";
+
+    if (!targetOrder) {
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>`;
+      return;
+    }
+
+    const orderCode = escapeHtml(getOrderCode(targetOrder));
+    const isDelivered = targetOrder.status === "entregado";
+    const pickupMapHtml = typeof renderPickupMapBox === "function" ? renderPickupMapBox(targetOrder) : "";
+    const closedNotice = isDelivered
+      ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:12px;font-weight:700;">¡Gracias por elegir J & C Food Truck! Que lo disfrutes. Si necesitás algo, escribinos o llamá al 2996358652.</div>`
+      : "";
+
+    const _prevStatusKey = `${targetOrder.id}:${targetOrder.status}`;
+    if (window._lastTrackedStatus && window._lastTrackedStatus !== _prevStatusKey && window._lastTrackedStatus.startsWith(`${targetOrder.id}:`)) {
+      if (typeof reproducirSonidoEstado === "function") reproducirSonidoEstado(targetOrder.status);
+      if (document.hidden && typeof alertarPestanaPedido === "function") alertarPestanaPedido(targetOrder.status);
+    }
+    window._lastTrackedStatus = _prevStatusKey;
 
   box.classList.remove("hidden");
   box.style.display = "block";
@@ -2833,7 +2836,7 @@ function refreshAllViewsFromStorage() {
         });
       }
       if (Array.isArray(latest.ledger)) state.ledger = latest.ledger;
-}
+    }
   } catch {}
   if (typeof syncModalTrackingView === "function") syncModalTrackingView();
   if (typeof syncEtaDom === "function") syncEtaDom();
@@ -3051,6 +3054,7 @@ function closeDeliveryStepModal() {
     }
   }
 }
+
 function chooseDeliveryInModal(mode) {
   setDeliveryMode(mode);
   const addrGroup = document.getElementById("addr-group");
@@ -3078,10 +3082,9 @@ function chooseDeliveryInModal(mode) {
       }
       pickupBox.classList.remove("hidden");
     }
-  }
+}
   if (nextBtn) nextBtn.classList.remove("hidden");
 }
-
 function goToPaymentStepModal() {
   if (state.mode === "delivery") {
     const addrInput = document.getElementById("cust-address");
