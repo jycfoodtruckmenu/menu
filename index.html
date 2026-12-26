@@ -3639,32 +3639,6 @@ async function processFastOrder() {
     cashAmount = Number(document.getElementById("fast-mix-cash")?.value) || 0;
     transfAmount = Number(document.getElementById("fast-mix-transf")?.value) || 0;
   }
-
-  // Extraer lat, lng y armar link de Google Maps si hay coordenadas
-  let lat = null;
-  let lng = null;
-  let mapsLink = "";
-  if (mode === "delivery" && coords) {
-    const clean = coords.replace(/\s+/g, "");
-    const parts = clean.split(",");
-    const parsedLat = parts[0] !== "" ? Number(parts[0]) : NaN;
-    const parsedLng = parts[1] !== "" ? Number(parts[1]) : NaN;
-
-    if (
-      parts.length === 2 &&
-      Number.isFinite(parsedLat) &&
-      Number.isFinite(parsedLng) &&
-      Math.abs(parsedLat) <= 90 &&
-      Math.abs(parsedLng) <= 180
-    ) {
-      lat = parsedLat;
-      lng = parsedLng;
-      mapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
-    } else if (/^https?:\/\//i.test(coords)) {
-      mapsLink = coords;
-    }
-  }
-
 // Extraer lat, lng y armar link de Google Maps si hay coordenadas
   let lat = null;
   let lng = null;
