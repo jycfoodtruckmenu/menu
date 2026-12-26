@@ -2431,11 +2431,11 @@ function openEditOrderModal(orderId) {
   const oldModal = document.getElementById("edit-order-modal");
   if (oldModal) oldModal.remove();
 
-  const escHtml = (v) => String(v ?? "")
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """);
+ const escHtml = (v) => String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
   const currentPay = o.pay || o.payMethod || "efectivo";
   const normPay = currentPay === "cash" ? "efectivo" : currentPay === "transfer" ? "transferencia" : currentPay;
