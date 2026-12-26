@@ -3611,6 +3611,50 @@ styleRedClose.textContent = `
   }
 `;
 document.head.appendChild(styleRedClose);
+    // --- Aviso de pedido guardado al recargar la página ---
+function verificarCarritoGuardado() {
+  try {
+    // Busca si existe el array 'cart' en tu código y tiene al menos 1 ítem
+    if (typeof cart !== 'undefined' && Array.isArray(cart) && cart.length > 0) {
+      const totalItems = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      const texto = document.getElementById('recover-cart-text');
+      if (texto) {
+        texto.textContent = `Tenés ${totalItems} ${totalItems === 1 ? 'producto guardado' : 'productos guardados'} en tu carrito. ¿Querés seguir con ese pedido o empezar uno nuevo?`;
+      }
+      const modal = document.getElementById('recover-cart-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+  } catch (e) {
+    console.error("Error verificando carrito:", e);
+  }
+}
+
+function continuarPedidoGuardado() {
+  const modal = document.getElementById('recover-cart-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function nuevoPedidoDesdeCero() {
+  if (typeof cart !== 'undefined') {
+    cart = [];
+  }
+  // Limpia los datos guardados en el navegador para que no vuelva a aparecer
+  localStorage.removeItem('cart');
+  localStorage.removeItem('jc_cart');
+  
+  const modal = document.getElementById('recover-cart-modal');
+  if (modal) modal.classList.add('hidden');
+
+  // Recarga la vista para actualizar contadores y botones del menú
+  if (typeof renderCart === 'function') renderCart();
+  if (typeof renderMenu === 'function') renderMenu();
+  if (typeof updateMobileCart === 'function') updateMobileCart();
+}
+
+// Se ejecuta medio segundo después de cargar la página
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(verificarCarritoGuardado, 500);
+});
   </script>
 </body>
 </html>
