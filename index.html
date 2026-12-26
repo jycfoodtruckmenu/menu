@@ -2514,9 +2514,6 @@ function openEditOrderModal(orderId) {
         const cleanPhone = String(o.phone || "").replace(/\D/g, "");
         if (!isManual && cleanPhone.length >= 7 && typeof addPointsForOrder === "function") {
           await addPointsForOrder(extraAmt, cleanPhone, false);
-        }
-      }
-    }
  o.pay = newPay === "efectivo" ? "cash" : newPay === "transferencia" ? "transfer" : "mixto";
     o.payMethod = newPay;
     if (newPay === "efectivo") {
@@ -2531,9 +2528,11 @@ function openEditOrderModal(orderId) {
     }
 
     // Actualizar en Firebase si está disponible
-   try {
+    try {
       if (typeof window.fbUpdateOrder === "function") {
         await window.fbUpdateOrder(o.id, o);
+      } else if (typeof window.fbRef === "function" && typeof window.set === "function" && window.db) {
+        await window.set(window.fbRef(window.db, "orders/" + o.id), o);
       }
     } catch (e) {
       console.error("Error actualizando pedido en Firebase:", e);
