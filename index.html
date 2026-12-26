@@ -845,7 +845,7 @@ function renderMenu() {
     grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:#9ca3af;">No hay productos con ese filtro.</div>`;
     return;
   }
-  grid.innerHTML = list.map(p => {
+ grid.innerHTML = list.map(p => {
     const ok = p.available !== false;
     const inCartQty = getProductCartQty(p.id);
     const imgSrc = String(p.img || "").trim();
