@@ -845,43 +845,46 @@ function renderMenu() {
         grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:#9ca3af;">No hay productos con ese filtro.</div>`;
         return;
       }
-      grid.innerHTML = list.map(p => {
-        const ok = p.available !== false;
-        const inCartQty = getProductCartQty(p.id);
-        const imgSrc = String(p.img || "").trim();
-        const imgHtml = imgSrc
-          ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid rgba(250,204,21,0.3);background:#181818;flex-shrink:0;" />`
-          : "";
-        const optHtml = p.opts
-          ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select></div>`
-          : "";
-        return `
-          <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
-            <div style="display:flex;align-items:flex-start;gap:12px;">
-              ${imgHtml}
-              <div style="min-width:0;flex:1;">
-                <div class="prod-top">
-                  <div>
-                    <span class="cat-tag">${p.cat}</span>
-                    ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
-                  </div>
-                </div>
-              <h4>${p.name}</h4>
-                <p>${p.desc}</p>
-                ${optHtml}
-              </div>
+     grid.innerHTML = list.map(p => {
+  const ok = p.available !== false;
+  const inCartQty = getProductCartQty(p.id);
+  const imgSrc = String(p.img || "").trim();
+  const safeId = String(p.id ?? "").replace(/'/g, "\\'");
+  const safeName = String(p.name ?? "").replace(/"/g, "&quot;");
+  const safeDesc = String(p.desc ?? "");
+  const safeCat = String(p.cat ?? "");
+  const imgHtml = imgSrc
+    ? `<img src="${imgSrc}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid rgba(250,204,21,0.3);background:#181818;flex-shrink:0;" />`
+    : "";
+  const optHtml = Array.isArray(p.opts) && p.opts.length
+    ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel || "Opción"}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${String(o).replace(/"/g, "&quot;")}">${o}</option>`).join("")}</select></div>`
+    : "";
+  return `
+    <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
+      <div style="display:flex;align-items:flex-start;gap:12px;">
+        ${imgHtml}
+        <div style="min-width:0;flex:1;">
+          <div class="prod-top">
+            <div>
+              <span class="cat-tag">${safeCat}</span>
+              ${!ok ? `<span class="cat-tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;margin-left:4px;">Sin stock</span>` : ""}
             </div>
-            <div class="prod-footer">
-              <span class="price">${fmt(p.price)}</span>
-              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
-                ${inCartQty > 0 ? `<span class="prod-qty-badge" style="background-color: #EA580C; color: #FFFFFF; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; display: inline-block; box-shadow: 0 2px 5px rgba(234, 88, 12, 0.35);">${inCartQty} en carrito</span>` : ""}
-                ${ok ? `<button type="button" class="btn-gold" onclick="addProd('${p.id}')">+ Agregar</button>` : `<span style="font-size:12px;color:#f87171;font-weight:700;">No disponible</span>`}
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
+          </div>
+          <h4>${safeName}</h4>
+          <p>${safeDesc}</p>
+          ${optHtml}
+        </div>
+      </div>
+      <div class="prod-footer">
+        <span class="price">${fmt(p.price)}</span>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+          ${inCartQty > 0 ? `<span class="prod-qty-badge" style="background-color: #EA580C; color: #FFFFFF; font-weight: 700; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; display: inline-block; box-shadow: 0 2px 5px rgba(234, 88, 12, 0.35);">${inCartQty} en carrito</span>` : ""}
+          ${ok ? `<button type="button" class="btn-gold" onclick="addProd('${safeId}')">+ Agregar</button>` : `<span style="font-size:12px;color:#f87171;font-weight:700;">No disponible</span>`}
+        </div>
+      </div>
+    </article>
+  `;
+}).join("");
     function reproducirSonidoCarrito() {
       try {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
