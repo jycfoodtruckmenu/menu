@@ -3516,7 +3516,7 @@ function updateFastOrderUI() {
     return;
   }
 
-  const esc = (v) => String(v ?? "")
+const esc = (v) => String(v ?? "")
     .replace(/&/g, "&")
     .replace(/</g, "<")
     .replace(/>/g, ">")
@@ -3529,11 +3529,11 @@ function updateFastOrderUI() {
     const itemTotal = price * qty;
     total += itemTotal;
     return `
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; border-bottom: 1px solid #222; padding-bottom: 4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;border-bottom:1px solid #222;padding-bottom:4px;">
         <span>${qty}x ${esc(item.name)} ($${price.toLocaleString("es-AR")} c/u)</span>
         <span>
           <strong>$${itemTotal.toLocaleString("es-AR")}</strong>
-          <button type="button" onclick="removeProdFromFastOrder(${index})" style="background: red; color: #fff; border: none; border-radius: 4px; padding: 2px 6px; margin-left: 6px; cursor: pointer;">X</button>
+          <button type="button" onclick="removeProdFromFastOrder(${index})" style="background:red;color:#fff;border:none;border-radius:4px;padding:2px 6px;margin-left:6px;cursor:pointer;">X</button>
         </span>
       </div>
     `;
