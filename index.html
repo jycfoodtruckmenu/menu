@@ -3278,46 +3278,44 @@ async function renderPointsWidget() {
         container.appendChild(widget);
       }
     }
-  });
-}
 
-  if (!phone) {
-    widget.innerHTML = `
-      <div style="font-size:12px;color:#fde047;font-weight:700;">⭐ Programa de Puntos J & C</div>
-      <div style="font-size:11px;color:#d4d4d8;margin-top:3px;">
-        Ingresá tu teléfono arriba para ver tu saldo. Con este pedido sumás <strong style="color:#34d399;">+${pointsToEarn} PTS</strong>.
-      </div>
-    `;
-  } else {
-    const custName = (document.getElementById("cust-name")?.value || "").trim();
-    const affordable = (state.products || []).filter(p => !p.soldOut && Number(p.price) > 0 && points >= Number(p.price));
-    const prizesHtml = !affordable.length
-      ? `<div style="font-size:11px;color:#a1a1aa;margin-top:4px;">Sumá más puntos para canjear un producto.</div>`
-      : `
-        <div style="font-size:11px;color:#a1a1aa;margin-top:6px;margin-bottom:4px;">Elegí tu premio disponible:</div>
-        <div style="display:flex;flex-direction:column;gap:5px;">
-          ${affordable.map(p => {
-            const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-            return `
-              <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;display:flex;justify-content:space-between;align-items:center;" onclick="redeemPointsProduct('${safeProdId}')">
-                <span>🎁 ${p.name}</span>
-                <span>${Number(p.price).toLocaleString("es-AR")} PTS</span>
-              </button>
-            `;
-          }).join("")}
+    if (!phone) {
+      widget.innerHTML = `
+        <div style="font-size:12px;color:#fde047;font-weight:700;">⭐ Programa de Puntos J & C</div>
+        <div style="font-size:11px;color:#d4d4d8;margin-top:3px;">
+          Ingresá tu teléfono arriba para ver tu saldo. Con este pedido sumás <strong style="color:#34d399;">+${pointsToEarn} PTS</strong>.
         </div>
       `;
+    } else {
+      const custName = (document.getElementById("cust-name")?.value || "").trim();
+      const affordable = (state.products || []).filter(p => !p.soldOut && Number(p.price) > 0 && points >= Number(p.price));
+      const prizesHtml = !affordable.length
+        ? `<div style="font-size:11px;color:#a1a1aa;margin-top:4px;">Sumá más puntos para canjear un producto.</div>`
+        : `
+          <div style="font-size:11px;color:#a1a1aa;margin-top:6px;margin-bottom:4px;">Elegí tu premio disponible:</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${affordable.map(p => {
+              const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+              return `
+                <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;display:flex;justify-content:space-between;align-items:center;" onclick="redeemPointsProduct('${safeProdId}')">
+                  <span>🎁 ${p.name}</span>
+                  <span>${Number(p.price).toLocaleString("es-AR")} PTS</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
 
-    widget.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div>
-          <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${phone.slice(-4)}): ${points} PTS</div>
-          <div style="font-size:11px;color:#d4d4d8;">Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong></div>
+      widget.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${phone.slice(-4)}): ${points} PTS</div>
+            <div style="font-size:11px;color:#d4d4d8;">Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong></div>
+          </div>
         </div>
-      </div>
-      ${prizesHtml}
-    `;
-  }
+        ${prizesHtml}
+      `;
+    }
   });
 }
 
@@ -3358,7 +3356,7 @@ async function redeemPointsProduct(prodId) {
     alert(`Necesitás ${costPts.toLocaleString("es-AR")} PTS para canjear ${prod.name}.`);
     return;
   }
-}
+
   // Descuenta solo los puntos de ese producto y guarda en Firebase
   await saveClientPoints(phone, currentPts - costPts);
 
