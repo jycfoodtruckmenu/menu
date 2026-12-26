@@ -2401,7 +2401,7 @@ const cardsHtml = !list.length
           <input type="number" id="edit-mix-transf" class="input" placeholder="Transf. $" value="${o.transfAmount || ""}" />
         </div>
 
-        <div class="field" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
+      <div class="field" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
           <label>Agregar producto al pedido (opcional)</label>
           <div style="display:flex;gap:6px;">
             <select id="edit-add-prod" class="input" style="flex:2;">
@@ -2414,7 +2414,7 @@ const cardsHtml = !list.length
 
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
           <button type="button" class="btn-dark" onclick="document.getElementById('edit-order-modal').remove()">Cancelar</button>
-          <button type="button" class="btn-gold" onclick="saveEditedOrder('${o.id}')">Guardar cambios</button>
+          <button type="button" class="btn-gold" onclick="saveEditedOrder(decodeURIComponent('${encodeURIComponent(String(o.id))}'))">Guardar cambios</button>
         </div>
       </div>
     `;
@@ -2422,8 +2422,8 @@ const cardsHtml = !list.length
   }
 
   async function saveEditedOrder(orderId) {
-    const o = (state.orders || []).find(x => String(x.id) === String(orderId));
-    if (!o) return;
+const decodedId = decodeURIComponent(String(orderId || ""));
+const o = (state.orders || []).find(x => String(x.id) === String(orderId) || String(x.id) === decodedId);    if (!o) return;
 
     const newPay = document.getElementById("edit-order-pay")?.value || "efectivo";
     const addProdId = document.getElementById("edit-add-prod")?.value || "";
