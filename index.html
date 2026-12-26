@@ -2769,8 +2769,12 @@ function initRealtimeSync() {
   if (typeof window.fbWatchConfig === "function") {
     window.fbWatchConfig((cfg) => {
       if (!cfg) return;
-      if (Array.isArray(cfg.products)) state.products = cfg.products;
-      if (typeof cfg.eta !== "undefined") state.eta = cfg.eta;
+if (Array.isArray(cfg.products) && cfg.products.length > 0) {
+  state.products = CATALOG.map(item => {
+    const prev = cfg.products.find(x => x.id === item.id);
+    return prev ? { ...item, ...prev } : item;
+  });
+}      if (typeof cfg.eta !== "undefined") state.eta = cfg.eta;
       if (typeof cfg.discPct !== "undefined") state.discPct = cfg.discPct;
       if (typeof cfg.promoTxt !== "undefined") state.promoTxt = cfg.promoTxt;
       if (typeof saveState === "function") saveState();
