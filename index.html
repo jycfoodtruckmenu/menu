@@ -3580,9 +3580,16 @@ const itemTotal = window._fastOrderItems.reduce((sum, item) => {
       prod.soldCount = (Number(prod.soldCount) || 0) + item.qty;
     }
   });
-  saveState();
-
-  try {
+saveState();
+    if (mode === "delivery") {
+      Object.assign(newOrder, {
+        delivery: true,
+        type: "delivery",
+        deliveryStatus: "pendiente",
+        driverId: null
+      });
+    }
+    try {
     if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined") {
       await window.set(window.fbRef(window.db, "orders/" + newOrder.id), newOrder);
     }
