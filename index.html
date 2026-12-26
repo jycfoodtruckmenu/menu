@@ -2397,7 +2397,7 @@ const cardsHtml = !list.length
                     <button type="button" onclick="rejectOrder('${safeId}')" style="flex:1;background:#dc2626;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:900;font-size:14px;cursor:pointer;">❌ RECHAZAR</button>
                   </div>
                 ` : ""}
-                ${o.status === "cocina" ? `
+            ${o.status === "cocina" ? `
                   <div style="display:flex;gap:8px;margin-top:8px;">
                     <button type="button" onclick="changeOrderStatus('${safeId}', 'listo')" style="flex:1;background:#facc15;color:#000;border:none;padding:9px;border-radius:10px;font-weight:800;cursor:pointer;">📦 Marcar Listo</button>
                   </div>
@@ -2422,6 +2422,7 @@ const cardsHtml = !list.length
       adminBox.innerHTML = tabsHtml + cardsHtml;
     }
   }
+
 // === MODAL EDITAR PEDIDO (Forma de pago + Agregar productos) ===
 function openEditOrderModal(orderId) {
   const o = (state.orders || []).find(x => String(x.id) === String(orderId));
@@ -2455,7 +2456,7 @@ function openEditOrderModal(orderId) {
         ${isManual ? "<br><span style='color:#fca5a5;'>Carga manual (no suma puntos)</span>" : "<br><span style='color:#6ee7b7;'>Pedido web (si agregás productos, suma puntos)</span>"}
       </p>
 
-      <div class="field">
+    <div class="field">
         <label>Cambiar forma de pago</label>
         <select id="edit-order-pay" class="input" onchange="document.getElementById('edit-order-mix').style.display = this.value==='mixto' ? 'flex' : 'none'">
           <option value="efectivo" ${normPay === "efectivo" ? "selected" : ""}>💵 Efectivo</option>
@@ -2516,7 +2517,7 @@ function openEditOrderModal(orderId) {
         }
       }
     }
-    o.pay = newPay === "efectivo" ? "cash" : newPay === "transferencia" ? "transfer" : "mixto";
+ o.pay = newPay === "efectivo" ? "cash" : newPay === "transferencia" ? "transfer" : "mixto";
     o.payMethod = newPay;
     if (newPay === "efectivo") {
       o.cashAmount = Number(o.total) || 0;
@@ -2534,19 +2535,22 @@ function openEditOrderModal(orderId) {
       if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined" && window.db) {
         await window.set(window.fbRef(window.db, "orders/" + o.id), o);
       }
-    } catch (e) {}
+    } catch (e) {
+      console.error("Error actualizando pedido en Firebase:", e);
+    }
 
     // Si hay extra en el libro contable, sumarlo
     if (extraAmt > 0) {
+      state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
       state.ledger.unshift({
-        id: Date.now(),
+        id: Date.now() + 1,
         type: "sale",
         category: "Ventas",
         desc: `Agregado a pedido ${o.code || ""}: ${o.name}`,
         amt: extraAmt,
         payMethod: newPay,
-        cashAmount: newPay === "efectivo" ? extraAmt : 0,
-        transfAmount: newPay === "transferencia" ? extraAmt : 0,
+        cashAmount: newPay === "efectivo" ? extraAmt : (newPay === "mixto" ? (Number(o.cashAmount) || 0) : 0),
+        transfAmount: newPay === "transferencia" ? extraAmt : (newPay === "mixto" ? (Number(o.transfAmount) || 0) : 0),
         isDelivery: false,
         date: new Date().toISOString().split("T")[0],
         createdAt: Date.now(),
@@ -2558,11 +2562,17 @@ function openEditOrderModal(orderId) {
     document.getElementById("edit-order-modal")?.remove();
     if (typeof renderOrdersPanels === "function") renderOrdersPanels();
     if (typeof renderLedger === "function") renderLedger();
-    toast("Pedido actualizado correctamente");
+    if (typeof toast === "function") toast("Pedido actualizado correctamente");
   }
 
-const delivBox = document.getElementById("delivery-orders-list");
+  const delivBox = document.getElementById("delivery-orders-list");
   if (delivBox) {
+    const escAttr = (v) => String(v ?? "")
+      .replace(/&/g, "&")
+      .replace(/"/g, """)
+      .replace(/'/g, "'")
+      .replace(/</g, "<");
+
     const delivOrders = (state.orders || []).filter(o => !o.deleted);
     const envios = delivOrders.filter(o => {
       const isDelivery =
@@ -2588,80 +2598,83 @@ const delivBox = document.getElementById("delivery-orders-list");
         if (digits && !digits.startsWith("54")) digits = "549" + digits;
         const waMsg = encodeURIComponent(`Hola ${customerName}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
         const waLink = digits ? `https://wa.me/${digits}?text=${waMsg}` : "";
+        const safeOrderId = escAttr(encodeURIComponent(String(o.id)));
         return `
           <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;margin-bottom:10px;">
             <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
               ${o.paid ? "✅ PAGADO (NO COBRAR)" : `⏳ PENDIENTE: COBRAR ${fmt(orderTotal)}`}
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <strong style="font-size:15px;color:#fff;">Pedido ${getOrderCode(o)} · ${customerName}</strong>
-              ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" style="background:#25D366;color:#052e16;text-decoration:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px;">💬 WhatsApp (${o.phone || ""})</a>` : `<span style="font-size:12px;color:#9ca3af;">${o.phone || ""}</span>`}
+              <strong style="font-size:15px;color:#fff;">Pedido ${getOrderCode(o)} · ${escAttr(customerName)}</strong>
+              ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" style="background:#25D366;color:#052e16;text-decoration:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px;">💬 WhatsApp (${escAttr(o.phone || "")})</a>` : `<span style="font-size:12px;color:#9ca3af;">${escAttr(o.phone || "")}</span>`}
             </div>
-            <p style="font-size:13px;color:#e5e5e7;margin:4px 0;">📍 ${orderAddr}</p>
-            <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">${itemsText}</p>
-            ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
+            <p style="font-size:13px;color:#e5e5e7;margin:4px 0;">📍 ${escAttr(orderAddr)}</p>
+            <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">${escAttr(itemsText)}</p>
+            ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${escAttr(o.notes)}</p>` : ""}
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${hasMap ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:120px;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS</a>` : ""}
-              ${o.status !== "camino" && o.status !== "en_camino" ? `<button type="button" onclick="changeOrderStatus('${o.id}', 'camino')" style="flex:1;min-width:120px;background:#0284c7;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🛵 En camino</button>` : ""}
-              <button type="button" onclick="changeOrderStatus('${o.id}', 'entregado')" style="flex:1;min-width:120px;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Entregado</button>
+              ${hasMap ? `<a href="${escAttr(mapUrl)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:120px;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS</a>` : ""}
+              ${o.status !== "camino" && o.status !== "en_camino" ? `<button type="button" onclick="changeOrderStatus(decodeURIComponent('${safeOrderId}'), 'camino')" style="flex:1;min-width:120px;background:#0284c7;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🛵 En camino</button>` : ""}
+              <button type="button" onclick="changeOrderStatus(decodeURIComponent('${safeOrderId}'), 'entregado')" style="flex:1;min-width:120px;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Entregado</button>
             </div>
           </div>
         `;
       }).join("");
     }
   }
-function getStatusLabel(status, order = null) {
-  const isPickup = order && order.mode === "pickup";
-  if (isPickup) {
-    const pickupMap = {
+
+  function getStatusLabel(status, order = null) {
+    const isPickup = order && order.mode === "pickup";
+    if (isPickup) {
+      const pickupMap = {
+        pendiente: "🕒 Recibido",
+        cocina: "👨‍🍳 En preparación",
+        listo: "📦 Listo para retirar en el local",
+        camino: "📦 Listo para retirar en el local",
+        entregado: "✅ Retirado · ¡Gracias! Que lo disfrutes."
+      };
+      return pickupMap[status] || "🕒 Recibido";
+    }
+    const deliveryMap = {
       pendiente: "🕒 Recibido",
       cocina: "👨‍🍳 En preparación",
-      listo: "📦 Listo para retirar en el local",
-      camino: "📦 Listo para retirar en el local",
-      entregado: "✅ Retirado · ¡Gracias! Que lo disfrutes."
+      listo: "👨‍🍳 En preparación (listo para salir)",
+      camino: "🛵 En camino",
+      entregado: "✅ Entregado · ¡Gracias! Que lo disfrutes."
     };
-    return pickupMap[status] || "🕒 Recibido";
+    return deliveryMap[status] || "🕒 Recibido";
   }
- const deliveryMap = {
-    pendiente: "🕒 Recibido",
-    cocina: "👨‍🍳 En preparación",
-    listo: "👨‍🍳 En preparación (listo para salir)",
-    camino: "🛵 En camino",
-    entregado: "✅ Entregado · ¡Gracias! Que lo disfrutes."
-  };
-  return deliveryMap[status] || "🕒 Recibido";
-}
 
-function getStepIndex(status) {
-  if (status === "entregado") return 3;
-  if (status === "camino") return 2;
-  if (status === "cocina" || status === "listo") return 1;
-  return 0;
-}
-
-function findTrackedOrder() {
-  const orders = state.orders || [];
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
-    if (codeParam) {
-      const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
-      if (byCode && byCode.status !== "entregado") return byCode;
-    }
-  } catch {}
-  let myId = "";
-  try {
-    myId = String(localStorage.getItem("jc_last_order_id") || "").trim();
-  } catch {}
-  if (!myId) return null;
-  const found = orders.find(o => String(o.id) === myId);
-  if (!found) {
-    if (window._justCreatedOrder && String(window._justCreatedOrder.id) === myId) {
-      return window._justCreatedOrder;
-    }
-    return null;
+  function getStepIndex(status) {
+    if (status === "entregado") return 3;
+    if (status === "camino") return 2;
+    if (status === "cocina" || status === "listo") return 1;
+    return 0;
   }
- if (found.status === "entregado") {
+
+  function findTrackedOrder() {
+    const orders = state.orders || [];
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
+      if (codeParam) {
+        const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
+        if (byCode && byCode.status !== "entregado") return byCode;
+      }
+    } catch {}
+    let myId = "";
+    try {
+      myId = String(localStorage.getItem("jc_last_order_id") || "").trim();
+    } catch {}
+    if (!myId) return null;
+    const found = orders.find(o => String(o.id) === myId);
+    if (!found) {
+      if (window._justCreatedOrder && String(window._justCreatedOrder.id) === myId) {
+        return window._justCreatedOrder;
+      }
+      return null;
+    }
+  }
+if (found.status === "entregado") {
     const deliveredAt = Number(found.deliveredAt || found.updatedAt || found.createdAt || 0);
     if (deliveredAt && Date.now() - deliveredAt > 4 * 60 * 60 * 1000) {
       try { localStorage.removeItem("jc_last_order_id"); } catch {}
@@ -2671,6 +2684,7 @@ function findTrackedOrder() {
   }
   return found;
 }
+
 function renderStepsBar(status, order = null) {
   const isPickup = order && order.mode === "pickup";
   const steps = isPickup
@@ -2751,8 +2765,9 @@ function renderClientStatus() {
     box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>`;
     return;
   }
+}
 
-  const gps = state.deliveryGps;
+ const gps = state.deliveryGps;
   const lat = Number(gps?.lat);
   const lng = Number(gps?.lng);
   const mapsUrl = Number.isFinite(lat) && Number.isFinite(lng)
@@ -2778,7 +2793,6 @@ function renderClientStatus() {
     if (typeof reproducirSonidoEstado === "function") reproducirSonidoEstado(targetOrder.status);
     if (document.hidden && typeof alertarPestanaPedido === "function") alertarPestanaPedido(targetOrder.status);
   }
-}
   window._lastTrackedStatus = _prevStatusKey;
 
   box.classList.remove("hidden");
@@ -2787,7 +2801,7 @@ function renderClientStatus() {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div>
         <strong style="font-size:15px;color:#fff;">Pedido ${orderCode}</strong>
-        <span style="font-size:12px;color:#9ca3af;">· ${targetOrder.name}</span>
+        <span style="font-size:12px;color:#9ca3af;">· ${escapeHtml(targetOrder.name || "")}</span>
       </div>
       <span style="font-size:12px;font-weight:800;color:${isDelivered ? "#34d399" : "#facc15"};">${getStatusLabel(targetOrder.status, targetOrder)}</span>
     </div>
@@ -2819,12 +2833,12 @@ function refreshAllViewsFromStorage() {
             price: prev ? Number(prev.price || item.price) : item.price
           };
         });
-      }
+}
       if (Array.isArray(latest.ledger)) state.ledger = latest.ledger;
     }
   } catch {}
   if (typeof syncModalTrackingView === "function") syncModalTrackingView();
-  syncEtaDom();
+  if (typeof syncEtaDom === "function") syncEtaDom();
   if (typeof renderPromo === "function") renderPromo();
   if (typeof renderCats === "function") renderCats();
   if (typeof renderMenu === "function") renderMenu();
@@ -2837,7 +2851,7 @@ window.addEventListener("storage", refreshAllViewsFromStorage);
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
- if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
+    if (typeof restaurarTituloPestana === "function") restaurarTituloPestana();
     refreshAllViewsFromStorage();
   }
 });
@@ -2846,12 +2860,13 @@ function initRealtimeSync() {
   if (typeof window.fbWatchConfig === "function") {
     window.fbWatchConfig((cfg) => {
       if (!cfg) return;
-if (Array.isArray(cfg.products) && cfg.products.length > 0) {
-  state.products = CATALOG.map(item => {
-    const prev = cfg.products.find(x => x.id === item.id);
-    return prev ? { ...item, ...prev } : item;
-  });
-}      if (typeof cfg.eta !== "undefined") state.eta = cfg.eta;
+      if (Array.isArray(cfg.products) && cfg.products.length > 0) {
+        state.products = CATALOG.map(item => {
+          const prev = cfg.products.find(x => x.id === item.id);
+          return prev ? { ...item, ...prev } : item;
+        });
+      }
+      if (typeof cfg.eta !== "undefined") state.eta = cfg.eta;
       if (typeof cfg.discPct !== "undefined") state.discPct = cfg.discPct;
       if (typeof cfg.promoTxt !== "undefined") state.promoTxt = cfg.promoTxt;
       if (typeof saveState === "function") saveState();
