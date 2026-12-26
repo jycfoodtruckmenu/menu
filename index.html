@@ -3486,21 +3486,21 @@ const itemTotal = window._fastOrderItems.reduce((sum, item) => {
     }
   }
 
-  const addressText = mode === "delivery"
+ const addressText = mode === "delivery"
     ? (coords ? `Envío - Coords: ${coords}` : "Envío (Sin coordenadas)")
     : "Carga Manual / Mostrador";
 
   const itemsFormatted = window._fastOrderItems.map(i => ({
     name: i.name,
-    price: i.price,
-    qty: i.qty
+    price: Number(i.price) || 0,
+    qty: Number(i.qty) || 1
   }));
   const itemsText = window._fastOrderItems.map(i => `${i.qty}x ${i.name}`).join(", ");
 
- const now = new Date();
+  const now = new Date();
   const timeStr = now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
-const newOrder = {
+  const newOrder = {
     id: Date.now(),
     code: `#R-${String(Date.now()).slice(-4)}`,
     name: name || "Mostrador",
@@ -3527,6 +3527,7 @@ const newOrder = {
     status: "pendiente",
     paid: payMethod === "transferencia",
     items: window._fastOrderItems.map(i => `${i.qty}x ${i.name}`),
+    itemsDetailed: itemsFormatted,
     itemsText,
     time: timeStr,
     hour: timeStr,
@@ -3534,7 +3535,7 @@ const newOrder = {
   };
   state.orders.unshift(newOrder);
 
-  // Actualizar contadores de vendidos de los productos
+// Actualizar contadores de vendidos de los productos
   window._fastOrderItems.forEach(item => {
     const prod = state.products.find(p => p.id === item.id);
     if (prod) {
@@ -3547,7 +3548,9 @@ const newOrder = {
     if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined") {
       await window.set(window.fbRef(window.db, "orders/" + newOrder.id), newOrder);
     }
-  } catch {}
+  } catch (err) {
+    console.error("Error guardando pedido en Firebase:", err);
+  }
 
   if (!skipPoints && phone.length >= 7) {
     await addPointsForOrder(total, phone, false);
