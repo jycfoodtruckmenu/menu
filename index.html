@@ -795,10 +795,16 @@ setInterval(renderOpenStatus, 60000);
   return icons[cat] || "🍽️";
 }
 
+function escapeAttr(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&")
+    .replace(/"/g, """);
+}
+
 function renderCats() {
   const cats = ["Todas", "Pizzas", "Hamburguesas", "Lomitos", "Papas y Acompañamientos", "Pollo al Spiedo", "Bebidas"];
   const labels = {
-   "Lomitos": "Lomos",
+    "Lomitos": "Lomos",
     "Papas y Acompañamientos": "Papas",
     "Pollo al Spiedo": "Pollo"
   };
@@ -845,18 +851,20 @@ function renderMenu() {
     grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:#9ca3af;">No hay productos con ese filtro.</div>`;
     return;
   }
- grid.innerHTML = list.map(p => {
+  grid.innerHTML = list.map(p => {
     const ok = p.available !== false;
     const inCartQty = getProductCartQty(p.id);
     const imgSrc = String(p.img || "").trim();
     const safeId = String(p.id ?? "").replace(/'/g, "\\'");
-   const safeName = String(p.name ?? "").replace(/"/g, "&quot;");
+    const safeName = escapeAttr(p.name);
     const safeDesc = String(p.desc ?? "");
     const safeCat = String(p.cat ?? "");
     const imgHtml = imgSrc
       ? `<img src="${imgSrc}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid rgba(250,204,21,0.3);background:#181818;flex-shrink:0;" />`
       : "";
-const optHtml = Array.isArray(p.opts) && p.opts.length ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel || "Opción"}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${String(o).replace(/"/g, """)}">${o}</option>`).join("")}</select></div>` : "";
+    const optHtml = Array.isArray(p.opts) && p.opts.length
+      ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel || "Opción"}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${escapeAttr(o)}">${o}</option>`).join("")}</select></div>`
+      : "";
     return `
       <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
         <div style="display:flex;align-items:flex-start;gap:12px;">
@@ -897,16 +905,15 @@ function reproducirSonidoCarrito() {
     oscilador.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
 
     ganancia.gain.setValueAtTime(0.15, audioCtx.currentTime);
-        ganancia.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+    ganancia.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
 
-        oscilador.connect(ganancia);
-        ganancia.connect(audioCtx.destination);
+    oscilador.connect(ganancia);
+    ganancia.connect(audioCtx.destination);
 
-        oscilador.start();
-        oscilador.stop(audioCtx.currentTime + 0.25);
-      } catch (e) {}
-    }
-
+    oscilador.start();
+    oscilador.stop(audioCtx.currentTime + 0.25);
+  } catch (e) {}
+}
     const _defaultDocTitle = document.title;
     let _titleBlinkTimer = null;
 
