@@ -2567,12 +2567,11 @@ function openEditOrderModal(orderId) {
 
   const delivBox = document.getElementById("delivery-orders-list");
   if (delivBox) {
-    const escAttr = (v) => String(v ?? "")
-      .replace(/&/g, "&")
-      .replace(/"/g, """)
-      .replace(/'/g, "'")
-      .replace(/</g, "<");
-
+  const escAttr = (v) => String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/</g, "&lt;");
     const delivOrders = (state.orders || []).filter(o => !o.deleted);
     const envios = delivOrders.filter(o => {
       const isDelivery =
