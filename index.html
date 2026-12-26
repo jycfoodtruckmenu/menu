@@ -3454,9 +3454,13 @@ async function processFastOrder() {
     return;
   }
 
- const itemTotal = window._fastOrderItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
-const total = mode === "delivery" ? itemTotal + SHIPPING_COST : itemTotal;
-
+const itemTotal = window._fastOrderItems.reduce((sum, item) => {
+    const p = Number(item.price) || 0;
+    const q = Number(item.qty) || 1;
+    return sum + (p * q);
+  }, 0);
+  const shipping = mode === "delivery" ? (Number(typeof SHIPPING_COST !== "undefined" ? SHIPPING_COST : 0) || 0) : 0;
+  const total = itemTotal + shipping;
   if (payMethod === "efectivo") {
     cashAmount = total;
   } else if (payMethod === "transferencia") {
