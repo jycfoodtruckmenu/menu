@@ -797,8 +797,8 @@ setInterval(renderOpenStatus, 60000);
 
 function escapeAttr(val) {
   return String(val ?? "")
-    .replace(/&/g, "&")
-    .replace(/"/g, """);
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;");
 }
 
 function renderCats() {
