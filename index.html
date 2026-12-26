@@ -2731,10 +2731,10 @@ if (typeof setGps === "function" && !setGps._jcWrapped) {
 
 function escapeHtml(v) {
   return String(v ?? "")
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """);
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function renderClientStatus() {
