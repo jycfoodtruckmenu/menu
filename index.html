@@ -3496,10 +3496,12 @@ const total = mode === "delivery" ? itemTotal + SHIPPING_COST : itemTotal;
  const now = new Date();
   const timeStr = now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
-  const newOrder = {
+ const newOrder = {
     id: Date.now(),
     code: `#R-${String(Date.now()).slice(-4)}`,
     name: name || "Mostrador",
+    customer: name || "Mostrador",
+    customerName: name || "Mostrador",
     phone: phone || "Sin Teléfono",
     address: addressText,
     addr: addressText,
@@ -3508,8 +3510,11 @@ const total = mode === "delivery" ? itemTotal + SHIPPING_COST : itemTotal;
     lng,
     mapsLink,
     total,
+    finalTotal: total,
     subtotal: total,
     mode,
+    type: mode === "delivery" ? "delivery" : "retiro",
+    delivery: mode === "delivery",
     pay: payMethod,
     payMethod,
     cashAmount,
@@ -3518,7 +3523,9 @@ const total = mode === "delivery" ? itemTotal + SHIPPING_COST : itemTotal;
     status: "pendiente",
     paid: payMethod === "transferencia",
     items: itemsFormatted,
+    itemsText,
     time: timeStr,
+    hour: timeStr,
     createdAt: Date.now()
   };
   state.orders.unshift(newOrder);
