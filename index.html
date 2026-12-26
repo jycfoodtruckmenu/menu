@@ -2650,29 +2650,38 @@ function openEditOrderModal(orderId) {
     return 0;
   }
 
-  function findTrackedOrder() {
-    const orders = state.orders || [];
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
-      if (codeParam) {
-        const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
-        if (byCode && byCode.status !== "entregado") return byCode;
-      }
-    } catch {}
-    let myId = "";
-    try {
-      myId = String(localStorage.getItem("jc_last_order_id") || "").trim();
-    } catch {}
-    if (!myId) return null;
-    const found = orders.find(o => String(o.id) === myId);
-    if (!found) {
-      if (window._justCreatedOrder && String(window._justCreatedOrder.id) === myId) {
-        return window._justCreatedOrder;
-      }
+ function findTrackedOrder() {
+  const orders = state.orders || [];
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
+    if (codeParam) {
+      const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
+      if (byCode && byCode.status !== "entregado") return byCode;
+    }
+  } catch {}
+  let myId = "";
+  try {
+    myId = String(localStorage.getItem("jc_last_order_id") || "").trim();
+  } catch {}
+  if (!myId) return null;
+  const found = orders.find(o => String(o.id) === myId);
+  if (!found) {
+    if (window._justCreatedOrder && String(window._justCreatedOrder.id) === myId) {
+      return window._justCreatedOrder;
+    }
+    return null;
+  }
+  if (found.status === "entregado") {
+    const deliveredAt = Number(found.deliveredAt || found.updatedAt || found.createdAt || 0);
+    if (deliveredAt && Date.now() - deliveredAt > 4 * 60 * 60 * 1000) {
+      try { localStorage.removeItem("jc_last_order_id"); } catch {}
+      window._justCreatedOrder = null;
       return null;
     }
   }
+  return found;
+}
 if (found.status === "entregado") {
     const deliveredAt = Number(found.deliveredAt || found.updatedAt || found.createdAt || 0);
     if (deliveredAt && Date.now() - deliveredAt > 4 * 60 * 60 * 1000) {
