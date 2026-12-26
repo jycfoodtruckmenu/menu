@@ -2559,7 +2559,7 @@ function openEditOrderModal(orderId) {
       });
     }
 
-    saveState();
+ saveState();
     document.getElementById("edit-order-modal")?.remove();
     if (typeof renderOrdersPanels === "function") renderOrdersPanels();
     if (typeof renderLedger === "function") renderLedger();
@@ -2569,10 +2569,10 @@ function openEditOrderModal(orderId) {
   const delivBox = document.getElementById("delivery-orders-list");
   if (delivBox) {
     const escAttr = (v) => String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;")
-        .replace(/</g, "&lt;");
+      .replace(/&/g, "&")
+      .replace(/"/g, """)
+      .replace(/'/g, "'")
+      .replace(/</g, "<");
     const delivOrders = (state.orders || []).filter(o => !o.deleted);
     const envios = delivOrders.filter(o => {
       const isDelivery =
@@ -2593,7 +2593,7 @@ function openEditOrderModal(orderId) {
         const hasMap = /^https?:\/\//i.test(mapUrl);
         const itemsText = Array.isArray(o.items)
           ? o.items.map(it => (typeof it === "object" ? `${it.qty}x ${it.name}` : it)).join(" • ")
-      : (o.itemsText || "");
+          : (o.itemsText || "");
         let digits = String(o.phone || "").replace(/\D/g, "").replace(/^0+/, "");
         if (digits && !digits.startsWith("54")) digits = "549" + digits;
         const waMsg = encodeURIComponent(`Hola ${customerName}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
@@ -2621,7 +2621,6 @@ function openEditOrderModal(orderId) {
       }).join("");
     }
   }
-
   function getStatusLabel(status, order = null) {
     const isPickup = order && order.mode === "pickup";
     if (isPickup) {
