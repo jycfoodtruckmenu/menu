@@ -2672,16 +2672,6 @@ function openEditOrderModal(orderId) {
     }
     return null;
   }
-  if (found.status === "entregado") {
-    const deliveredAt = Number(found.deliveredAt || found.updatedAt || found.createdAt || 0);
-    if (deliveredAt && Date.now() - deliveredAt > 4 * 60 * 60 * 1000) {
-      try { localStorage.removeItem("jc_last_order_id"); } catch {}
-      window._justCreatedOrder = null;
-      return null;
-    }
-  }
-  return found;
-}
 if (found.status === "entregado") {
     const deliveredAt = Number(found.deliveredAt || found.updatedAt || found.createdAt || 0);
     if (deliveredAt && Date.now() - deliveredAt > 4 * 60 * 60 * 1000) {
