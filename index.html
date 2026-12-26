@@ -3521,7 +3521,6 @@ const esc = (v) => String(v ?? "")
     .replace(/</g, "<")
     .replace(/>/g, ">")
     .replace(/"/g, """);
-
   let total = 0;
   listContainer.innerHTML = items.map((item, index) => {
     const price = Number(item.price) || 0;
@@ -3538,7 +3537,6 @@ const esc = (v) => String(v ?? "")
       </div>
     `;
   }).join("");
-
   if (modeSelect && modeSelect.value === "delivery") {
     total += Number(typeof SHIPPING_COST !== "undefined" ? SHIPPING_COST : 0) || 0;
   }
