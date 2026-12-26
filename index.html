@@ -2365,7 +2365,7 @@ const cardsHtml = !list.length
               : (payVal === "transfer" || payVal === "transferencia") ? "Transf."
               : "Mixto";
 
-            return `
+          return `
               <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:12px;padding:12px;margin-bottom:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                   <div>
@@ -2381,13 +2381,13 @@ const cardsHtml = !list.length
                 </div>
                 <p style="font-size:12px;color:#e5e5e7;margin-bottom:4px;">${itemsText}</p>
                 <p style="font-size:12px;color:#facc15;font-weight:700;margin-bottom:4px;">Total: ${fmt(orderTotal)} (${payLabel})</p>
-                <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr || o.address || "Sin ubicación"} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim()}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
+                <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr || o.address || "Sin ubicación"} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${String(o.coords).trim().replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
                 ${o.notes ? `<p style="font-size:11px;color:#fde047;margin-bottom:8px;">📝 ${o.notes}</p>` : ""}
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <button type="button" onclick="openEditOrderModal('${safeId}')" style="background:#7c3aed;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">✏️ Editar</button>
                     <button type="button" onclick="copyClientTrackingLink('${safeId}')" style="background:#1e3a8a;color:#dbeafe;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🔗 Link cliente</button>
-                    ${cleanPhone.length >= 6 ? `<a href="https://wa.me/${waPhone}?text=${waZonaMsg}" target="_blank" rel="noopener noreferrer" style="background:#b45309;color:#fef3c7;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🚫 Fuera de zona</a>` : ""}
+                    ${cleanPhone.length >= 6 ? `<a href="https://wa.me/${waPhone}?text=${encodeURIComponent(String(waZonaMsg || ""))}" target="_blank" rel="noopener noreferrer" style="background:#b45309;color:#fef3c7;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🚫 Fuera de zona</a>` : ""}
                     <button type="button" onclick="deleteOrder('${safeId}')" style="background:#dc2626;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🗑️ Borrar</button>
                   </div>
                 </div>
@@ -2423,71 +2423,71 @@ const cardsHtml = !list.length
     }
   }
 // === MODAL EDITAR PEDIDO (Forma de pago + Agregar productos) ===
-  function openEditOrderModal(orderId) {
-    const o = (state.orders || []).find(x => String(x.id) === String(orderId));
-    if (!o) return;
+function openEditOrderModal(orderId) {
+  const o = (state.orders || []).find(x => String(x.id) === String(orderId));
+  if (!o) return;
 
-    const oldModal = document.getElementById("edit-order-modal");
-    if (oldModal) oldModal.remove();
+  const oldModal = document.getElementById("edit-order-modal");
+  if (oldModal) oldModal.remove();
 
-    const escHtml = (v) => String(v ?? "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
+  const escHtml = (v) => String(v ?? "")
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """);
 
-    const currentPay = o.pay || o.payMethod || "efectivo";
-    const normPay = currentPay === "cash" ? "efectivo" : currentPay === "transfer" ? "transferencia" : currentPay;
-    const isManual = String(o.code || "").startsWith("#R-");
+  const currentPay = o.pay || o.payMethod || "efectivo";
+  const normPay = currentPay === "cash" ? "efectivo" : currentPay === "transfer" ? "transferencia" : currentPay;
+  const isManual = String(o.code || "").startsWith("#R-");
 
-    const prodOpts = (state.products || [])
-      .map(p => `<option value="${escHtml(String(p.id).trim())}">${escHtml(p.name)} - $${Number(p.price || 0).toLocaleString("es-AR")}</option>`)
-      .join("");
+  const prodOpts = (state.products || [])
+    .map(p => `<option value="${escHtml(String(p.id).trim())}">${escHtml(p.name)} - $${Number(p.price || 0).toLocaleString("es-AR")}</option>`)
+    .join("");
 
-    const modal = document.createElement("div");
-    modal.id = "edit-order-modal";
-    modal.className = "modal-backdrop";
-    modal.innerHTML = `
-      <div class="modal-card">
-        <h3 style="color:#facc15;margin-bottom:10px;">✏️ Editar Pedido ${escHtml(o.code || "")}</h3>
-        <p style="font-size:12px;color:#9ca3af;margin-bottom:12px;">
-          Cliente: <strong>${escHtml(o.name)}</strong> • Total actual: <strong>${fmt(o.total)}</strong>
-          ${isManual ? "<br><span style='color:#fca5a5;'>Carga manual (no suma puntos)</span>" : "<br><span style='color:#6ee7b7;'>Pedido web (si agregás productos, suma puntos)</span>"}
-        </p>
+  const modal = document.createElement("div");
+  modal.id = "edit-order-modal";
+  modal.className = "modal-backdrop";
+  modal.innerHTML = `
+    <div class="modal-card">
+      <h3 style="color:#facc15;margin-bottom:10px;">✏️ Editar Pedido ${escHtml(o.code || "")}</h3>
+      <p style="font-size:12px;color:#9ca3af;margin-bottom:12px;">
+        Cliente: <strong>${escHtml(o.name)}</strong> • Total actual: <strong>${fmt(o.total)}</strong>
+        ${isManual ? "<br><span style='color:#fca5a5;'>Carga manual (no suma puntos)</span>" : "<br><span style='color:#6ee7b7;'>Pedido web (si agregás productos, suma puntos)</span>"}
+      </p>
 
-        <div class="field">
-          <label>Cambiar forma de pago</label>
-          <select id="edit-order-pay" class="input" onchange="document.getElementById('edit-order-mix').style.display = this.value==='mixto' ? 'flex' : 'none'">
-            <option value="efectivo" ${normPay === "efectivo" ? "selected" : ""}>💵 Efectivo</option>
-            <option value="transferencia" ${normPay === "transferencia" ? "selected" : ""}>📲 Transferencia</option>
-            <option value="mixto" ${normPay === "mixto" ? "selected" : ""}>💵📲 Mixto</option>
+      <div class="field">
+        <label>Cambiar forma de pago</label>
+        <select id="edit-order-pay" class="input" onchange="document.getElementById('edit-order-mix').style.display = this.value==='mixto' ? 'flex' : 'none'">
+          <option value="efectivo" ${normPay === "efectivo" ? "selected" : ""}>💵 Efectivo</option>
+          <option value="transferencia" ${normPay === "transferencia" ? "selected" : ""}>📲 Transferencia</option>
+          <option value="mixto" ${normPay === "mixto" ? "selected" : ""}>💵📲 Mixto</option>
+        </select>
+      </div>
+
+      <div id="edit-order-mix" style="display:${normPay === "mixto" ? "flex" : "none"};gap:6px;margin-bottom:10px;">
+        <input type="number" id="edit-mix-cash" class="input" placeholder="Efectivo $" value="${escHtml(o.cashAmount || "")}" />
+        <input type="number" id="edit-mix-transf" class="input" placeholder="Transf. $" value="${escHtml(o.transfAmount || "")}" />
+      </div>
+
+      <div class="field" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
+        <label>Agregar producto al pedido (opcional)</label>
+        <div style="display:flex;gap:6px;">
+          <select id="edit-add-prod" class="input" style="flex:2;">
+            <option value="">-- No agregar nada --</option>
+            ${prodOpts}
           </select>
-        </div>
-
-        <div id="edit-order-mix" style="display:${normPay === "mixto" ? "flex" : "none"};gap:6px;margin-bottom:10px;">
-          <input type="number" id="edit-mix-cash" class="input" placeholder="Efectivo $" value="${escHtml(o.cashAmount || "")}" />
-          <input type="number" id="edit-mix-transf" class="input" placeholder="Transf. $" value="${escHtml(o.transfAmount || "")}" />
-        </div>
-
-        <div class="field" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;margin-top:10px;">
-          <label>Agregar producto al pedido (opcional)</label>
-          <div style="display:flex;gap:6px;">
-            <select id="edit-add-prod" class="input" style="flex:2;">
-              <option value="">-- No agregar nada --</option>
-              ${prodOpts}
-            </select>
-            <input type="number" id="edit-add-qty" class="input" value="1" min="1" style="width:65px;" />
-          </div>
-        </div>
-
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
-          <button type="button" class="btn-dark" onclick="document.getElementById('edit-order-modal').remove()">Cancelar</button>
-          <button type="button" class="btn-gold" onclick="saveEditedOrder(decodeURIComponent('${encodeURIComponent(String(o.id))}'))">Guardar cambios</button>
+          <input type="number" id="edit-add-qty" class="input" value="1" min="1" style="width:65px;" />
         </div>
       </div>
-    `;
-    document.body.appendChild(modal);
-  }
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn-dark" onclick="document.getElementById('edit-order-modal').remove()">Cancelar</button>
+        <button type="button" class="btn-gold" onclick="saveEditedOrder(decodeURIComponent('${encodeURIComponent(String(o.id))}'))">Guardar cambios</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
 
   async function saveEditedOrder(orderId) {
     const decodedId = decodeURIComponent(String(orderId || ""));
