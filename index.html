@@ -3651,6 +3651,25 @@ function nuevoPedidoDesdeCero() {
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(verificarCarritoGuardado, 500);
 });
+  <!-- Modal: Recuperar carrito al recargar -->
+<div id="recover-cart-modal" class="modal-backdrop hidden">
+  <div class="modal-card" style="text-align: center;">
+    <h3 style="color: var(--gold); font-size: 19px; font-weight: 900; margin-bottom: 8px;">
+      🛒 Tenés un pedido sin terminar
+    </h3>
+    <p id="recover-cart-text" style="font-size: 13.5px; color: #d4d4d8; margin-bottom: 18px; line-height: 1.4;">
+      Detectamos productos guardados en tu carrito. ¿Querés seguir con ese pedido o armar uno nuevo?
+    </p>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <button type="button" class="btn-gold" onclick="continuarPedidoGuardado()">
+        ✅ Seguir con mi pedido
+      </button>
+      <button type="button" class="btn-dark" onclick="nuevoPedidoDesdeCero()">
+        🗑️ Armar uno nuevo (vaciar carrito)
+      </button>
+    </div>
+  </div>
+</div>
   </script>
 </body>
 </html>
