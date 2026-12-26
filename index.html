@@ -3556,6 +3556,7 @@ const itemTotal = window._fastOrderItems.reduce((sum, item) => {
     mode,
     type: mode === "delivery" ? "delivery" : "retiro",
     delivery: mode === "delivery",
+    assignedDelivery: "sin_asignar",
     pay: payMethod,
     payMethod,
     cashAmount: Number(cashAmount) || 0,
