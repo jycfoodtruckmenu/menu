@@ -3517,10 +3517,10 @@ function updateFastOrderUI() {
   }
 
 const esc = (v) => String(v ?? "")
-    .replace(/&/g, "&")
+.replace(/&/g, "&")
     .replace(/</g, "<")
     .replace(/>/g, ">")
-    .replace(/"/g, """);
+  .replace(/"/g, "&quot;");
   let total = 0;
   listContainer.innerHTML = items.map((item, index) => {
     const price = Number(item.price) || 0;
