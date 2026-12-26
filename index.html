@@ -2642,99 +2642,101 @@ function openEditOrderModal(orderId) {
     return deliveryMap[status] || "🕒 Recibido";
   }
 
-  function getStepIndex(status) {
+function getStepIndex(status) {
     if (status === "entregado") return 3;
     if (status === "camino") return 2;
     if (status === "cocina" || status === "listo") return 1;
     return 0;
   }
 
- function findTrackedOrder() {
-  const orders = state.orders || [];
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
-    if (codeParam) {
-      const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
-      if (byCode && byCode.status !== "entregado") return byCode;
-    }
-  } catch {}
-  let myId = "";
-  try {
-    myId = String(localStorage.getItem("jc_last_order_id") || "").trim();
-  } catch {}
-  if (!myId) return null;
-  const found = orders.find(o => String(o.id) === myId);
-  if (!found) {
-    if (window._justCreatedOrder && String(window._justCreatedOrder.id) === myId) {
-      return window._justCreatedOrder;
-    }
-    return null;
-  }
-if (found.status === "entregado") {
-    const deliveredAt = Number(found.deliveredAt || found.updatedAt || found.createdAt || 0);
-    if (deliveredAt && Date.now() - deliveredAt > 4 * 60 * 60 * 1000) {
-      try { localStorage.removeItem("jc_last_order_id"); } catch {}
-      window._justCreatedOrder = null;
+  function findTrackedOrder() {
+    const orders = Array.isArray(state.orders) ? state.orders : [];
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
+      if (codeParam) {
+        const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
+        if (byCode && byCode.status !== "entregado") return byCode;
+      }
+    } catch {}
+
+    let myId = "";
+    try {
+      myId = String(localStorage.getItem("jc_last_order_id") || "").trim();
+    } catch {}
+    if (!myId) return null;
+
+    const found = orders.find(o => String(o.id) === myId);
+    if (!found) {
+      if (window._justCreatedOrder && String(window._justCreatedOrder.id) === myId) {
+        return window._justCreatedOrder;
+      }
       return null;
     }
+
+    if (found.status === "entregado") {
+      const deliveredAt = Number(found.deliveredAt || found.updatedAt || found.createdAt || 0);
+      if (deliveredAt && Date.now() - deliveredAt > 4 * 60 * 60 * 1000) {
+        try { localStorage.removeItem("jc_last_order_id"); } catch {}
+        window._justCreatedOrder = null;
+        return null;
+      }
+    }
+    return found;
   }
-  return found;
-}
 
-function renderStepsBar(status, order = null) {
-  const isPickup = order && order.mode === "pickup";
-  const steps = isPickup
-    ? ["Recibido", "En preparación", "Listo para retirar", "Retirado"]
-    : ["Recibido", "En preparación", "En camino", "Entregado"];
-  let activeIdx = getStepIndex(status);
-  if (isPickup && status === "listo") activeIdx = 2;
-  return `
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
-      ${steps.map((label, idx) => {
-        const doneOrCurrent = idx <= activeIdx;
-        const isCurrent = idx === activeIdx;
-        return `
-          <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
-            <div style="height:4px;border-radius:999px;background:${doneOrCurrent ? "#facc15" : "#2c2c34"};"></div>
-            <span style="font-size:11px;line-height:1.25;color:${isCurrent ? "#fde047" : doneOrCurrent ? "#e5e5e7" : "#71717a"};font-weight:${isCurrent ? "800" : "600"};overflow-wrap:anywhere;">
-              ${label}
-            </span>
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-}
+  function renderStepsBar(status, order = null) {
+    const isPickup = order && order.mode === "pickup";
+    const steps = isPickup
+      ? ["Recibido", "En preparación", "Listo para retirar", "Retirado"]
+      : ["Recibido", "En preparación", "En camino", "Entregado"];
+    let activeIdx = getStepIndex(status);
+    if (isPickup && status === "listo") activeIdx = 2;
+    return `
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0;">
+        ${steps.map((label, idx) => {
+          const doneOrCurrent = idx <= activeIdx;
+          const isCurrent = idx === activeIdx;
+          return `
+            <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
+              <div style="height:4px;border-radius:999px;background:${doneOrCurrent ? "#facc15" : "#2c2c34"};"></div>
+              <span style="font-size:11px;line-height:1.25;color:${isCurrent ? "#fde047" : doneOrCurrent ? "#e5e5e7" : "#71717a"};font-weight:${isCurrent ? "800" : "600"};overflow-wrap:anywhere;">
+                ${label}
+              </span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
 
-function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
-  state.deliveryGps = {
-    lat: Number(lat),
-    lng: Number(lng),
-    status: statusText || "GPS Activo",
-    detail: detailText || "",
-    updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-  };
-  saveState();
-  renderClientStatus();
-}
+  function syncDeliveryGpsToClient(lat, lng, statusText, detailText) {
+    state.deliveryGps = {
+      lat: Number(lat),
+      lng: Number(lng),
+      status: statusText || "GPS Activo",
+      detail: detailText || "",
+      updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+    saveState();
+    renderClientStatus();
+  }
 
-if (typeof setGps === "function" && !setGps._jcWrapped) {
-  const _setGpsOriginal = setGps;
-  setGps = function(lat, lng, statusText, detailText) {
-    _setGpsOriginal(lat, lng, statusText, detailText);
-  };
-  setGps._jcWrapped = true;
-}
+  if (typeof setGps === "function" && !setGps._jcWrapped) {
+    const _setGpsOriginal = setGps;
+    setGps = function(lat, lng, statusText, detailText) {
+      _setGpsOriginal(lat, lng, statusText, detailText);
+    };
+    setGps._jcWrapped = true;
+  }
 
-function escapeHtml(v) {
-  return String(v ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
+  function escapeHtml(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 function renderClientStatus() {
   document.querySelectorAll("[data-eta]").forEach(el => {
     el.textContent = `${formatEtaRange(state.eta)} min`;
