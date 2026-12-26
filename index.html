@@ -2495,8 +2495,7 @@ const o = (state.orders || []).find(x => String(x.id) === String(orderId) || Str
 
 const delivBox = document.getElementById("delivery-orders-list");
 if (delivBox) {
-  const sourceOrders = Array.isArray(orders) ? orders : (state.orders || []);
-  const envios = sourceOrders.filter(o => {
+const sourceOrders = state.orders || [];  const envios = sourceOrders.filter(o => {
     const isDelivery =
       o.mode === "delivery" ||
       o.delivery === true ||
