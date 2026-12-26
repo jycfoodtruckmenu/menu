@@ -856,8 +856,7 @@ function renderMenu() {
     const imgHtml = imgSrc
       ? `<img src="${imgSrc}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid rgba(250,204,21,0.3);background:#181818;flex-shrink:0;" />`
       : "";
-    const optHtml = Array.isArray(p.opts) && p.opts.length
-? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel || "Opción"}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${String(o).replace(/"/g, """)}">${o}</option>`).join("")}</select></div>`      : "";
+const optHtml = Array.isArray(p.opts) && p.opts.length ? `<div style="margin-top:8px;"><label style="font-size:11px;color:#d4d4d8;display:block;margin-bottom:3px;">${p.optLabel || "Opción"}:</label><select id="opt-${p.id}" class="input" style="padding:6px 8px;font-size:12px;">${p.opts.map(o => `<option value="${String(o).replace(/"/g, """)}">${o}</option>`).join("")}</select></div>` : "";
     return `
       <article class="prod-card ${ok ? "" : "sold-out"} ${inCartQty > 0 ? "in-cart" : ""}">
         <div style="display:flex;align-items:flex-start;gap:12px;">
