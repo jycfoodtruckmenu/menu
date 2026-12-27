@@ -4027,7 +4027,108 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }, 500);
 });
-</script>
+    function initFastOrderModule() {
+  const host = document.getElementById("fast-order-container");
+  if (!host || host.dataset.ready === "1") return;
+  host.dataset.ready = "1";
+
+  host.innerHTML = `
+    <div class="panel-box" style="margin-top:10px;">
+      <h3 style="color:#facc15;font-size:15px;font-weight:900;margin-bottom:8px;">CARGA RÁPIDA DE PEDIDO</h3>
+      <div class="search-bar" style="margin-bottom:8px;">
+        <input id="fo-search" class="input" type="text" placeholder="Escribí iniciales o nombre (ej: mu, ba)..." autocomplete="off" />
+        <button id="fo-voice-btn" class="btn-dark" type="button">🎤 Voz</button>
+      </div>
+      <div id="fo-results" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="fo-half-a" class="input"><option value="">Mitad A...</option></select>
+        <select id="fo-half-b" class="input"><option value="">Mitad B...</option></select>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <strong id="fo-preview" style="color:#fde047;font-size:13px;">Total: $0</strong>
+        <button id="fo-add-btn" class="btn-gold" type="button">Agregar al pedido</button>
+      </div>
+    </div>
+  `;
+
+  const norm = (s = "") => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const products = (window.state && Array.isArray(state.products)) ? state.products : [];
+  const pizzas = products.filter(p => norm(p.category || p.cat || "").includes("pizza"));
+
+  const selA = document.getElementById("fo-half-a");
+  const selB = document.getElementById("fo-half-b");
+  pizzas.forEach(p => {
+    selA.add(new Option(`${p.name} ($${p.price})`, p.id));
+    selB.add(new Option(`${p.name} ($${p.price})`, p.id));
+  });
+
+  const input = document.getElementById("fo-search");
+  const results = document.getElementById("fo-results");
+  const preview = document.getElementById("fo-preview");
+  let selectedLine = null;
+
+  const calcHalf = () => {
+    const a = pizzas.find(p => String(p.id) === selA.value);
+    const b = pizzas.find(p => String(p.id) === selB.value);
+    if (!a || !b) return;
+    const price = Math.round((Number(a.price || 0) + Number(b.price || 0)) / 2);
+    selectedLine = { text: `1x 1/2 ${a.name} + 1/2 ${b.name}`, price };
+    preview.textContent = `Total: $${price} (${selectedLine.text})`;
+  };
+
+  selA.addEventListener("change", calcHalf);
+  selB.addEventListener("change", calcHalf);
+
+  input.addEventListener("input", () => {
+    const q = norm(input.value.trim());
+    results.innerHTML = "";
+    if (!q) return;
+    const matches = products.filter(p => {
+      const name = norm(p.name || "");
+      const initials = name.split(/\s+/).map(w => w[0] || "").join("");
+      return name.includes(q) || initials.startsWith(q);
+    }).slice(0, 6);
+
+    matches.forEach(p => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-dark";
+      btn.textContent = `${p.name} ($${p.price})`;
+      btn.onclick = () => {
+        selectedLine = { text: `1x ${p.name}`, price: Number(p.price || 0) };
+        preview.textContent = `Total: $${selectedLine.price} (${selectedLine.text})`;
+      };
+      results.appendChild(btn);
+    });
+  });
+
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const voiceBtn = document.getElementById("fo-voice-btn");
+  if (Rec && voiceBtn) {
+    voiceBtn.onclick = () => {
+      const rec = new Rec();
+      rec.lang = "es-AR";
+      rec.onresult = (e) => {
+        input.value = e.results[0][0].transcript;
+        input.dispatchEvent(new Event("input"));
+      };
+      rec.start();
+    };
+  }
+
+  document.getElementById("fo-add-btn").onclick = () => {
+    if (!selectedLine) return;
+    const target = document.querySelector("#admin-order-text, #fo-manual-notes, textarea[id*='order']");
+    if (target) {
+      target.value = (target.value ? target.value + "\n" : "") + `${selectedLine.text} — $${selectedLine.price}`;
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  };
+}
+    window.addEventListener("DOMContentLoaded", () => {
+  if (typeof initFastOrderModule === "function") initFastOrderModule();
+});
+  </script>
 
   <!-- Modal: Recuperar carrito al recargar -->
 <div id="recover-cart-modal" class="modal-backdrop hidden">
