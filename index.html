@@ -2256,15 +2256,14 @@ if (typeof window.fbUpdateOrder === "function") {
     }
 
     window.fbUpdateOrder(String(ord.id), patch).catch((err) => {
-      console.error("Error actualizando estado en Firebase:", err);
-    });
-  }
+   console.error("Error actualizando estado en Firebase:", err);
+ });
 
-  saveState();
-  renderOrdersPanels();
-  renderClientStatus();
-  if (typeof syncModalTrackingView === "function") syncModalTrackingView();
-  toast("Estado actualizado");
+ saveState();
+ renderOrdersPanels();
+ renderClientStatus();
+ if (typeof syncModalTrackingView === "function") syncModalTrackingView();
+ toast("Estado actualizado");
 }
 
 function deleteOrder(id) {
