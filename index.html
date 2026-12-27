@@ -3605,18 +3605,16 @@ async function processFastOrder() {
   const coords = document.getElementById("fast-client-coords")?.value.trim() || "";
   const skipPoints = document.getElementById("fast-skip-points")?.checked ?? true;
 
-  // Nuevos campos: Forma de pago, Mixto y Aclaraciones
   const payMethod = document.getElementById("fast-pay-method")?.value || "efectivo";
   const notes = document.getElementById("fast-order-notes")?.value.trim() || "";
   let cashAmount = 0;
   let transfAmount = 0;
 
-  if (!window._fastOrderItems || window._fastOrderItems.length === 0) {
+  const fastItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
+  if (fastItems.length === 0) {
     alert("Agregá al menos un producto al pedido.");
     return;
   }
-
- const fastItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
   const itemTotal = fastItems.reduce((sum, item) => {
     const p = Number(item?.price) || 0;
     const q = Number(item?.qty) || 1;
@@ -3624,13 +3622,6 @@ async function processFastOrder() {
   }, 0);
   const shipping = mode === "delivery" ? (Number(typeof SHIPPING_COST !== "undefined" ? SHIPPING_COST : 0) || 0) : 0;
   const total = itemTotal + shipping;
-
-  const payMethod =
-    typeof fastPayMethod !== "undefined"
-      ? fastPayMethod
-      : (document.getElementById("fast-pay-method")?.value || "efectivo");
-  let cashAmount = typeof cashAmount !== "undefined" ? cashAmount : 0;
-  let transfAmount = typeof transfAmount !== "undefined" ? transfAmount : 0;
 
   if (payMethod === "efectivo") {
     cashAmount = total;
@@ -3668,7 +3659,6 @@ async function processFastOrder() {
     }
   }
 
- const fastItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
   const addressText = mode === "delivery"
     ? (mapsLink ? `Envío - Mapa: ${mapsLink}` : coords ? `Envío - Ref: ${coords}` : "Envío (Sin coordenadas)")
     : "Carga Manual / Mostrador";
@@ -3682,8 +3672,6 @@ async function processFastOrder() {
 
   const now = new Date();
   const timeStr = now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
-  const safeNotes = typeof notes !== "undefined" ? notes : "";
-  const safeSubtotal = typeof itemTotal !== "undefined" ? itemTotal : (Number(total) || 0);
 
   const newOrder = {
     id: Date.now(),
@@ -3700,7 +3688,7 @@ async function processFastOrder() {
     mapsLink,
     total: Number(total) || 0,
     finalTotal: Number(total) || 0,
-    subtotal: Number(safeSubtotal) || 0,
+    subtotal: Number(itemTotal) || 0,
     mode,
     type: mode === "delivery" ? "delivery" : "retiro",
     delivery: mode === "delivery",
@@ -3709,7 +3697,7 @@ async function processFastOrder() {
     payMethod,
     cashAmount: Number(cashAmount) || 0,
     transfAmount: Number(transfAmount) || 0,
-    notes: safeNotes,
+    notes,
     status: "pendiente",
     paid: payMethod === "transferencia",
     items: fastItems.map(i => `${Number(i?.qty) || 1}x ${i?.name || "Producto"}`),
@@ -3729,10 +3717,9 @@ async function processFastOrder() {
     });
   }
 
-  state.orders = Array.isArray(state.orders) ? state.orders : [];
+state.orders = Array.isArray(state.orders) ? state.orders : [];
   state.orders.unshift(newOrder);
 
-  // Actualizar contadores de vendidos de los productos
   fastItems.forEach(item => {
     const prod = (state.products || []).find(p => String(p.id) === String(item?.id));
     if (prod) {
@@ -3740,11 +3727,11 @@ async function processFastOrder() {
     }
   });
 
-saveState();
+  saveState();
 
   try {
-    if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined" && window.db) {
-      await window.set(window.fbRef(window.db, "orders/" + newOrder.id), newOrder);
+    if (typeof window.fbUpdateOrder === "function") {
+      await window.fbUpdateOrder(newOrder.id, newOrder);
     }
   } catch (err) {
     console.error("Error guardando pedido en Firebase:", err);
@@ -3754,12 +3741,8 @@ saveState();
     await addPointsForOrder(total, phone, false);
   }
 
-  const safeCash = Number(cashAmount) || 0;
-  const safeTransf = Number(transfAmount) || 0;
-  const safeNotes = typeof notes !== "undefined" ? notes : "";
-
   const payLabel = payMethod === "mixto"
-    ? `Mixto (Ef: $${safeCash.toLocaleString("es-AR")} / Tr: $${safeTransf.toLocaleString("es-AR")})`
+    ? `Mixto (Ef: $${cashAmount.toLocaleString("es-AR")} / Tr: $${transfAmount.toLocaleString("es-AR")})`
     : (payMethod === "transferencia" ? "Transferencia" : "Efectivo");
 
   state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
@@ -3767,11 +3750,11 @@ saveState();
     id: Date.now() + 1,
     type: "sale",
     category: "Ventas",
-    desc: `Venta Rápida: ${name} (${itemsText})${safeNotes ? " - Nota: " + safeNotes : ""} [${payLabel}]`,
+    desc: `Venta Rápida: ${name} (${itemsText})${notes ? " - Nota: " + notes : ""} [${payLabel}]`,
     amt: total,
     payMethod,
-    cashAmount: safeCash,
-    transfAmount: safeTransf,
+    cashAmount,
+    transfAmount,
     isDelivery: mode === "delivery",
     date: new Date().toISOString().split("T")[0],
     createdAt: Date.now(),
@@ -3783,7 +3766,6 @@ saveState();
   if (typeof renderLedger === "function") renderLedger();
   if (typeof renderAdmin === "function") renderAdmin();
 
-  // Resetear formulario y lista temporal
   window._fastOrderItems = [];
   if (typeof updateFastOrderUI === "function") updateFastOrderUI();
   const fastNameEl = document.getElementById("fast-client-name");
@@ -3806,7 +3788,6 @@ saveState();
   }
   if (typeof toast === "function") toast("¡Pedido manual registrado con éxito!");
 }
-
 const styleRedClose = document.createElement("style");
 styleRedClose.textContent = `
   .close-modal-x,
