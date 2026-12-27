@@ -2237,7 +2237,7 @@ function switchRole(role) {
     if (normalizedAddr && !ord.addr) ord.addr = normalizedAddr;
     if (normalizedName && !ord.name) ord.name = normalizedName;
 
-    if (typeof window.fbUpdateOrder === "function") {
+if (typeof window.fbUpdateOrder === "function") {
       const patch = {
         status: ord.status,
         total: ord.total
@@ -2253,6 +2253,7 @@ function switchRole(role) {
         patch.deliveryAssigned = true;
         patch.mode = ord.mode;
       }
+    }
 
     window.fbUpdateOrder(String(ord.id), patch).catch((err) => {
       console.error("Error actualizando estado en Firebase:", err);
@@ -2470,10 +2471,10 @@ function renderOrdersPanels() {
 const delivBox = document.getElementById("delivery-orders-list");
     if (delivBox) {
       const escAttr = (v) => String(v ?? "")
-        .replace(/&/g, "&")
-        .replace(/"/g, """)
-        .replace(/'/g, "'")
-        .replace(/</g, "<");
+    .replace(/&/g, "&amp;")
+     .replace(/"/g, "&quot;")
+     .replace(/'/g, "&#39;")
+     .replace(/</g, "&lt;");
       const delivOrders = (state.orders || []).filter(o => !o.deleted);
       const envios = delivOrders.filter(o => {
         const isDelivery =
