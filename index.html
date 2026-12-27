@@ -4027,108 +4027,184 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }, 500);
 });
-    function initFastOrderModule() {
+  function initFastOrderModule() {
   const host = document.getElementById("fast-order-container");
-  if (!host || host.dataset.ready === "1") return;
-  host.dataset.ready = "1";
+  if (!host) return;
 
-  host.innerHTML = `
-    <div class="panel-box" style="margin-top:10px;">
-      <h3 style="color:#facc15;font-size:15px;font-weight:900;margin-bottom:8px;">CARGA RÁPIDA DE PEDIDO</h3>
-      <div class="search-bar" style="margin-bottom:8px;">
-        <input id="fo-search" class="input" type="text" placeholder="Escribí iniciales o nombre (ej: mu, ba)..." autocomplete="off" />
-        <button id="fo-voice-btn" class="btn-dark" type="button">🎤 Voz</button>
+  if (host.dataset.ready !== "1") {
+    host.dataset.ready = "1";
+    host.innerHTML = `
+      <div class="panel-box" style="margin-top:10px;">
+        <h3 style="color:#facc15;font-size:15px;font-weight:900;margin-bottom:8px;">CARGA RÁPIDA DE PEDIDO</h3>
+        <div class="search-bar" style="margin-bottom:8px;">
+          <input id="fo-search" class="input" type="text" placeholder="Escribí iniciales, nombre o 'mitad' (ej: mu, ba)..." autocomplete="off" />
+          <button id="fo-voice-btn" class="btn-dark" type="button">🎤 Voz</button>
+        </div>
+        <div id="fo-results" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <select id="fo-half-a" class="input"><option value="">Mitad A...</option></select>
+          <select id="fo-half-b" class="input"><option value="">Mitad B...</option></select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong id="fo-preview" style="color:#fde047;font-size:13px;">Total: $0</strong>
+          <button id="fo-add-btn" class="btn-gold" type="button">Agregar al pedido</button>
+        </div>
       </div>
-      <div id="fo-results" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <select id="fo-half-a" class="input"><option value="">Mitad A...</option></select>
-        <select id="fo-half-b" class="input"><option value="">Mitad B...</option></select>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <strong id="fo-preview" style="color:#fde047;font-size:13px;">Total: $0</strong>
-        <button id="fo-add-btn" class="btn-gold" type="button">Agregar al pedido</button>
-      </div>
-    </div>
-  `;
-
-  const norm = (s = "") => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const products = (window.state && Array.isArray(state.products)) ? state.products : [];
-  const pizzas = products.filter(p => norm(p.category || p.cat || "").includes("pizza"));
+    `;
+  }
+const norm = (s = "") => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const getProducts = () => {
+    if (window.state && Array.isArray(state.products) && state.products.length) return state.products;
+    if (Array.isArray(window.products) && window.products.length) return window.products;
+    if (Array.isArray(window.MENU_ITEMS) && window.MENU_ITEMS.length) return window.MENU_ITEMS;
+    return [];
+  };
 
   const selA = document.getElementById("fo-half-a");
   const selB = document.getElementById("fo-half-b");
-  pizzas.forEach(p => {
-    selA.add(new Option(`${p.name} ($${p.price})`, p.id));
-    selB.add(new Option(`${p.name} ($${p.price})`, p.id));
-  });
-
   const input = document.getElementById("fo-search");
   const results = document.getElementById("fo-results");
   const preview = document.getElementById("fo-preview");
   let selectedLine = null;
 
+  const refreshSelects = () => {
+    const products = getProducts();
+    const pizzas = products.filter(p => {
+      const cat = norm(p?.category || p?.cat || p?.section || "");
+      return cat.includes("pizza") || norm(p?.name || "").includes("pizza");
+    });
+    const prevA = selA.value;
+    const prevB = selB.value;
+    selA.innerHTML = '<option value="">Mitad A...</option>';
+    selB.innerHTML = '<option value="">Mitad B...</option>';
+    pizzas.forEach((p, idx) => {
+      const val = String(p.id ?? idx);
+      const price = Number(p.price ?? p.precio ?? 0);
+      selA.add(new Option(`${p.name} ($${price})`, val));
+      selB.add(new Option(`${p.name} ($${price})`, val));
+    });
+    if (prevA && [...selA.options].some(o => o.value === prevA)) selA.value = prevA;
+    if (prevB && [...selB.options].some(o => o.value === prevB)) selB.value = prevB;
+  };
+
+ const getPrice = (p) => Number(p?.price ?? p?.precio ?? 0) || 0;
+  const getPizzas = () =>
+    getProducts().filter((p) => {
+      const cat = norm(p?.category || p?.cat || p?.section || "");
+      return cat.includes("pizza") || norm(p?.name || "").includes("pizza");
+    });
+
   const calcHalf = () => {
-    const a = pizzas.find(p => String(p.id) === selA.value);
-    const b = pizzas.find(p => String(p.id) === selB.value);
-    if (!a || !b) return;
-    const price = Math.round((Number(a.price || 0) + Number(b.price || 0)) / 2);
+    const pizzas = getPizzas();
+    const a = pizzas.find((p, idx) => String(p.id ?? idx) === selA.value);
+    const b = pizzas.find((p, idx) => String(p.id ?? idx) === selB.value);
+    if (!a || !b) {
+      if (!selA.value && !selB.value) {
+        selectedLine = null;
+        preview.textContent = "Total: $0";
+      }
+      return;
+    }
+    const price = Math.round((getPrice(a) + getPrice(b)) / 2);
     selectedLine = { text: `1x 1/2 ${a.name} + 1/2 ${b.name}`, price };
     preview.textContent = `Total: $${price} (${selectedLine.text})`;
   };
 
-  selA.addEventListener("change", calcHalf);
-  selB.addEventListener("change", calcHalf);
+  refreshSelects();
+  selA.onchange = calcHalf;
+  selB.onchange = calcHalf;
 
-  input.addEventListener("input", () => {
+  input.oninput = () => {
     const q = norm(input.value.trim());
     results.innerHTML = "";
     if (!q) return;
-    const matches = products.filter(p => {
-      const name = norm(p.name || "");
-      const initials = name.split(/\s+/).map(w => w[0] || "").join("");
-      return name.includes(q) || initials.startsWith(q);
-    }).slice(0, 6);
 
-    matches.forEach(p => {
+    if (q.includes("mitad") || q.includes("1/2")) {
+      refreshSelects();
+      selA.focus();
+      const hint = document.createElement("span");
+      hint.style.cssText = "color:#fde047;font-size:12px;";
+      hint.textContent = "Elegí Mitad A y Mitad B abajo.";
+      results.appendChild(hint);
+      return;
+    }
+
+    const products = getProducts();
+    const matches = products.filter((p) => {
+      const name = norm(p?.name || "");
+      const initials = name.split(/\s+/).filter(Boolean).map((w) => w[0]).join("");
+      return name.includes(q) || initials.startsWith(q);
+    }).slice(0, 8);
+
+    if (!matches.length) {
+      const empty = document.createElement("span");
+      empty.style.cssText = "color:#9ca3af;font-size:12px;";
+      empty.textContent = "Sin coincidencias.";
+      results.appendChild(empty);
+      return;
+    }
+
+    matches.forEach((p) => {
+      const price = getPrice(p);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn-dark";
-      btn.textContent = `${p.name} ($${p.price})`;
+      btn.textContent = `${p.name} ($${price})`;
       btn.onclick = () => {
-        selectedLine = { text: `1x ${p.name}`, price: Number(p.price || 0) };
+        selectedLine = { text: `1x ${p.name}`, price };
         preview.textContent = `Total: $${selectedLine.price} (${selectedLine.text})`;
       };
       results.appendChild(btn);
     });
-  });
-
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  };
+ const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const voiceBtn = document.getElementById("fo-voice-btn");
   if (Rec && voiceBtn) {
     voiceBtn.onclick = () => {
       const rec = new Rec();
       rec.lang = "es-AR";
+      rec.interimResults = false;
       rec.onresult = (e) => {
-        input.value = e.results[0][0].transcript;
-        input.dispatchEvent(new Event("input"));
+        const transcript = e.results?.[0]?.[0]?.transcript || "";
+        input.value = transcript;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
       };
+      rec.onerror = () => {
+        voiceBtn.textContent = "🎤 Voz";
+      };
+      rec.onend = () => {
+        voiceBtn.textContent = "🎤 Voz";
+      };
+      voiceBtn.textContent = "🎙️...";
       rec.start();
     };
   }
 
-  document.getElementById("fo-add-btn").onclick = () => {
-    if (!selectedLine) return;
-    const target = document.querySelector("#admin-order-text, #fo-manual-notes, textarea[id*='order']");
-    if (target) {
-      target.value = (target.value ? target.value + "\n" : "") + `${selectedLine.text} — $${selectedLine.price}`;
-      target.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-  };
+  const addBtn = document.getElementById("fo-add-btn");
+  if (addBtn) {
+    addBtn.onclick = () => {
+      if (!selectedLine) return;
+      const target = document.querySelector(
+        "#admin-order-text, #fo-manual-notes, textarea[id*='order'], textarea[id*='aclar']"
+      );
+      if (target) {
+        const line = `${selectedLine.text} — $${selectedLine.price}`;
+        target.value = (target.value ? target.value + "\n" : "") + line;
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+        target.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+  }
+
+  window.__refreshFastOrder = refreshSelects;
 }
-    window.addEventListener("DOMContentLoaded", () => {
-  if (typeof initFastOrderModule === "function") initFastOrderModule();
+
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    if (typeof initFastOrderModule === "function") initFastOrderModule();
+  }, 600);
 });
-  </script>
+</script>
 
   <!-- Modal: Recuperar carrito al recargar -->
 <div id="recover-cart-modal" class="modal-backdrop hidden">
