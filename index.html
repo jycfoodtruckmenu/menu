@@ -3616,23 +3616,34 @@ async function processFastOrder() {
     return;
   }
 
-  const itemTotal = window._fastOrderItems.reduce((sum, item) => {
-    const p = Number(item.price) || 0;
-    const q = Number(item.qty) || 1;
+ const fastItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
+  const itemTotal = fastItems.reduce((sum, item) => {
+    const p = Number(item?.price) || 0;
+    const q = Number(item?.qty) || 1;
     return sum + (p * q);
   }, 0);
   const shipping = mode === "delivery" ? (Number(typeof SHIPPING_COST !== "undefined" ? SHIPPING_COST : 0) || 0) : 0;
   const total = itemTotal + shipping;
 
+  const payMethod =
+    typeof fastPayMethod !== "undefined"
+      ? fastPayMethod
+      : (document.getElementById("fast-pay-method")?.value || "efectivo");
+  let cashAmount = typeof cashAmount !== "undefined" ? cashAmount : 0;
+  let transfAmount = typeof transfAmount !== "undefined" ? transfAmount : 0;
+
   if (payMethod === "efectivo") {
     cashAmount = total;
+    transfAmount = 0;
   } else if (payMethod === "transferencia") {
     transfAmount = total;
+    cashAmount = 0;
   } else if (payMethod === "mixto") {
     cashAmount = Number(document.getElementById("fast-mix-cash")?.value) || 0;
     transfAmount = Number(document.getElementById("fast-mix-transf")?.value) || 0;
   }
-// Extraer lat, lng y armar link de Google Maps si hay coordenadas
+
+  // Extraer lat, lng y armar link de Google Maps si hay coordenadas
   let lat = null;
   let lng = null;
   let mapsLink = "";
@@ -3657,19 +3668,22 @@ async function processFastOrder() {
     }
   }
 
+ const fastItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
   const addressText = mode === "delivery"
     ? (mapsLink ? `Envío - Mapa: ${mapsLink}` : coords ? `Envío - Ref: ${coords}` : "Envío (Sin coordenadas)")
     : "Carga Manual / Mostrador";
 
-  const itemsFormatted = window._fastOrderItems.map(i => ({
-    name: i.name,
-    price: Number(i.price) || 0,
-    qty: Number(i.qty) || 1
+  const itemsFormatted = fastItems.map(i => ({
+    name: i?.name || "Producto",
+    price: Number(i?.price) || 0,
+    qty: Number(i?.qty) || 1
   }));
-  const itemsText = window._fastOrderItems.map(i => `${i.qty}x ${i.name}`).join(", ");
+  const itemsText = fastItems.map(i => `${Number(i?.qty) || 1}x ${i?.name || "Producto"}`).join(", ");
 
   const now = new Date();
   const timeStr = now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const safeNotes = typeof notes !== "undefined" ? notes : "";
+  const safeSubtotal = typeof itemTotal !== "undefined" ? itemTotal : (Number(total) || 0);
 
   const newOrder = {
     id: Date.now(),
@@ -3686,7 +3700,7 @@ async function processFastOrder() {
     mapsLink,
     total: Number(total) || 0,
     finalTotal: Number(total) || 0,
-    subtotal: Number(total) || 0,
+    subtotal: Number(safeSubtotal) || 0,
     mode,
     type: mode === "delivery" ? "delivery" : "retiro",
     delivery: mode === "delivery",
@@ -3695,26 +3709,17 @@ async function processFastOrder() {
     payMethod,
     cashAmount: Number(cashAmount) || 0,
     transfAmount: Number(transfAmount) || 0,
-    notes,
+    notes: safeNotes,
     status: "pendiente",
     paid: payMethod === "transferencia",
-    items: window._fastOrderItems.map(i => `${i.qty}x ${i.name}`),
+    items: fastItems.map(i => `${Number(i?.qty) || 1}x ${i?.name || "Producto"}`),
     itemsDetailed: itemsFormatted,
     itemsText,
     time: timeStr,
     hour: timeStr,
     createdAt: Date.now()
   };
-  state.orders.unshift(newOrder);
 
-  // Actualizar contadores de vendidos de los productos
-  window._fastOrderItems.forEach(item => {
-    const prod = (state.products || []).find(p => String(p.id) === String(item.id));
-    if (prod) {
-      prod.soldCount = (Number(prod.soldCount) || 0) + (Number(item.qty) || 1);
-    }
-  });
-saveState();
   if (mode === "delivery") {
     Object.assign(newOrder, {
       delivery: true,
@@ -3723,6 +3728,19 @@ saveState();
       driverId: null
     });
   }
+
+  state.orders = Array.isArray(state.orders) ? state.orders : [];
+  state.orders.unshift(newOrder);
+
+  // Actualizar contadores de vendidos de los productos
+  fastItems.forEach(item => {
+    const prod = (state.products || []).find(p => String(p.id) === String(item?.id));
+    if (prod) {
+      prod.soldCount = (Number(prod.soldCount) || 0) + (Number(item?.qty) || 1);
+    }
+  });
+
+saveState();
 
   try {
     if (typeof window.fbRef !== "undefined" && typeof window.set !== "undefined" && window.db) {
@@ -3736,8 +3754,12 @@ saveState();
     await addPointsForOrder(total, phone, false);
   }
 
+  const safeCash = Number(cashAmount) || 0;
+  const safeTransf = Number(transfAmount) || 0;
+  const safeNotes = typeof notes !== "undefined" ? notes : "";
+
   const payLabel = payMethod === "mixto"
-    ? `Mixto (Ef: $${cashAmount.toLocaleString("es-AR")} / Tr: $${transfAmount.toLocaleString("es-AR")})`
+    ? `Mixto (Ef: $${safeCash.toLocaleString("es-AR")} / Tr: $${safeTransf.toLocaleString("es-AR")})`
     : (payMethod === "transferencia" ? "Transferencia" : "Efectivo");
 
   state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
@@ -3745,11 +3767,11 @@ saveState();
     id: Date.now() + 1,
     type: "sale",
     category: "Ventas",
-    desc: `Venta Rápida: ${name} (${itemsText})${notes ? " - Nota: " + notes : ""} [${payLabel}]`,
+    desc: `Venta Rápida: ${name} (${itemsText})${safeNotes ? " - Nota: " + safeNotes : ""} [${payLabel}]`,
     amt: total,
     payMethod,
-    cashAmount,
-    transfAmount,
+    cashAmount: safeCash,
+    transfAmount: safeTransf,
     isDelivery: mode === "delivery",
     date: new Date().toISOString().split("T")[0],
     createdAt: Date.now(),
@@ -3763,7 +3785,7 @@ saveState();
 
   // Resetear formulario y lista temporal
   window._fastOrderItems = [];
-  updateFastOrderUI();
+  if (typeof updateFastOrderUI === "function") updateFastOrderUI();
   const fastNameEl = document.getElementById("fast-client-name");
   const fastPhoneEl = document.getElementById("fast-client-phone");
   const fastCoordsEl = document.getElementById("fast-client-coords");
@@ -3788,8 +3810,8 @@ saveState();
 const styleRedClose = document.createElement("style");
 styleRedClose.textContent = `
   .close-modal-x,
-  button[onclick*="close"],
-  button[onclick*="Close"],
+  .modal-card button[onclick*="close"],
+  .modal-card button[onclick*="Close"],
   .modal-card button[onclick*="hidden"],
   #mobile-cart-modal button[onclick*="add('hidden')"] {
     background: #dc2626 !important;
@@ -3805,10 +3827,13 @@ styleRedClose.textContent = `
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
+    transition: transform 0.15s ease, background 0.15s ease;
   }
   .close-modal-x:hover,
-  button[onclick*="close"]:hover,
-  button[onclick*="Close"]:hover {
+  .modal-card button[onclick*="close"]:hover,
+  .modal-card button[onclick*="Close"]:hover,
+  .modal-card button[onclick*="hidden"]:hover,
+  #mobile-cart-modal button[onclick*="add('hidden')"]:hover {
     background: #ef4444 !important;
     transform: scale(1.06);
   }
@@ -3819,14 +3844,14 @@ document.head.appendChild(styleRedClose);
 function verificarCarritoGuardado() {
   try {
     if (typeof state !== "undefined" && Array.isArray(state.cart) && state.cart.length > 0) {
-      const totalItems = state.cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      const totalItems = state.cart.reduce((sum, item) => sum + (Number(item?.qty) || 1), 0);
       const texto = document.getElementById("recover-cart-text");
       if (texto) {
         texto.textContent = `Tenés ${totalItems} ${totalItems === 1 ? "producto guardado" : "productos guardados"} en tu carrito. ¿Querés seguir con ese pedido o armar uno nuevo?`;
       }
       const modal = document.getElementById("recover-cart-modal");
       if (modal) modal.classList.remove("hidden");
-    }
+ }
   } catch (e) {
     console.error("Error verificando carrito:", e);
   }
@@ -3838,13 +3863,17 @@ function continuarPedidoGuardado() {
 }
 
 function nuevoPedidoDesdeCero() {
-  if (typeof state !== 'undefined' && Array.isArray(state.cart)) {
+  if (typeof state !== 'undefined') {
     state.cart = [];
   }
-  localStorage.removeItem('cart');
-  localStorage.removeItem('jc_cart');
+  try {
+    localStorage.removeItem('cart');
+    localStorage.removeItem('jc_cart');
+  } catch (e) {
+    console.warn("No se pudo limpiar localStorage:", e);
+  }
   if (typeof saveState === 'function') saveState();
-  
+
   const modal = document.getElementById('recover-cart-modal');
   if (modal) modal.classList.add('hidden');
 
@@ -3853,7 +3882,11 @@ function nuevoPedidoDesdeCero() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(verificarCarritoGuardado, 500);
+  setTimeout(() => {
+    if (typeof verificarCarritoGuardado === 'function') {
+      verificarCarritoGuardado();
+    }
+  }, 500);
 });
 </script>
 
