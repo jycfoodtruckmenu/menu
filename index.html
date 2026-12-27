@@ -2031,7 +2031,6 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
         }
       } catch (_) {}
     }
-
     const brandEl = document.querySelector(".brand");
     if (brandEl) {
       let taps = 0;
@@ -2042,7 +2041,7 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
         if (taps >= 5) {
           taps = 0;
           setStaffModePersisted(true);
-          toast("Modo acceso staff habilitado");
+          if (typeof toast === "function") toast("Modo acceso staff habilitado");
         } else {
           timer = setTimeout(() => { taps = 0; }, 1500);
         }
@@ -2051,13 +2050,13 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
   })();
 
   function requestRoleAccess(role) {
-    const hasSession = Boolean(state.staffAuth?.loggedIn);
-    if (hasSession && state.unlocked?.[role]) {
+    const hasSession = Boolean(state?.staffAuth?.loggedIn);
+    if (hasSession && state?.unlocked?.[role]) {
       switchRole(role);
       return;
     }
 
- state.pendingRole = role;
+    state.pendingRole = role;
     const titleEl = document.getElementById("login-title");
     const userEl = document.getElementById("log-user");
     const passEl = document.getElementById("log-pass");
@@ -2067,8 +2066,7 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
     if (titleEl && typeof CREDS !== "undefined" && CREDS[role]) {
       titleEl.textContent = CREDS[role].title;
     }
-
-    let savedEmail = "";
+   let savedEmail = "";
     try {
       const rawSession = localStorage.getItem("jyc_staff_session_v1");
       if (rawSession) {
@@ -2081,7 +2079,7 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
       }
     } catch (_) {}
 
-    if (userEl) userEl.value = savedEmail || state.staffAuth?.email || "";
+    if (userEl) userEl.value = savedEmail || state?.staffAuth?.email || "";
     if (passEl) passEl.value = "";
     if (errEl) errEl.classList.add("hidden");
     if (modalEl) modalEl.classList.remove("hidden");
@@ -2094,7 +2092,7 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
 
   async function submitLogin(e) {
     e.preventDefault();
-    const r = state.pendingRole;
+    const r = state?.pendingRole;
     const err = document.getElementById("log-err");
     if (err) err.classList.add("hidden");
 
@@ -2109,7 +2107,7 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
       return;
     }
 
-    if (!userVal || !passVal) {
+   if (!userVal || !passVal) {
       if (err) {
         err.textContent = "Completá el correo y la contraseña.";
         err.classList.remove("hidden");
@@ -2168,13 +2166,12 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
       }
     }
   }
-
- function switchRole(role) {
+function switchRole(role) {
     ["client", "truck", "delivery"].forEach(r => {
-      document.getElementById(`view-${r}`).classList.toggle("hidden", r !== role);
-      document.getElementById(`tab-${r}`).classList.toggle("active", r === role);
+      document.getElementById(`view-${r}`)?.classList.toggle("hidden", r !== role);
+      document.getElementById(`tab-${r}`)?.classList.toggle("active", r === role);
     });
-    if ((role === "truck" || role === "delivery") && state.staffAuth?.loggedIn) {
+    if ((role === "truck" || role === "delivery") && state?.staffAuth?.loggedIn) {
       try {
         const raw = localStorage.getItem("jyc_staff_session_v1");
         if (raw) {
@@ -2186,17 +2183,25 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
         }
       } catch (_) {}
     }
-    if (role === "truck") { renderAdmin(); renderOrdersPanels(); }
-    if (role === "delivery") { renderOrdersPanels(); }
+    if (role === "truck") {
+      if (typeof renderAdmin === "function") renderAdmin();
+      if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+    }
+    if (role === "delivery" && typeof renderOrdersPanels === "function") {
+      renderOrdersPanels();
+    }
   }
 
   function updateEta(v) {
     state.eta = Number(v) || 30;
-    saveState();
-    syncEtaDom();
-    pushConfigToFirebase();
-    renderClientStatus();
-    toast(`Demora: ${formatEtaRange(state.eta)} min`);
+    if (typeof saveState === "function") saveState();
+    if (typeof syncEtaDom === "function") syncEtaDom();
+    if (typeof pushConfigToFirebase === "function") pushConfigToFirebase();
+    if (typeof renderClientStatus === "function") renderClientStatus();
+    if (typeof toast === "function") {
+      const rangeText = typeof formatEtaRange === "function" ? formatEtaRange(state.eta) : String(state.eta);
+      toast(`Demora: ${rangeText} min`);
+    }
   }
 
   function toggleOrderPaid(id) {
@@ -2208,11 +2213,13 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
         console.error("Error actualizando pago en Firebase:", err);
       });
     }
-    saveState();
-    renderOrdersPanels();
-    renderClientStatus();
+    if (typeof saveState === "function") saveState();
+    if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+    if (typeof renderClientStatus === "function") renderClientStatus();
     if (typeof syncModalTrackingView === "function") syncModalTrackingView();
-    toast(ord.paid ? "Marcado como PAGADO" : "Marcado como PENDIENTE");
+    if (typeof toast === "function") {
+      toast(ord.paid ? "Marcado como PAGADO" : "Marcado como PENDIENTE");
+    }
   }
 
   function changeOrderStatus(id, newStatus) {
@@ -2230,22 +2237,22 @@ const STAFF_MODE_KEY = "jyc_staff_mode_v1";
     if (normalizedAddr && !ord.addr) ord.addr = normalizedAddr;
     if (normalizedName && !ord.name) ord.name = normalizedName;
 
-if (typeof window.fbUpdateOrder === "function") {
-    const patch = {
-      status: ord.status,
-      total: ord.total
-    };
-    if (ord.time) patch.time = ord.time;
-    if (ord.addr) patch.addr = ord.addr;
-    if (ord.name) patch.name = ord.name;
-    if (newStatus === "camino" || newStatus === "en_camino") {
-      ord.assignedToDelivery = true;
-      ord.deliveryAssigned = true;
-      ord.mode = ord.mode || "delivery";
-      patch.assignedToDelivery = true;
-      patch.deliveryAssigned = true;
-      patch.mode = ord.mode;
-    }
+    if (typeof window.fbUpdateOrder === "function") {
+      const patch = {
+        status: ord.status,
+        total: ord.total
+      };
+      if (ord.time) patch.time = ord.time;
+      if (ord.addr) patch.addr = ord.addr;
+      if (ord.name) patch.name = ord.name;
+      if (newStatus === "camino" || newStatus === "en_camino") {
+        ord.assignedToDelivery = true;
+        ord.deliveryAssigned = true;
+        ord.mode = ord.mode || "delivery";
+        patch.assignedToDelivery = true;
+        patch.deliveryAssigned = true;
+        patch.mode = ord.mode;
+      }
 
     window.fbUpdateOrder(String(ord.id), patch).catch((err) => {
       console.error("Error actualizando estado en Firebase:", err);
