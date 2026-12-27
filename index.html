@@ -3584,7 +3584,7 @@ const esc = (v) => String(v ?? "")
     .map(p => `<option value="${esc(p.id)}">${esc(p.name)} - $${Number(p.price || 0).toLocaleString("es-AR")}</option>`)
     .join("");
 
-  box.innerHTML = `
+ box.innerHTML = `
     <h4 style="color:#38bdf8;font-size:14px;margin-bottom:8px;">⚡ CARGA RÁPIDA DE PEDIDO (Dueño)</h4>
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;gap:6px;">
@@ -3597,7 +3597,20 @@ const esc = (v) => String(v ?? "")
       </div>
 
       <div style="margin-top:10px; border-top: 1px solid #333; padding-top: 10px;">
-        <label style="color:#d4d4d8; font-size: 13px; display: block; margin-bottom: 4px;">Agregar Productos:</label>
+        <label style="color:#d4d4d8; font-size: 13px; display: block; margin-bottom: 4px;">Agregar Productos (nombre, iniciales, 1/2 o voz):</label>
+
+        <div style="display:flex;gap:6px; margin-bottom:6px;">
+          <input type="text" id="fast-prod-search" placeholder="Ej: lomo xl, hamburpizza, 1/2 muzza..." class="input" style="flex:1;" oninput="handleFastSearchInput()" />
+          <button type="button" id="fast-voice-order-btn" class="btn-secondary" onclick="startFastOrderVoice()" title="Dictar producto o mitad" style="padding:0 12px;">🎤 Voz</button>
+        </div>
+        <div id="fast-search-results" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+
+        <div id="fast-half-wrap" style="display:none;gap:6px;margin-bottom:8px;background:#111;padding:8px;border-radius:8px;border:1px solid #333;">
+          <select id="fast-half-a" class="input" style="flex:1;" onchange="updateFastHalfPreview()"></select>
+          <select id="fast-half-b" class="input" style="flex:1;" onchange="updateFastHalfPreview()"></select>
+          <button type="button" class="btn-gold" onclick="addFastHalfToOrder()" style="padding:0 10px;">+ 1/2</button>
+        </div>
+
         <div style="display:flex;gap:6px; margin-bottom: 8px;">
           <select id="fast-prod-select" class="input" style="flex:2;">${productOptions}</select>
           <input type="number" id="fast-prod-qty" class="input" value="1" min="1" style="width: 70px;" />
@@ -3646,11 +3659,41 @@ const esc = (v) => String(v ?? "")
   `;
 
   const targetContainer = document.getElementById("fast-order-container") || adminAddons;
-  if (targetContainer) targetContainer.appendChild(box);
+  if (targetContainer) {
+    const activeBox = targetContainer.querySelector("[data-owner-active-orders]") || targetContainer.firstElementChild;
+    if (activeBox && activeBox.nextSibling) {
+      targetContainer.insertBefore(box, activeBox.nextSibling);
+    } else {
+      targetContainer.prepend(box);
+    }
+  }
+  if (typeof initFastOrderExtras === "function") initFastOrderExtras();
 }
-window._fastOrderItems = [];
+window._fastOrderItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
 
-function addProdToFastOrder() {
+function addProdToFastOrder(customItem = null) {
+  window._fastOrderItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
+
+  if (customItem && customItem.name) {
+    const qty = Math.max(1, parseInt(customItem.qty, 10) || 1);
+    const price = Math.max(0, Number(customItem.price) || 0);
+    const id = String(customItem.id || customItem.name);
+    const existingIndex = window._fastOrderItems.findIndex(i => String(i.id) === id);
+
+    if (existingIndex >= 0) {
+      window._fastOrderItems[existingIndex].qty += qty;
+    } else {
+      window._fastOrderItems.push({
+        id,
+        name: String(customItem.name),
+        price,
+        qty
+      });
+    }
+    if (typeof updateFastOrderUI === "function") updateFastOrderUI();
+    return;
+  }
+
   const select = document.getElementById("fast-prod-select");
   const qtyInput = document.getElementById("fast-prod-qty");
   if (!select || !qtyInput) return;
@@ -3661,7 +3704,6 @@ function addProdToFastOrder() {
   const prod = products.find(p => String(p.id) === String(prodId));
   if (!prod) return;
 
-  window._fastOrderItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
   const existingIndex = window._fastOrderItems.findIndex(i => String(i.id) === String(prod.id));
   if (existingIndex >= 0) {
     window._fastOrderItems[existingIndex].qty += qty;
@@ -3673,8 +3715,7 @@ function addProdToFastOrder() {
       qty
     });
   }
-
-  updateFastOrderUI();
+  if (typeof updateFastOrderUI === "function") updateFastOrderUI();
 }
 
 function removeProdFromFastOrder(index) {
@@ -3696,7 +3737,6 @@ function updateFastOrderUI() {
     totalSpan.textContent = "0";
     return;
   }
-
 const esc = (v) => String(v ?? "")
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
