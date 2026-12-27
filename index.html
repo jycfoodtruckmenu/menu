@@ -1997,11 +1997,41 @@ function addLossTabPrompt() {
     simTimer = setInterval(run, 3000);
   }
 
+const STAFF_MODE_KEY = "jyc_staff_mode_v1";
+  const STAFF_MODE_TTL_MS = 12 * 60 * 60 * 1000; // 12 horas
+
+  function setStaffModePersisted(enabled) {
+    document.body.classList.toggle("staff-logged-in", Boolean(enabled));
+    try {
+      if (enabled) {
+        localStorage.setItem(
+          STAFF_MODE_KEY,
+          JSON.stringify({ expiresAt: Date.now() + STAFF_MODE_TTL_MS })
+        );
+      } else {
+        localStorage.removeItem(STAFF_MODE_KEY);
+      }
+    } catch (_) {}
+  }
+
   (function checkSecretStaffAccess() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("admin") === "1" || params.get("staff") === "1") {
-      document.body.classList.add("staff-logged-in");
+      setStaffModePersisted(true);
+    } else {
+      try {
+        const raw = localStorage.getItem(STAFF_MODE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.expiresAt && Date.now() < parsed.expiresAt) {
+            document.body.classList.add("staff-logged-in");
+          } else {
+            localStorage.removeItem(STAFF_MODE_KEY);
+          }
+        }
+      } catch (_) {}
     }
+
     const brandEl = document.querySelector(".brand");
     if (brandEl) {
       let taps = 0;
@@ -2011,7 +2041,7 @@ function addLossTabPrompt() {
         clearTimeout(timer);
         if (taps >= 5) {
           taps = 0;
-          document.body.classList.add("staff-logged-in");
+          setStaffModePersisted(true);
           toast("Modo acceso staff habilitado");
         } else {
           timer = setTimeout(() => { taps = 0; }, 1500);
@@ -2027,7 +2057,7 @@ function addLossTabPrompt() {
       return;
     }
 
-    state.pendingRole = role;
+ state.pendingRole = role;
     const titleEl = document.getElementById("login-title");
     const userEl = document.getElementById("log-user");
     const passEl = document.getElementById("log-pass");
@@ -2037,7 +2067,21 @@ function addLossTabPrompt() {
     if (titleEl && typeof CREDS !== "undefined" && CREDS[role]) {
       titleEl.textContent = CREDS[role].title;
     }
-    if (userEl) userEl.value = "";
+
+    let savedEmail = "";
+    try {
+      const rawSession = localStorage.getItem("jyc_staff_session_v1");
+      if (rawSession) {
+        const parsedSession = JSON.parse(rawSession);
+        if (parsedSession?.expiresAt && Date.now() < parsedSession.expiresAt) {
+          savedEmail = parsedSession.email || "";
+        } else {
+          localStorage.removeItem("jyc_staff_session_v1");
+        }
+      }
+    } catch (_) {}
+
+    if (userEl) userEl.value = savedEmail || state.staffAuth?.email || "";
     if (passEl) passEl.value = "";
     if (errEl) errEl.classList.add("hidden");
     if (modalEl) modalEl.classList.remove("hidden");
@@ -2080,18 +2124,36 @@ function addLossTabPrompt() {
 
       const roleFromFirebase = await window.firebaseLogin(userVal, passVal, r);
       const esDueno = roleFromFirebase === "owner" || userVal.toLowerCase() === "jbordon079@gmail.com";
+      const roleFinal = esDueno ? "owner" : "delivery";
+      const expiresAt = Date.now() + 12 * 60 * 60 * 1000; // 12 horas
 
       state.staffAuth = {
         loggedIn: true,
-        role: esDueno ? "owner" : "delivery",
-        email: userVal
+        role: roleFinal,
+        email: userVal,
+        expiresAt
       };
       state.unlocked = state.unlocked || {};
       state.unlocked.truck = esDueno;
-     state.unlocked.delivery = true;
+      state.unlocked.delivery = true;
 
-      document.body.classList.add("staff-logged-in");
+      try {
+        localStorage.setItem("jyc_staff_session_v1", JSON.stringify({
+          loggedIn: true,
+          role: roleFinal,
+          email: userVal,
+          expiresAt,
+          unlocked: { truck: esDueno, delivery: true }
+        }));
+      } catch (_) {}
+
+      if (typeof setStaffModePersisted === "function") {
+        setStaffModePersisted(true);
+      } else {
+        document.body.classList.add("staff-logged-in");
+      }
       document.body.classList.remove("client-only");
+
       const tabTruck = document.getElementById("tab-truck");
       if (tabTruck) tabTruck.style.setProperty("display", esDueno ? "inline-flex" : "none", "important");
       if (typeof saveState === "function") saveState();
@@ -2107,45 +2169,25 @@ function addLossTabPrompt() {
     }
   }
 
-  function switchRole(role) {
+ function switchRole(role) {
     ["client", "truck", "delivery"].forEach(r => {
       document.getElementById(`view-${r}`).classList.toggle("hidden", r !== role);
       document.getElementById(`tab-${r}`).classList.toggle("active", r === role);
     });
+    if ((role === "truck" || role === "delivery") && state.staffAuth?.loggedIn) {
+      try {
+        const raw = localStorage.getItem("jyc_staff_session_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const nextExp = Date.now() + 12 * 60 * 60 * 1000;
+          parsed.expiresAt = nextExp;
+          state.staffAuth.expiresAt = nextExp;
+          localStorage.setItem("jyc_staff_session_v1", JSON.stringify(parsed));
+        }
+      } catch (_) {}
+    }
     if (role === "truck") { renderAdmin(); renderOrdersPanels(); }
     if (role === "delivery") { renderOrdersPanels(); }
-  }
-
-  function formatEtaRange(v) {
-    const mins = Number(v) || 30;
-    if (mins === 20) return "20 a 30";
-    if (mins === 30) return "25 a 35";
-    if (mins === 45) return "40 a 50";
-    if (mins === 60) return "55 a 65";
-    return `${Math.max(5, mins - 5)} a ${mins + 5}`;
-  }
-
-  function syncEtaDom() {
-    const rango = formatEtaRange(state.eta);
-    const etaSpan = document.getElementById("eta-display");
-    if (etaSpan) etaSpan.textContent = rango;
-    const truckSelect = document.getElementById("truck-eta");
-    if (truckSelect && String(truckSelect.value) !== String(state.eta)) {
-      truckSelect.value = String(state.eta);
-    }
-  }
-
-  function pushConfigToFirebase() {
-    if (typeof window.fbSaveConfig === "function") {
-      window.fbSaveConfig({
-        products: state.products,
-        eta: Number(state.eta) || 30,
-        discPct: Number(state.discPct) || 0,
-        promoTxt: state.promoTxt || ""
-      }).catch((err) => {
-        console.error("Error sincronizando config en Firebase:", err);
-      });
-    }
   }
 
   function updateEta(v) {
@@ -2263,7 +2305,10 @@ function copyClientTrackingLink(orderId) {
   const orders = (typeof state !== "undefined" && state.orders) ? state.orders : [];
   const order = orders.find(o => String(o.id) === String(orderId));
   const code = getOrderCode(order);
-  const baseUrl = window.location.href.split("#")[0].split("?")[0];
+  const rawBase = window.location.href.split("#")[0].split("?")[0];
+  const baseUrl = rawBase.includes("github.com/") && rawBase.includes("/edit/")
+    ? "https://jycfoodtruckmenu.github.io/menu/"
+    : rawBase;
   const link = `${baseUrl}?seguimiento=${encodeURIComponent(code)}`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(link).catch(() => {});
@@ -2377,26 +2422,11 @@ function renderOrdersPanels() {
               : "Mixto";
 
         return `
-              <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#f59e0b"};border-radius:12px;padding:12px;margin-bottom:10px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                  <div>
-                    <strong style="font-size:14px;color:#fff;">Pedido ${code} · ${customerName}</strong>
-                    <span style="font-size:11px;color:#9ca3af;"> • ${orderTime} hs • ${orderPhone}</span>
-                  </div>
-                  <div style="display:flex;gap:6px;align-items:center;">
-                    ${getStatusBadge(o.status)}
-                    <button type="button" onclick="toggleOrderPaid('${safeId}')" style="background:${o.paid ? "#059669" : "#d97706"};color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">
-                      ${o.paid ? "✅ PAGADO" : "⏳ PENDIENTE"}
-                    </button>
-                  </div>
-                </div>
-                <p style="font-size:12px;color:#e5e5e7;margin-bottom:4px;">${itemsText}</p>
-                <p style="font-size:12px;color:#facc15;font-weight:700;margin-bottom:4px;">Total: ${fmt(orderTotal)} (${payLabel})</p>
-                <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr || o.address || "Sin ubicación"} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${encodeURI(String(o.coords).trim())}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
+            <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">📍 ${o.addr || o.address || "Sin ubicación"} ${/^https?:\/\//i.test(String(o.coords || "").trim()) ? `<a href="${encodeURI(String(o.coords).trim())}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;margin-left:6px;">[Ver Mapa]</a>` : ""}</p>
                 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                   <button type="button" onclick="openEditOrderModal('${safeId}')" style="background:#7c3aed;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">✏️ Editar</button>
                   <button type="button" onclick="copyClientTrackingLink('${safeId}')" style="background:#1e3a8a;color:#dbeafe;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🔗 Link cliente</button>
-                  ${cleanPhone.length >= 6 ? `<a href="https://wa.me/${waPhone}?text=${encodeURIComponent(String(waZonaMsg || ""))}" target="_blank" rel="noopener noreferrer" style="background:#b45309;color:#fef3c7;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🚫 Fuera de zona</a>` : ""}
+                  ${cleanPhone.length >= 6 ? `<a href="https://wa.me/${waPhone}?text=${String(waZonaMsg || "")}" target="_blank" rel="noopener noreferrer" style="background:#b45309;color:#fef3c7;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🚫 Fuera de zona</a>` : ""}
                   <button type="button" onclick="deleteOrder('${safeId}')" style="background:#dc2626;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">🗑️ Borrar</button>
                 </div>
                 ${o.status === "pendiente" ? `
@@ -2425,85 +2455,85 @@ function renderOrdersPanels() {
                   </div>
                 ` : ""}
               </div>
-  `;
+            `;
           }).join("");
       adminBox.innerHTML = tabsHtml + cardsHtml;
     }
   }
 const delivBox = document.getElementById("delivery-orders-list");
-  if (delivBox) {
-    const escAttr = (v) => String(v ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;")
-      .replace(/</g, "&lt;");
-    const delivOrders = (state.orders || []).filter(o => !o.deleted);
-    const envios = delivOrders.filter(o => {
-      const isDelivery =
-        o.mode === "delivery" ||
-        o.delivery === true ||
-        o.type === "delivery" ||
-        Boolean(o.coords || o.mapsLink);
+    if (delivBox) {
+      const escAttr = (v) => String(v ?? "")
+        .replace(/&/g, "&")
+        .replace(/"/g, """)
+        .replace(/'/g, "'")
+        .replace(/</g, "<");
+      const delivOrders = (state.orders || []).filter(o => !o.deleted);
+      const envios = delivOrders.filter(o => {
+        const isDelivery =
+          o.mode === "delivery" ||
+          o.delivery === true ||
+          o.type === "delivery" ||
+          Boolean(o.coords || o.mapsLink);
 
-      const isAssigned =
-        o.assignedToDelivery === true ||
-        o.deliveryAssigned === true ||
-        Boolean(o.driverId || o.driverName) ||
-        o.status === "camino" ||
-        o.status === "en_camino";
+        const isAssigned =
+          o.assignedToDelivery === true ||
+          o.deliveryAssigned === true ||
+          Boolean(o.driverId || o.driverName) ||
+          o.status === "camino" ||
+          o.status === "en_camino";
 
-      return isDelivery && isAssigned && !["entregado", "rechazado"].includes(o.status);
-    });
+        return isDelivery && isAssigned && !["entregado", "rechazado"].includes(o.status);
+      });
 
-    if (!envios.length) {
-      delivBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">No hay envíos asignados en este momento.</p>`;
-    } else {
-      delivBox.innerHTML = envios.map(o => {
-        const customerName = o.name || o.customer || o.customerName || "Mostrador";
-        const orderTotal = Number(o.total ?? o.finalTotal ?? o.subtotal ?? 0) || 0;
-        const orderAddr = o.addr || o.address || "Sin dirección";
-        const payLabel = o.paymentMethod || o.payment || o.payMethod || (o.paid ? "Pagado" : "A cobrar");
+      if (!envios.length) {
+        delivBox.innerHTML = `<p style="font-size:12px;color:#9ca3af;">No hay envíos asignados en este momento.</p>`;
+      } else {
+        delivBox.innerHTML = envios.map(o => {
+          const customerName = o.name || o.customer || o.customerName || "Mostrador";
+          const orderTotal = Number(o.total ?? o.finalTotal ?? o.subtotal ?? o.amount ?? 0) || 0;
+          const orderAddr = o.addr || o.address || "Sin dirección";
+          const payLabel = o.paymentMethod || o.payment || o.payMethod || (o.paid ? "Pagado" : "A cobrar");
 
-        const rawMap = String(o.mapsLink || o.coords || "").trim();
-        const isUrl = /^https?:\/\//i.test(rawMap);
-        const coordMatch = rawMap.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
-        const mapUrl = isUrl ? rawMap : (coordMatch ? `https://www.google.com/maps?q=${coordMatch[1]},${coordMatch[2]}` : "");
-        const hasMap = Boolean(mapUrl);
+          const rawMap = String(o.mapsLink || o.coords || "").trim();
+          const isUrl = /^https?:\/\//i.test(rawMap);
+          const coordMatch = rawMap.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+          const mapUrl = isUrl ? rawMap : (coordMatch ? `https://www.google.com/maps?q=${coordMatch[1]},${coordMatch[2]}` : "");
+          const hasMap = Boolean(mapUrl);
 
-        const itemsText = Array.isArray(o.items)
-          ? o.items.map(it => (typeof it === "object" ? `${it.qty}x ${it.name}` : it)).join(" • ")
-          : (o.itemsText || "");
+          const itemsText = Array.isArray(o.items)
+            ? o.items.map(it => (typeof it === "object" ? `${it.qty}x ${it.name}` : it)).join(" • ")
+            : (o.itemsText || "");
 
-        let digits = String(o.phone || "").replace(/\D/g, "").replace(/^0+/, "");
-        if (digits && !digits.startsWith("54")) digits = "549" + digits;
-        const waMsg = encodeURIComponent(`Hola ${customerName}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
-        const waLink = digits ? `https://wa.me/${digits}?text=${waMsg}` : "";
-        const safeOrderId = escAttr(encodeURIComponent(String(o.id)));
+          let digits = String(o.phone || "").replace(/\D/g, "").replace(/^0+/, "");
+          if (digits && !digits.startsWith("54")) digits = "549" + digits;
+          const waMsg = encodeURIComponent(`Hola ${customerName}, soy el repartidor de J & C Food Truck. Ya estoy yendo con tu pedido ${getOrderCode(o)}.`);
+          const waLink = digits ? `https://wa.me/${digits}?text=${waMsg}` : "";
+          const safeOrderId = escAttr(encodeURIComponent(String(o.id)));
 
-        return `
-          <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;margin-bottom:10px;">
-            <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
-              ${o.paid ? "✅ PAGADO (NO COBRAR)" : `⏳ PENDIENTE: COBRAR ${fmt(orderTotal)}`}
+          return `
+            <div style="background:#1c1c22;border:2px solid ${o.paid ? "#10b981" : "#ef4444"};border-radius:10px;padding:12px;margin-bottom:10px;">
+              <div style="background:${o.paid ? "#064e3b" : "#7f1d1d"};color:${o.paid ? "#a7f3d0" : "#fecaca"};padding:6px 10px;border-radius:6px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px;">
+                ${o.paid ? "✅ PAGADO (NO COBRAR)" : `⏳ PENDIENTE: COBRAR ${fmt(orderTotal)}`}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <strong style="font-size:15px;color:#fff;">Pedido ${getOrderCode(o)} · ${escAttr(customerName)}</strong>
+                ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" style="background:#25D366;color:#052e16;text-decoration:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px;">💬 WhatsApp (${escAttr(o.phone || "")})</a>` : `<span style="font-size:12px;color:#9ca3af;">${escAttr(o.phone || "")}</span>`}
+              </div>
+              <p style="font-size:13px;color:#e5e5e7;margin:4px 0;">📍 ${escAttr(orderAddr)}</p>
+              <p style="font-size:12px;color:#cbd5e1;margin:4px 0;">💳 Pago: ${escAttr(payLabel)}</p>
+              <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">${escAttr(itemsText)}</p>
+              ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${escAttr(o.notes)}</p>` : ""}
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${hasMap ? `<a href="${escAttr(mapUrl)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:120px;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS</a>` : ""}
+                ${o.status !== "camino" && o.status !== "en_camino" ? `<button type="button" onclick="changeOrderStatus(decodeURIComponent('${safeOrderId}'), 'camino')" style="flex:1;min-width:120px;background:#0284c7;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🛵 En camino</button>` : ""}
+                <button type="button" onclick="changeOrderStatus(decodeURIComponent('${safeOrderId}'), 'entregado')" style="flex:1;min-width:120px;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Entregado</button>
+              </div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <strong style="font-size:15px;color:#fff;">Pedido ${getOrderCode(o)} · ${escAttr(customerName)}</strong>
-              ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" style="background:#25D366;color:#052e16;text-decoration:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px;">💬 WhatsApp (${escAttr(o.phone || "")})</a>` : `<span style="font-size:12px;color:#9ca3af;">${escAttr(o.phone || "")}</span>`}
-            </div>
-            <p style="font-size:13px;color:#e5e5e7;margin:4px 0;">📍 ${escAttr(orderAddr)}</p>
-            <p style="font-size:12px;color:#cbd5e1;margin:4px 0;">💳 Pago: ${escAttr(payLabel)}</p>
-            <p style="font-size:12px;color:#9ca3af;margin-bottom:8px;">${escAttr(itemsText)}</p>
-            ${o.notes ? `<p style="font-size:12px;color:#fde047;margin-bottom:8px;">📝 ${escAttr(o.notes)}</p>` : ""}
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${hasMap ? `<a href="${escAttr(mapUrl)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:120px;text-align:center;background:#2563EB;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;">🗺️ Abrir GPS</a>` : ""}
-              ${o.status !== "camino" && o.status !== "en_camino" ? `<button type="button" onclick="changeOrderStatus(decodeURIComponent('${safeOrderId}'), 'camino')" style="flex:1;min-width:120px;background:#0284c7;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">🛵 En camino</button>` : ""}
-              <button type="button" onclick="changeOrderStatus(decodeURIComponent('${safeOrderId}'), 'entregado')" style="flex:1;min-width:120px;background:#059669;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Entregado</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
     }
   }
-}
   
 // === MODAL EDITAR PEDIDO (Forma de pago + Agregar productos) ===
 function openEditOrderModal(orderId) {
@@ -2513,15 +2543,17 @@ function openEditOrderModal(orderId) {
   const oldModal = document.getElementById("edit-order-modal");
   if (oldModal) oldModal.remove();
 
- const escHtml = (v) => String(v ?? "")
-  .replace(/&/g, "&amp;")
-  .replace(/</g, "&lt;")
-  .replace(/>/g, "&gt;")
-  .replace(/"/g, "&quot;");
+  const escHtml = (v) => String(v ?? "")
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """)
+    .replace(/'/g, "'");
 
   const currentPay = o.pay || o.payMethod || "efectivo";
   const normPay = currentPay === "cash" ? "efectivo" : currentPay === "transfer" ? "transferencia" : currentPay;
   const isManual = String(o.code || "").startsWith("#R-");
+  const customerName = o.name || o.customer || o.customerName || "Mostrador";
 
   const prodOpts = (state.products || [])
     .map(p => `<option value="${escHtml(String(p.id).trim())}">${escHtml(p.name)} - $${Number(p.price || 0).toLocaleString("es-AR")}</option>`)
@@ -2534,7 +2566,7 @@ function openEditOrderModal(orderId) {
     <div class="modal-card">
       <h3 style="color:#facc15;margin-bottom:10px;">✏️ Editar Pedido ${escHtml(o.code || "")}</h3>
       <p style="font-size:12px;color:#9ca3af;margin-bottom:12px;">
-        Cliente: <strong>${escHtml(o.name)}</strong> • Total actual: <strong>${fmt(o.total)}</strong>
+        Cliente: <strong>${escHtml(customerName)}</strong> • Total actual: <strong>${fmt(o.total)}</strong>
         ${isManual ? "<br><span style='color:#fca5a5;'>Carga manual (no suma puntos)</span>" : "<br><span style='color:#6ee7b7;'>Pedido web (si agregás productos, suma puntos)</span>"}
       </p>
 
@@ -2565,83 +2597,88 @@ function openEditOrderModal(orderId) {
 
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
         <button type="button" class="btn-dark" onclick="document.getElementById('edit-order-modal').remove()">Cancelar</button>
-        <button type="button" class="btn-gold" onclick="saveEditedOrder(decodeURIComponent('${encodeURIComponent(String(o.id))}'))">Guardar cambios</button>
+        <button type="button" class="btn-gold" data-order-id="${escHtml(String(o.id))}" onclick="saveEditedOrder(this.dataset.orderId)">Guardar cambios</button>
       </div>
     </div>
   `;
   document.body.appendChild(modal);
 }
  async function saveEditedOrder(orderId) {
-    const decodedId = decodeURIComponent(String(orderId || ""));
-    const o = (state.orders || []).find(x => String(x.id) === String(orderId) || String(x.id) === decodedId);
-    if (!o) return;
+  const decodedId = decodeURIComponent(String(orderId || ""));
+  const o = (state.orders || []).find(x => String(x.id) === String(orderId) || String(x.id) === decodedId);
+  if (!o) return;
 
-    const newPay = document.getElementById("edit-order-pay")?.value || "efectivo";
-    const addProdId = document.getElementById("edit-add-prod")?.value || "";
-    const addQty = Math.max(1, parseInt(document.getElementById("edit-add-qty")?.value, 10) || 1);
+  const newPay = document.getElementById("edit-order-pay")?.value || "efectivo";
+  const addProdId = document.getElementById("edit-add-prod")?.value || "";
+  const addQty = Math.max(1, parseInt(document.getElementById("edit-add-qty")?.value, 10) || 1);
 
-    let extraAmt = 0;
-    if (addProdId) {
-      const prod = (state.products || []).find(p => String(p.id) === String(addProdId));
-      if (prod) {
-        extraAmt = (Number(prod.price) || 0) * addQty;
-        o.items = Array.isArray(o.items) ? o.items : [];
-        o.items.push(`${addQty}x ${prod.name}`);
-        o.total = (Number(o.total) || 0) + extraAmt;
-        prod.soldCount = (Number(prod.soldCount) || 0) + addQty;
+  let extraAmt = 0;
+  if (addProdId) {
+    const prod = (state.products || []).find(p => String(p.id) === String(addProdId));
+    if (prod) {
+      extraAmt = (Number(prod.price) || 0) * addQty;
+      o.items = Array.isArray(o.items) ? o.items : [];
+      o.items.push(`${addQty}x ${prod.name}`);
+      o.total = (Number(o.total) || 0) + extraAmt;
+      prod.soldCount = (Number(prod.soldCount) || 0) + addQty;
+      prod.sold = (Number(prod.sold) || 0) + addQty;
 
-        // Solo sumar puntos si es pedido WEB (no Carga Rápida)
-        const isManual = String(o.code || "").startsWith("#R-");
-        const cleanPhone = String(o.phone || "").replace(/\D/g, "");
-        if (!isManual && cleanPhone.length >= 7 && typeof addPointsForOrder === "function") {
-          await addPointsForOrder(extraAmt, cleanPhone, false);
-        }
+      // Solo sumar puntos si es pedido WEB (no Carga Rápida)
+      const isManual = String(o.code || "").startsWith("#R-");
+      const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+      if (!isManual && cleanPhone.length >= 7 && typeof addPointsForOrder === "function") {
+        await addPointsForOrder(extraAmt, cleanPhone, false);
       }
     }
+  }
 
-    o.pay = newPay === "efectivo" ? "cash" : newPay === "transferencia" ? "transfer" : "mixto";
-    o.payMethod = newPay;
-    if (newPay === "efectivo") {
-      o.cashAmount = Number(o.total) || 0;
-      o.transfAmount = 0;
-    } else if (newPay === "transferencia") {
-      o.cashAmount = 0;
-      o.transfAmount = Number(o.total) || 0;
-    } else {
-      o.cashAmount = Number(document.getElementById("edit-mix-cash")?.value) || 0;
-      o.transfAmount = Number(document.getElementById("edit-mix-transf")?.value) || 0;
+  o.pay = newPay === "efectivo" ? "cash" : newPay === "transferencia" ? "transfer" : "mixto";
+  o.payMethod = newPay;
+  if (newPay === "efectivo") {
+    o.cashAmount = Number(o.total) || 0;
+    o.transfAmount = 0;
+  } else if (newPay === "transferencia") {
+    o.cashAmount = 0;
+    o.transfAmount = Number(o.total) || 0;
+  } else {
+    o.cashAmount = Number(document.getElementById("edit-mix-cash")?.value) || 0;
+    o.transfAmount = Number(document.getElementById("edit-mix-transf")?.value) || 0;
+  }
+
+  // Actualizar en Firebase si está disponible
+  try {
+    if (typeof window.fbUpdateOrder === "function") {
+      await window.fbUpdateOrder(o.id, o);
+    } else if (typeof window.fbRef === "function" && typeof window.set === "function" && window.db) {
+      await window.set(window.fbRef(window.db, "orders/" + o.id), o);
     }
+  } catch (e) {
+    console.error("Error actualizando pedido en Firebase:", e);
+  }
 
-    // Actualizar en Firebase si está disponible
-    try {
-      if (typeof window.fbUpdateOrder === "function") {
-        await window.fbUpdateOrder(o.id, o);
-      } else if (typeof window.fbRef === "function" && typeof window.set === "function" && window.db) {
-        await window.set(window.fbRef(window.db, "orders/" + o.id), o);
-      }
-    } catch (e) {
-      console.error("Error actualizando pedido en Firebase:", e);
-    }
-
-    // Si hay extra en el libro contable, sumarlo
+   // Si hay extra en el libro contable, sumarlo
     if (extraAmt > 0) {
+      const customerName = o.name || o.customer || o.customerName || "Mostrador";
+      const totalOrder = Number(o.total) || 0;
+      const mixCash = totalOrder > 0 ? Math.round(extraAmt * ((Number(o.cashAmount) || 0) / totalOrder)) : 0;
+      const mixTransf = Math.max(0, extraAmt - mixCash);
+
       state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
       state.ledger.unshift({
         id: Date.now() + 1,
         type: "sale",
         category: "Ventas",
-        desc: `Agregado a pedido ${o.code || ""}: ${o.name}`,
+        desc: `Agregado a pedido ${o.code || ""}: ${customerName}`,
         amt: extraAmt,
         payMethod: newPay,
-        cashAmount: newPay === "efectivo" ? extraAmt : (newPay === "mixto" ? (Number(o.cashAmount) || 0) : 0),
-        transfAmount: newPay === "transferencia" ? extraAmt : (newPay === "mixto" ? (Number(o.transfAmount) || 0) : 0),
+        cashAmount: newPay === "efectivo" ? extraAmt : (newPay === "mixto" ? mixCash : 0),
+        transfAmount: newPay === "transferencia" ? extraAmt : (newPay === "mixto" ? mixTransf : 0),
         isDelivery: false,
         date: new Date().toISOString().split("T")[0],
         createdAt: Date.now(),
         time: new Date().toLocaleTimeString("es-AR")
       });
     }
-
  saveState();
     document.getElementById("edit-order-modal")?.remove();
     if (typeof renderOrdersPanels === "function") renderOrdersPanels();
@@ -2697,21 +2734,27 @@ function getStepIndex(status) {
   return 0;
 }
 
-  function findTrackedOrder() {
+ function findTrackedOrder() {
     const orders = Array.isArray(state.orders) ? state.orders : [];
+    const fourHoursMs = 4 * 60 * 60 * 1000;
+
     try {
       const params = new URLSearchParams(window.location.search);
       const codeParam = (params.get("seguimiento") || "").trim().toUpperCase();
       if (codeParam) {
         const byCode = orders.find(o => String(getOrderCode(o)).toUpperCase() === codeParam);
-        if (byCode && byCode.status !== "entregado") return byCode;
+        if (byCode) {
+          if (byCode.status !== "entregado") return byCode;
+          const deliveredAt = Number(byCode.deliveredAt || byCode.updatedAt || byCode.createdAt || 0);
+          if (!deliveredAt || Date.now() - deliveredAt <= fourHoursMs) return byCode;
+        }
       }
-    } catch {}
+    } catch (_) {}
 
     let myId = "";
     try {
       myId = String(localStorage.getItem("jc_last_order_id") || "").trim();
-    } catch {}
+    } catch (_) {}
     if (!myId) return null;
 
     const found = orders.find(o => String(o.id) === myId);
@@ -2724,15 +2767,14 @@ function getStepIndex(status) {
 
     if (found.status === "entregado") {
       const deliveredAt = Number(found.deliveredAt || found.updatedAt || found.createdAt || 0);
-      if (deliveredAt && Date.now() - deliveredAt > 4 * 60 * 60 * 1000) {
-        try { localStorage.removeItem("jc_last_order_id"); } catch {}
+      if (deliveredAt && Date.now() - deliveredAt > fourHoursMs) {
+        try { localStorage.removeItem("jc_last_order_id"); } catch (_) {}
         window._justCreatedOrder = null;
         return null;
       }
     }
     return found;
   }
-
   function renderStepsBar(status, order = null) {
     const isPickup = order && order.mode === "pickup";
     const steps = isPickup
@@ -2770,10 +2812,11 @@ function getStepIndex(status) {
     renderClientStatus();
   }
 
-  if (typeof setGps === "function" && !setGps._jcWrapped) {
+ if (typeof setGps === "function" && !setGps._jcWrapped) {
     const _setGpsOriginal = setGps;
     setGps = function(lat, lng, statusText, detailText) {
       _setGpsOriginal(lat, lng, statusText, detailText);
+      syncDeliveryGpsToClient(lat, lng, statusText, detailText);
     };
     setGps._jcWrapped = true;
   }
@@ -2815,10 +2858,11 @@ function escapeHtml(v) {
       return;
     }
 
-    const gps = state.deliveryGps;
+ const gps = state.deliveryGps;
     const lat = Number(gps?.lat);
     const lng = Number(gps?.lng);
-    const mapsUrl = Number.isFinite(lat) && Number.isFinite(lng)
+    const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+    const mapsUrl = hasCoords
       ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`
       : "";
     const gpsHtml = mapsUrl
@@ -2826,10 +2870,9 @@ function escapeHtml(v) {
       : "";
 
     if (!targetOrder) {
-      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>`;
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:#d4d4d8;">Demora estimada actual:</span><strong style="font-size:13px;color:#facc15;">${formatEtaRange(state.eta)} min</strong></div>${gpsHtml}`;
       return;
     }
-
     const orderCode = escapeHtml(getOrderCode(targetOrder));
     const isDelivered = targetOrder.status === "entregado";
     const pickupMapHtml = typeof renderPickupMapBox === "function" ? renderPickupMapBox(targetOrder) : "";
@@ -2875,17 +2918,19 @@ function refreshAllViewsFromStorage() {
       if (Array.isArray(latest.products)) {
         state.products = CATALOG.map(item => {
           const prev = latest.products.find(x => x.id === item.id);
+          const soldVal = prev ? Number(prev.soldCount ?? prev.sold ?? 0) : 0;
           return {
             ...item,
             available: prev ? prev.available !== false : true,
-            soldCount: prev ? Number(prev.soldCount || 0) : 0,
+            soldCount: soldVal,
+            sold: soldVal,
             price: prev ? Number(prev.price || item.price) : item.price
           };
         });
       }
       if (Array.isArray(latest.ledger)) state.ledger = latest.ledger;
     }
-  } catch {}
+  } catch (_) {}
   if (typeof syncModalTrackingView === "function") syncModalTrackingView();
   if (typeof syncEtaDom === "function") syncEtaDom();
   if (typeof renderPromo === "function") renderPromo();
@@ -2912,7 +2957,14 @@ function initRealtimeSync() {
       if (Array.isArray(cfg.products) && cfg.products.length > 0) {
         state.products = CATALOG.map(item => {
           const prev = cfg.products.find(x => x.id === item.id);
-          return prev ? { ...item, ...prev } : item;
+          if (!prev) return { ...item };
+          const soldVal = Number(prev.soldCount ?? prev.sold ?? 0);
+          return {
+            ...item,
+            ...prev,
+            soldCount: soldVal,
+            sold: soldVal
+          };
         });
       }
       if (typeof cfg.eta !== "undefined") state.eta = cfg.eta;
@@ -2950,28 +3002,34 @@ let mapaCliente = null;
 let pinCliente = null;
 
 function guardarCoordenadasYDireccion(lat, lng) {
+  const nLat = Number(lat);
+  const nLng = Number(lng);
+  if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) return;
+
   const p = window.location.protocol + "//";
-  const linkMaps = p + "www." + "google." + "com/maps?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
+  const linkMaps = p + "www." + "google." + "com/maps?q=" + nLat.toFixed(6) + "," + nLng.toFixed(6);
   const coordsEl = document.getElementById("cust-coords");
   if (coordsEl) coordsEl.value = linkMaps;
   const inputDir = document.getElementById("cust-address");
   if (inputDir) inputDir.value = "Buscando dirección...";
-  const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + lat + "&lon=" + lng;
+  const urlGeo = p + "nominatim." + "openstreetmap." + "org/reverse?format=json&lat=" + nLat + "&lon=" + nLng;
   fetch(urlGeo)
-    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
     .then(data => {
       if (!inputDir) return;
       const calle = data.address?.road || data.address?.pedestrian || "";
       const altura = data.address?.house_number || "";
       const barrio = data.address?.suburb || data.address?.neighbourhood || data.address?.village || data.address?.town || "";
       const dirTexto = [calle, altura, barrio].filter(Boolean).join(", ");
-      inputDir.value = dirTexto ? `${dirTexto} (GPS)` : `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+      inputDir.value = dirTexto ? `${dirTexto} (GPS)` : `Ubicación GPS (${nLat.toFixed(5)}, ${nLng.toFixed(5)})`;
     })
     .catch(() => {
-      if (inputDir) inputDir.value = `Ubicación GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+      if (inputDir) inputDir.value = `Ubicación GPS (${nLat.toFixed(5)}, ${nLng.toFixed(5)})`;
     });
 }
-
 function usarUbicacionActual() {
   if (!navigator.geolocation) {
     alert("Tu navegador no soporta GPS.");
@@ -2981,16 +3039,21 @@ function usarUbicacionActual() {
   if (inputDir) inputDir.value = "Obteniendo ubicación GPS...";
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      const lat = pos.coords.latitude;
-      const lng = pos.coords.longitude;
+      const lat = Number(pos?.coords?.latitude);
+      const lng = Number(pos?.coords?.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
+        if (inputDir) inputDir.value = "";
+        alert("No pudimos leer coordenadas válidas del GPS.");
+        return;
+      }
       guardarCoordenadasYDireccion(lat, lng);
       const box = document.getElementById("cliente-mapa-box");
       const mapaDiv = document.getElementById("cliente-mapa");
       if (box) box.style.display = "block";
       if (mapaDiv) {
-        const p = window.location.protocol + "//";
-        const urlMapa = p + "maps." + "google." + "com/maps?q=" + lat + "," + lng + "&z=17&output=embed";
-        mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${urlMapa}"></iframe>`;
+        const p = window.location.protocol === "https:" ? "https:" : "http:";
+        const urlMapa = `${p}//maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=17&output=embed`;
+        mapaDiv.innerHTML = `<iframe width="100%" height="100%" frameborder="0" style="border:0; display:block;" src="${encodeURI(urlMapa)}"></iframe>`;
       }
     },
     () => {
@@ -3009,10 +3072,11 @@ if (typeof renderOrdersPanels === "function") renderOrdersPanels();
 renderClientStatus();
 
 function setPayMethod(p) {
-  state.pay = p;
+  const validPay = ["cash", "transfer", "mixed"].includes(p) ? p : "cash";
+  state.pay = validPay;
   ["cash", "transfer", "mixed"].forEach(x => {
-    document.querySelectorAll(`#pay-${x}`).forEach(btn => btn.classList.toggle("active", x === p));
-    document.querySelectorAll(`#box-${x}`).forEach(box => box.classList.toggle("hidden", x !== p));
+    document.querySelectorAll(`#pay-${x}`).forEach(btn => btn.classList.toggle("active", x === validPay));
+    document.querySelectorAll(`#box-${x}`).forEach(box => box.classList.toggle("hidden", x !== validPay));
   });
 }
 
@@ -3035,7 +3099,6 @@ function openMobileCart() {
     mobModal.style.setProperty("z-index", "110", "important");
   }
 }
-
 function openDeliveryStepModal() {
   if (!state.cart || state.cart.length === 0) {
     if (typeof showToast === "function") showToast("Agregá al menos un producto al pedido.");
@@ -3066,6 +3129,13 @@ function openDeliveryStepModal() {
   nameInputs.forEach(el => { el.value = name; });
   phoneInputs.forEach(el => { el.value = phone; });
   notesInputs.forEach(el => { el.value = notes; });
+
+  state.customer = {
+    ...(state.customer || {}),
+    name,
+    phone,
+    notes
+  };
 
   const mobModal = document.getElementById("mobile-cart-modal");
   if (mobModal) {
@@ -3104,13 +3174,14 @@ function closeDeliveryStepModal() {
 }
 
 function chooseDeliveryInModal(mode) {
-  setDeliveryMode(mode);
+  const normalizedMode = mode === "pickup" ? "pickup" : "delivery";
+  if (typeof setDeliveryMode === "function") setDeliveryMode(normalizedMode);
   const addrGroup = document.getElementById("addr-group");
   const pickupBox = document.getElementById("pickup-location-box");
   const addrInput = document.getElementById("cust-address");
   const nextBtn = document.getElementById("btn-next-to-pay");
 
-  if (mode === "delivery") {
+  if (normalizedMode === "delivery") {
     if (addrGroup) addrGroup.classList.remove("hidden");
     if (pickupBox) pickupBox.classList.add("hidden");
     if (addrInput) addrInput.required = true;
@@ -3137,13 +3208,18 @@ function goToPaymentStepModal() {
   if (state.mode === "delivery") {
     const addrInput = document.getElementById("cust-address");
     const coordsInput = document.getElementById("cust-coords");
-    const hasAddr = addrInput && addrInput.value.trim().length > 0;
-    const hasCoords = coordsInput && coordsInput.value.trim().length > 0;
-    if (!hasAddr && !hasCoords) {
-      toast("Ingresá tu dirección o tocá el botón azul de GPS.");
+    const addrVal = addrInput ? addrInput.value.trim() : "";
+    const coordsVal = coordsInput ? coordsInput.value.trim() : "";
+    if (!addrVal && !coordsVal) {
+      if (typeof toast === "function") toast("Ingresá tu dirección o tocá el botón azul de GPS.");
       if (addrInput) addrInput.focus();
       return;
     }
+    state.customer = {
+      ...(state.customer || {}),
+      address: addrVal,
+      coords: coordsVal
+    };
   }
   if (typeof renderCart === "function") renderCart();
   setPayMethod(state.pay || "cash");
@@ -3198,7 +3274,7 @@ function goBackToCartFromDelivery() {
 
 function injectBackButtons() {
   const delModal = document.getElementById("delivery-step-modal");
-  if (delModal && !document.getElementById("btn-back-to-cart-modal")) {
+  if (delModal && !delModal.querySelector("#btn-back-to-cart-modal")) {
     const card = delModal.querySelector(".modal-card") || delModal;
     const nextBtn = document.getElementById("btn-next-to-pay");
     const backBtn = document.createElement("button");
@@ -3216,13 +3292,13 @@ function injectBackButtons() {
     }
   }
 }
-
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", injectBackButtons);
 } else {
   injectBackButtons();
 }
-  // =========================================================
+
+// =========================================================
 // SISTEMA DE FIDELIZACIÓN (5.5% SIN TOPES) + CARGA RÁPIDA + ZONAS
 // =========================================================
 const POINTS_RATE = 0.055; // 5.5% del valor de los productos (excluye bebidas y envío)
@@ -3240,19 +3316,21 @@ function getEligibleCartSubtotal(cartItems) {
       const p = (typeof CATALOG !== "undefined") ? CATALOG.find(x => x.id === id) : null;
       return p && p.cat === "Bebidas";
     });
-    return isBeverage ? sum : sum + (Number(item.price) || 0) * (Number(item.qty) || 0);
+    if (isBeverage) return sum;
+    const price = Math.max(0, Number(item.price) || 0);
+    const qty = Math.max(0, Number(item.qty) || 0);
+    return sum + price * qty;
   }, 0);
 }
-
 async function syncAndGetPoints(phone) {
-  if (!phone) return 0;
-  const localPts = Number(localStorage.getItem(`jc_points_${phone}`) || 0);
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  if (!cleanPhone) return 0;
+  const localPts = Math.max(0, Math.floor(Number(localStorage.getItem(`jc_points_${cleanPhone}`) || 0)));
   try {
     if (typeof window.fbGetPoints === "function") {
-      const fbPts = Number(await window.fbGetPoints(phone)) || 0;
-      const best = Math.max(fbPts, localPts);
-      localStorage.setItem(`jc_points_${phone}`, String(best));
-      return best;
+      const fbPts = Math.max(0, Math.floor(Number(await window.fbGetPoints(cleanPhone)) || 0));
+      localStorage.setItem(`jc_points_${cleanPhone}`, String(fbPts));
+      return fbPts;
     }
   } catch (err) {
     console.warn("No se pudo leer puntos de Firebase, usando local:", err);
@@ -3261,12 +3339,13 @@ async function syncAndGetPoints(phone) {
 }
 
 async function saveClientPoints(phone, newPoints) {
-  if (!phone) return;
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  if (!cleanPhone) return;
   const cleanPts = Math.max(0, Math.floor(Number(newPoints) || 0));
-  localStorage.setItem(`jc_points_${phone}`, String(cleanPts));
+  localStorage.setItem(`jc_points_${cleanPhone}`, String(cleanPts));
   try {
     if (typeof window.fbSavePoints === "function") {
-      await window.fbSavePoints(phone, cleanPts);
+      await window.fbSavePoints(cleanPhone, cleanPts);
     }
   } catch (err) {
     console.warn("Guardado solo en local:", err);
@@ -3274,7 +3353,8 @@ async function saveClientPoints(phone, newPoints) {
 }
 
 async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
-  if (ignorePoints || !phone) return;
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  if (ignorePoints || !cleanPhone) return;
 
   const cartItems = (typeof state !== "undefined" && Array.isArray(state.cart)) ? state.cart : [];
   const baseAmount = cartItems.length
@@ -3284,10 +3364,9 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
   const pointsEarned = Math.floor(Math.max(0, baseAmount) * POINTS_RATE);
   if (pointsEarned <= 0) return;
 
-  const currentPoints = await syncAndGetPoints(phone);
-  await saveClientPoints(phone, currentPoints + pointsEarned);
+  const currentPoints = await syncAndGetPoints(cleanPhone);
+  await saveClientPoints(cleanPhone, currentPoints + pointsEarned);
 }
-
 async function renderPointsWidget() {
   const containers = [document.getElementById("cart-step-1")].filter(Boolean);
   if (!containers.length) return;
@@ -3302,6 +3381,9 @@ async function renderPointsWidget() {
   const sub = getEligibleCartSubtotal(cartItems);
   const pointsToEarn = Math.floor(sub * POINTS_RATE);
   const totalAfter = points + pointsToEarn;
+  const escapeText = (v) => typeof escapeHtml === "function"
+    ? escapeHtml(String(v ?? ""))
+    : String(v ?? "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """);
 
   containers.forEach((container, idx) => {
     const widgetId = `points-widget-${idx}`;
@@ -3327,18 +3409,20 @@ async function renderPointsWidget() {
         </div>
       `;
     } else {
-      const custName = (document.getElementById("cust-name")?.value || "").trim();
-      const affordable = (state.products || []).filter(p => !p.soldOut && Number(p.price) > 0 && points >= Number(p.price));
+      const custName = escapeText((document.getElementById("cust-name")?.value || "").trim());
+      const affordable = (state.products || []).filter(p =>
+        !p.soldOut && p.available !== false && Number(p.price) > 0 && points >= Number(p.price)
+      );
       const prizesHtml = !affordable.length
         ? `<div style="font-size:11px;color:#a1a1aa;margin-top:4px;">Sumá más puntos para canjear un producto.</div>`
         : `
           <div style="font-size:11px;color:#a1a1aa;margin-top:6px;margin-bottom:4px;">Elegí tu premio disponible:</div>
           <div style="display:flex;flex-direction:column;gap:5px;">
             ${affordable.map(p => {
-              const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+              const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, """);
               return `
                 <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;display:flex;justify-content:space-between;align-items:center;" onclick="redeemPointsProduct('${safeProdId}')">
-                  <span>🎁 ${p.name}</span>
+                  <span>🎁 ${escapeText(p.name)}</span>
                   <span>${Number(p.price).toLocaleString("es-AR")} PTS</span>
                 </button>
               `;
@@ -3349,7 +3433,7 @@ async function renderPointsWidget() {
       widget.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${phone.slice(-4)}): ${points} PTS</div>
+            <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${escapeText(phone.slice(-4))}): ${points} PTS</div>
             <div style="font-size:11px;color:#d4d4d8;">Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong></div>
           </div>
         </div>
@@ -3385,12 +3469,17 @@ async function redeemPointsProduct(prodId) {
   }
 
   const prod = (state.products || []).find(p => String(p.id) === String(prodId));
-  if (!prod) {
-    toast("Elegí un producto válido.");
+  if (!prod || prod.soldOut || prod.available === false) {
+    if (typeof toast === "function") toast("Elegí un producto válido y disponible.");
     return;
   }
 
-  const costPts = Number(prod.price || 0);
+  const costPts = Math.floor(Number(prod.price || 0));
+  if (costPts <= 0) {
+    if (typeof toast === "function") toast("Este producto no está disponible para canje.");
+    return;
+  }
+
   const currentPts = await syncAndGetPoints(phone);
   if (currentPts < costPts) {
     alert(`Necesitás ${costPts.toLocaleString("es-AR")} PTS para canjear ${prod.name}.`);
@@ -3401,6 +3490,7 @@ async function redeemPointsProduct(prodId) {
   await saveClientPoints(phone, currentPts - costPts);
 
   // Lo agrega al carrito a $0 y guarda cuánto costó en puntos
+  state.cart = Array.isArray(state.cart) ? state.cart : [];
   state.cart.push({
     key: `reward_${prod.id}_${Date.now()}`,
     name: `🎁 PREMIO (${costPts.toLocaleString("es-AR")} PTS): ${prod.name}`,
@@ -3410,9 +3500,10 @@ async function redeemPointsProduct(prodId) {
     costPts: costPts
   });
 
-  renderCart();
+  if (typeof saveState === "function") saveState();
+  if (typeof renderCart === "function") renderCart();
   renderPointsWidget();
-  toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
+  if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
 }
 
 // Módulo de Carga Rápida para el Dueño
@@ -3426,7 +3517,7 @@ function startVoiceDictation(inputId, isNumeric = false) {
   recognition.lang = "es-AR";
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
-  toast("Escuchando... hablá ahora");
+  if (typeof toast === "function") toast("Escuchando... hablá ahora");
   recognition.onresult = (event) => {
     let transcript = event.results[0][0].transcript.trim();
     if (isNumeric) {
@@ -3434,10 +3525,10 @@ function startVoiceDictation(inputId, isNumeric = false) {
     }
     const el = document.getElementById(inputId);
     if (el) el.value = transcript;
-    toast("Dictado cargado: " + transcript);
+    if (typeof toast === "function") toast("Dictado cargado: " + transcript);
   };
   recognition.onerror = () => {
-    toast("No se pudo escuchar. Intentá de nuevo.");
+    if (typeof toast === "function") toast("No se pudo escuchar. Intentá de nuevo.");
   };
   recognition.start();
 }
@@ -3448,7 +3539,7 @@ function toggleFastCoords() {
   if (coordsBox) {
     coordsBox.style.display = mode === "delivery" ? "block" : "none";
   }
-  updateFastOrderUI();
+  if (typeof updateFastOrderUI === "function") updateFastOrderUI();
 }
 function toggleFastMix() {
   const pay = document.getElementById("fast-pay-method")?.value;
@@ -3457,21 +3548,24 @@ function toggleFastMix() {
     mixBox.style.display = pay === "mixto" ? "flex" : "none";
   }
 }
+
 function renderFastOrderPanel() {
   const adminAddons = document.getElementById("admin-products")?.parentNode;
   if (!adminAddons || document.getElementById("fast-order-box")) return;
 
- const esc = (v) => String(v ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  const esc = (v) => String(v ?? "")
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """);
 
   const box = document.createElement("div");
   box.id = "fast-order-box";
   box.style.cssText = "margin:20px 0;padding:14px;border-radius:14px;background:#18181b;border:1px solid #38bdf8;";
 
-  const productOptions = (state.products || [])
+  const products = (typeof state !== "undefined" && Array.isArray(state.products)) ? state.products : [];
+  const productOptions = products
+    .filter(p => !p.soldOut && p.available !== false)
     .map(p => `<option value="${esc(p.id)}">${esc(p.name)} - $${Number(p.price || 0).toLocaleString("es-AR")}</option>`)
     .join("");
 
@@ -3537,9 +3631,8 @@ function renderFastOrderPanel() {
   `;
 
   const targetContainer = document.getElementById("fast-order-container") || adminAddons;
-  targetContainer.appendChild(box);
+  if (targetContainer) targetContainer.appendChild(box);
 }
-
 window._fastOrderItems = [];
 
 function addProdToFastOrder() {
@@ -3549,7 +3642,8 @@ function addProdToFastOrder() {
 
   const prodId = select.value;
   const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-  const prod = (state.products || []).find(p => String(p.id) === String(prodId));
+  const products = (typeof state !== "undefined" && Array.isArray(state.products)) ? state.products : [];
+  const prod = products.find(p => String(p.id) === String(prodId));
   if (!prod) return;
 
   window._fastOrderItems = Array.isArray(window._fastOrderItems) ? window._fastOrderItems : [];
@@ -3560,7 +3654,7 @@ function addProdToFastOrder() {
     window._fastOrderItems.push({
       id: prod.id,
       name: prod.name,
-      price: Number(prod.price) || 0,
+      price: Math.max(0, Number(prod.price) || 0),
       qty
     });
   }
@@ -3570,6 +3664,7 @@ function addProdToFastOrder() {
 
 function removeProdFromFastOrder(index) {
   if (!Array.isArray(window._fastOrderItems)) return;
+  if (index < 0 || index >= window._fastOrderItems.length) return;
   window._fastOrderItems.splice(index, 1);
   updateFastOrderUI();
 }
@@ -3647,7 +3742,7 @@ async function processFastOrder() {
   const name = document.getElementById("fast-client-name")?.value.trim() || "Mostrador";
   const phone = document.getElementById("fast-client-phone")?.value.trim().replace(/\D/g, "") || "";
   const mode = document.getElementById("fast-order-mode")?.value || "pickup";
-  const coords = document.getElementById("fast-client-coords")?.value.trim() || "";
+  const coords = mode === "delivery" ? (document.getElementById("fast-client-coords")?.value.trim() || "") : "";
   const skipPoints = document.getElementById("fast-skip-points")?.checked ?? true;
 
   const payMethod = document.getElementById("fast-pay-method")?.value || "efectivo";
@@ -3660,12 +3755,12 @@ async function processFastOrder() {
     alert("Agregá al menos un producto al pedido.");
     return;
   }
-  const itemTotal = fastItems.reduce((sum, item) => {
-    const p = Number(item?.price) || 0;
-    const q = Number(item?.qty) || 1;
+const itemTotal = fastItems.reduce((sum, item) => {
+    const p = Math.max(0, Number(item?.price) || 0);
+    const q = Math.max(1, Number(item?.qty) || 1);
     return sum + (p * q);
   }, 0);
-  const shipping = mode === "delivery" ? (Number(typeof SHIPPING_COST !== "undefined" ? SHIPPING_COST : 0) || 0) : 0;
+  const shipping = mode === "delivery" ? Math.max(0, Number(typeof SHIPPING_COST !== "undefined" ? SHIPPING_COST : 0) || 0) : 0;
   const total = itemTotal + shipping;
 
   if (payMethod === "efectivo") {
@@ -3675,8 +3770,8 @@ async function processFastOrder() {
     transfAmount = total;
     cashAmount = 0;
   } else if (payMethod === "mixto") {
-    cashAmount = Number(document.getElementById("fast-mix-cash")?.value) || 0;
-    transfAmount = Number(document.getElementById("fast-mix-transf")?.value) || 0;
+    cashAmount = Math.max(0, Number(document.getElementById("fast-mix-cash")?.value) || 0);
+    transfAmount = Math.max(0, Number(document.getElementById("fast-mix-transf")?.value) || 0);
   }
 
   // Extraer lat, lng y armar link de Google Maps si hay coordenadas
@@ -3710,17 +3805,18 @@ async function processFastOrder() {
 
   const itemsFormatted = fastItems.map(i => ({
     name: i?.name || "Producto",
-    price: Number(i?.price) || 0,
-    qty: Number(i?.qty) || 1
+    price: Math.max(0, Number(i?.price) || 0),
+    qty: Math.max(1, Number(i?.qty) || 1)
   }));
-  const itemsText = fastItems.map(i => `${Number(i?.qty) || 1}x ${i?.name || "Producto"}`).join(", ");
+  const itemsText = fastItems.map(i => `${Math.max(1, Number(i?.qty) || 1)}x ${i?.name || "Producto"}`).join(", ");
 
   const now = new Date();
   const timeStr = now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const orderTs = Date.now();
 
   const newOrder = {
-    id: Date.now(),
-    code: `#R-${String(Date.now()).slice(-4)}`,
+    id: orderTs,
+    code: `#R-${String(orderTs).slice(-4)}`,
     name: name || "Mostrador",
     customer: name || "Mostrador",
     customerName: name || "Mostrador",
@@ -3745,12 +3841,12 @@ async function processFastOrder() {
     notes,
     status: "pendiente",
     paid: payMethod === "transferencia",
-    items: fastItems.map(i => `${Number(i?.qty) || 1}x ${i?.name || "Producto"}`),
+    items: fastItems.map(i => `${Math.max(1, Number(i?.qty) || 1)}x ${i?.name || "Producto"}`),
     itemsDetailed: itemsFormatted,
     itemsText,
     time: timeStr,
     hour: timeStr,
-    createdAt: Date.now()
+    createdAt: orderTs
   };
 
   if (mode === "delivery") {
@@ -3761,7 +3857,6 @@ async function processFastOrder() {
       driverId: null
     });
   }
-
 state.orders = Array.isArray(state.orders) ? state.orders : [];
   state.orders.unshift(newOrder);
 
@@ -3772,7 +3867,7 @@ state.orders = Array.isArray(state.orders) ? state.orders : [];
     }
   });
 
-  saveState();
+  if (typeof saveState === "function") saveState();
 
   try {
     if (typeof window.fbUpdateOrder === "function") {
@@ -3783,12 +3878,15 @@ state.orders = Array.isArray(state.orders) ? state.orders : [];
   }
 
   if (!skipPoints && phone.length >= 7 && typeof addPointsForOrder === "function") {
-    await addPointsForOrder(total, phone, false);
+    await addPointsForOrder(itemTotal, phone, false);
   }
 
   const payLabel = payMethod === "mixto"
     ? `Mixto (Ef: $${cashAmount.toLocaleString("es-AR")} / Tr: $${transfAmount.toLocaleString("es-AR")})`
     : (payMethod === "transferencia" ? "Transferencia" : "Efectivo");
+
+  const nowLedger = new Date();
+  const localDate = `${nowLedger.getFullYear()}-${String(nowLedger.getMonth() + 1).padStart(2, "0")}-${String(nowLedger.getDate()).padStart(2, "0")}`;
 
   state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
   state.ledger.unshift({
@@ -3801,11 +3899,11 @@ state.orders = Array.isArray(state.orders) ? state.orders : [];
     cashAmount,
     transfAmount,
     isDelivery: mode === "delivery",
-    date: new Date().toISOString().split("T")[0],
+    date: localDate,
     createdAt: Date.now(),
-    time: new Date().toLocaleTimeString("es-AR")
+    time: nowLedger.toLocaleTimeString("es-AR")
   });
-  saveState();
+  if (typeof saveState === "function") saveState();
 
   if (typeof renderOrdersPanels === "function") renderOrdersPanels();
   if (typeof renderLedger === "function") renderLedger();
@@ -3870,19 +3968,18 @@ document.head.appendChild(styleRedClose);
 function verificarCarritoGuardado() {
   try {
     if (typeof state !== "undefined" && Array.isArray(state.cart) && state.cart.length > 0) {
-      const totalItems = state.cart.reduce((sum, item) => sum + (Number(item?.qty) || 1), 0);
+      const totalItems = state.cart.reduce((sum, item) => sum + Math.max(0, Number(item?.qty) || 1), 0);
       const texto = document.getElementById("recover-cart-text");
       if (texto) {
         texto.textContent = `Tenés ${totalItems} ${totalItems === 1 ? "producto guardado" : "productos guardados"} en tu carrito. ¿Querés seguir con ese pedido o armar uno nuevo?`;
       }
       const modal = document.getElementById("recover-cart-modal");
       if (modal) modal.classList.remove("hidden");
- }
+    }
   } catch (e) {
     console.error("Error verificando carrito:", e);
   }
 }
-
 function continuarPedidoGuardado() {
   const modal = document.getElementById('recover-cart-modal');
   if (modal) modal.classList.add('hidden');
