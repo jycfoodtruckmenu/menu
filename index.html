@@ -2662,7 +2662,24 @@ if (delivBox) {
     };
     return deliveryMap[status] || "🕒 Recibido";
   }
+async function assignOrderToDelivery(orderId) {
+  const order = (state.orders || []).find(o => String(o.id) === String(orderId));
+  if (!order) return;
 
+  order.assignedToDelivery = true;
+  order.deliveryAssigned = true;
+  order.mode = order.mode || "delivery";
+
+  if (typeof fbUpdateOrder === "function") {
+    await fbUpdateOrder(order.id, {
+      assignedToDelivery: true,
+      deliveryAssigned: true,
+      mode: order.mode
+    });
+  }
+  if (typeof saveState === "function") saveState();
+  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+}
   function getStepIndex(status) {
     if (status === "entregado") return 3;
     if (status === "camino") return 2;
