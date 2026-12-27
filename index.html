@@ -3561,11 +3561,11 @@ function renderFastOrderPanel() {
   const adminAddons = document.getElementById("admin-products")?.parentNode;
   if (!adminAddons || document.getElementById("fast-order-box")) return;
 
-  const esc = (v) => String(v ?? "")
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """);
+const esc = (v) => String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
   const box = document.createElement("div");
   box.id = "fast-order-box";
