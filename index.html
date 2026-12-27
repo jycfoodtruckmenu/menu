@@ -760,8 +760,7 @@ if (typeof saved.discPct === "number") state.discPct = saved.discPct;
       b.classList.remove("hidden");
       document.getElementById("promo-banner-text").textContent = state.promoTxt || "Promoción activa en J & C Food Truck";
       const pill = document.getElementById("promo-discount-pill");
-      pill.textContent = state.discPct > 0 ? `${state.discPct}% OFF` : "PROMO";
-    }
+pill.textContent = state.discPct > 0 ? `${state.discPct}% OFF` : "PROMO";    }
 function isTruckOpenNow(now = new Date()) {
   const day = now.getDay(); // 0 = Dom, 1 = Lun, 2 = Mar...
   if (day === 2) return false;
@@ -779,7 +778,10 @@ function renderOpenStatus() {
   pill.classList.toggle("closed-pill", !open);
   pill.textContent = open ? "● Abierto (20:00 a 00:00)" : "● Cerrado (20:00 a 00:00)";
 }
-
+function formatEtaRange(eta) {
+  const mins = Math.max(5, Number(eta) || 30);
+  return `${mins}–${mins + 10}`;
+}
 renderOpenStatus();
 setInterval(renderOpenStatus, 60000);
     function getCatIcon(cat) {
