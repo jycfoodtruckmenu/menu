@@ -3380,12 +3380,19 @@ function getEligibleCartSubtotal(cartItems) {
 async function syncAndGetPoints(phone) {
   const cleanPhone = String(phone || "").replace(/\D/g, "");
   if (!cleanPhone) return 0;
-  const localPts = Math.max(0, Math.floor(Number(localStorage.getItem(`jc_points_${cleanPhone}`) || 0)));
+
+  const storageKey = `jc_points_${cleanPhone}`;
+  const localPts = Math.max(0, Math.floor(Number(localStorage.getItem(storageKey) || 0)));
+
   try {
     if (typeof window.fbGetPoints === "function") {
-      const fbPts = Math.max(0, Math.floor(Number(await window.fbGetPoints(cleanPhone)) || 0));
-      localStorage.setItem(`jc_points_${cleanPhone}`, String(fbPts));
-      return fbPts;
+      const rawFb = await window.fbGetPoints(cleanPhone);
+      if (rawFb !== null && rawFb !== undefined && rawFb !== "") {
+        const fbPts = Math.max(0, Math.floor(Number(rawFb) || 0));
+        const resolvedPts = Math.max(fbPts, localPts);
+        localStorage.setItem(storageKey, String(resolvedPts));
+        return resolvedPts;
+      }
     }
   } catch (err) {
     console.warn("No se pudo leer puntos de Firebase, usando local:", err);
@@ -3396,8 +3403,78 @@ async function syncAndGetPoints(phone) {
 async function saveClientPoints(phone, newPoints) {
   const cleanPhone = String(phone || "").replace(/\D/g, "");
   if (!cleanPhone) return;
+
   const cleanPts = Math.max(0, Math.floor(Number(newPoints) || 0));
-  localStorage.setItem(`jc_points_${cleanPhone}`, String(cleanPts));
+  const storageKey = `jc_points_${cleanPhone}`;
+  localStorage.setItem(storageKey, String(cleanPts));
+
+  try {
+    if (typeof window.fbSavePoints === "function") {
+      await window.fbSavePoints(cleanPhone, cleanPts);
+    } else {
+      console.warn("fbSavePoints no está definido; guardado solo en local.");
+    }
+  } catch (err) {
+    console.warn("Guardado solo en local:", err);
+  }
+}
+
+// =========================================================
+// SISTEMA DE FIDELIZACIÓN (5.5% SIN TOPES) + CARGA RÁPIDA + ZONAS
+// =========================================================
+const POINTS_RATE = 0.055; // 5.5% del valor de los productos (excluye bebidas y envío)
+
+function getCleanClientPhone() {
+  const phoneInput = document.getElementById("cust-phone");
+  if (!phoneInput) return null;
+  const digits = String(phoneInput.value || "").replace(/\D/g, "");
+  return digits.length >= 7 ? digits : null;
+}
+
+function getEligibleCartSubtotal(cartItems) {
+  return (Array.isArray(cartItems) ? cartItems : []).reduce((sum, item) => {
+    const isBeverage = (item.ids || []).some(id => {
+      const p = (typeof CATALOG !== "undefined") ? CATALOG.find(x => x.id === id) : null;
+      return p && p.cat === "Bebidas";
+    });
+    if (isBeverage) return sum;
+    const price = Math.max(0, Number(item.price) || 0);
+    const qty = Math.max(0, Number(item.qty) || 0);
+    return sum + price * qty;
+  }, 0);
+}
+
+async function syncAndGetPoints(phone) {
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  if (!cleanPhone) return 0;
+
+  const storageKey = `jc_points_${cleanPhone}`;
+  const localPts = Math.max(0, Math.floor(Number(localStorage.getItem(storageKey) || 0)));
+
+  try {
+    if (typeof window.fbGetPoints === "function") {
+      const rawFb = await window.fbGetPoints(cleanPhone);
+      if (rawFb !== null && rawFb !== undefined && rawFb !== "") {
+        const fbPts = Math.max(0, Math.floor(Number(rawFb) || 0));
+        const resolvedPts = Math.max(fbPts, localPts);
+        localStorage.setItem(storageKey, String(resolvedPts));
+        return resolvedPts;
+      }
+    }
+  } catch (err) {
+    console.warn("No se pudo leer puntos de Firebase, usando local:", err);
+  }
+  return localPts;
+}
+
+async function saveClientPoints(phone, newPoints) {
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  if (!cleanPhone) return;
+
+  const cleanPts = Math.max(0, Math.floor(Number(newPoints) || 0));
+  const storageKey = `jc_points_${cleanPhone}`;
+  localStorage.setItem(storageKey, String(cleanPts));
+
   try {
     if (typeof window.fbSavePoints === "function") {
       await window.fbSavePoints(cleanPhone, cleanPts);
@@ -3416,7 +3493,7 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
   const cartItems = (typeof state !== "undefined" && Array.isArray(state.cart)) ? state.cart : [];
   const baseAmount = cartItems.length
     ? getEligibleCartSubtotal(cartItems)
-    : Number(subtotalAmount) || 0;
+    : Math.max(0, Number(subtotalAmount) || 0);
 
   const pointsEarned = Math.floor(Math.max(0, baseAmount) * POINTS_RATE);
   if (pointsEarned <= 0) return;
@@ -3424,38 +3501,6 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
   const currentPoints = await syncAndGetPoints(cleanPhone);
   await saveClientPoints(cleanPhone, currentPoints + pointsEarned);
 }
-async function renderPointsWidget() {
-  const containers = [document.getElementById("cart-step-1")].filter(Boolean);
-  if (!containers.length) return;
-
-  const phoneInputs = Array.from(document.querySelectorAll("#cust-phone"));
-  const activePhoneEl = phoneInputs.find(el => el.value.trim().length > 0) || phoneInputs[0];
-  const digits = activePhoneEl ? String(activePhoneEl.value || "").replace(/\D/g, "") : "";
-  const phone = digits.length >= 7 ? digits : null;
-
-  const points = phone ? await syncAndGetPoints(phone) : 0;
-  const cartItems = (typeof state !== "undefined" && Array.isArray(state.cart)) ? state.cart : [];
-  const sub = getEligibleCartSubtotal(cartItems);
-  const pointsToEarn = Math.floor(sub * POINTS_RATE);
-  const totalAfter = points + pointsToEarn;
-const escapeText = (v) => typeof escapeHtml === "function"
-      ? escapeHtml(String(v ?? ""))
-      : String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  containers.forEach((container, idx) => {
-    const widgetId = `points-widget-${idx}`;
-    let widget = document.getElementById(widgetId);
-    if (!widget) {
-      widget = document.createElement("div");
-      widget.id = widgetId;
-      widget.className = "totals-box";
-      widget.style.cssText = "margin:10px 0;padding:12px;border-radius:12px;background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.35);";
-      const firstBtn = container.querySelector("button.btn-gold, button.btn-green");
-      if (firstBtn && firstBtn.parentNode === container) {
-        container.insertBefore(widget, firstBtn);
-      } else {
-        container.appendChild(widget);
-      }
-    }
 
     if (!phone) {
       widget.innerHTML = `
@@ -3515,51 +3560,58 @@ if (_origRenderCartForPoints) {
     renderPointsWidget();
   };
 }
-renderPointsWidget();
+
+let redeemingPoints = false;
 
 async function redeemPointsProduct(prodId) {
-  const phone = getCleanClientPhone();
-  if (!phone) {
-    alert("Ingresá tu número de teléfono arriba para poder canjear tus puntos.");
-    return;
+  if (redeemingPoints) return;
+  redeemingPoints = true;
+
+  try {
+    const phone = getCleanClientPhone();
+    if (!phone) {
+      alert("Ingresá tu número de teléfono arriba para poder canjear tus puntos.");
+      return;
+    }
+
+    const prod = (state.products || []).find(p => String(p.id) === String(prodId));
+    if (!prod || prod.soldOut || prod.available === false) {
+      if (typeof toast === "function") toast("Elegí un producto válido y disponible.");
+      return;
+    }
+
+    const costPts = Math.floor(Number(prod.price || 0));
+    if (costPts <= 0) {
+      if (typeof toast === "function") toast("Este producto no está disponible para canje.");
+      return;
+    }
+
+    const currentPts = await syncAndGetPoints(phone);
+    if (currentPts < costPts) {
+      alert(`Necesitás ${costPts.toLocaleString("es-AR")} PTS para canjear ${prod.name}.`);
+      return;
+    }
+
+    // Descuenta solo los puntos de ese producto y guarda en Firebase
+    await saveClientPoints(phone, currentPts - costPts);
+
+    // Lo agrega al carrito a $0 y guarda cuánto costó en puntos
+    state.cart = Array.isArray(state.cart) ? state.cart : [];
+    state.cart.push({
+      key: `reward_${prod.id}_${Date.now()}`,
+      name: `🎁 PREMIO (${costPts.toLocaleString("es-AR")} PTS): ${prod.name}`,
+      price: 0,
+      qty: 1,
+      isReward: true,
+      costPts: costPts
+    });
+
+    if (typeof saveState === "function") saveState();
+    if (typeof renderCart === "function") renderCart();
+    if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
+  } finally {
+    redeemingPoints = false;
   }
-
-  const prod = (state.products || []).find(p => String(p.id) === String(prodId));
-  if (!prod || prod.soldOut || prod.available === false) {
-    if (typeof toast === "function") toast("Elegí un producto válido y disponible.");
-    return;
-  }
-
-  const costPts = Math.floor(Number(prod.price || 0));
-  if (costPts <= 0) {
-    if (typeof toast === "function") toast("Este producto no está disponible para canje.");
-    return;
-  }
-
-  const currentPts = await syncAndGetPoints(phone);
-  if (currentPts < costPts) {
-    alert(`Necesitás ${costPts.toLocaleString("es-AR")} PTS para canjear ${prod.name}.`);
-    return;
-  }
-
-  // Descuenta solo los puntos de ese producto y guarda en Firebase
-  await saveClientPoints(phone, currentPts - costPts);
-
-  // Lo agrega al carrito a $0 y guarda cuánto costó en puntos
-  state.cart = Array.isArray(state.cart) ? state.cart : [];
-  state.cart.push({
-    key: `reward_${prod.id}_${Date.now()}`,
-    name: `🎁 PREMIO (${costPts.toLocaleString("es-AR")} PTS): ${prod.name}`,
-    price: 0,
-    qty: 1,
-    isReward: true,
-    costPts: costPts
-  });
-
-  if (typeof saveState === "function") saveState();
-  if (typeof renderCart === "function") renderCart();
-  renderPointsWidget();
-  if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
 }
 
 // Módulo de Carga Rápida para el Dueño
