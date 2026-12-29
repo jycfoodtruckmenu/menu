@@ -438,9 +438,9 @@
           <span class="badge badge-gold">Neto: <strong id="sum-net">$0</strong></span>
         </div>
       </div>
-     <form onsubmit="addLedger(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;max-width:100%;">
-        <select id="led-type" class="input" style="min-width:0;"><option value="sale">Venta (+)</option><option value="loss">Pérdida (-)</option></select>
-        <input type="text" id="led-desc" class="input" style="min-width:0;" required placeholder="Concepto..." />
+<form onsubmit="addLedger(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:12px;max-width:100%;">        <select id="led-type" class="input" style="min-width:0;"><option value="sale">Venta (+)</option><option value="loss">Pérdida (-)</option></select>
+        <select id="led-pay-method" class="input" style="min-width:0;"><option value="efectivo">💵 Efectivo</option><option value="transferencia">📲 Transferencia</option></select>
+       <input type="text" id="led-desc" class="input" style="min-width:0;" required placeholder="Concepto..." />
         <input type="number" id="led-amt" class="input" style="min-width:0;" required min="1" placeholder="Monto $" />
         <button type="submit" class="btn-gold" style="min-width:0;">Cargar</button>
       </form>
@@ -587,16 +587,15 @@
       });
     };
 
-    window.fbAddLedger = function(entryData) {
-      const newEntryRef = push(ref(db, "ledger"));
+ window.fbSaveLedgerEntry = function(entryData) {
+      const id = String(entryData?.id || push(ref(db, "ledger")).key);
       const finalEntry = {
         ...entryData,
-        id: newEntryRef.key,
-        createdAt: Date.now()
+        id,
+        createdAt: Number(entryData?.createdAt) || Date.now()
       };
-      return set(newEntryRef, finalEntry).then(() => finalEntry);
+      return set(ref(db, `ledger/${id}`), finalEntry).then(() => finalEntry);
     };
-
 window.fbWatchLedger = function(callback) {
     return onValue(ref(db, "ledger"), (snap) => {
       const val = snap.val();
@@ -1754,28 +1753,51 @@ function addLossTabPrompt() {
     }
   }
 
-  function addLedger(e) {
+ async function addLedger(e) {
     e.preventDefault();
     const type = document.getElementById("led-type").value;
     const desc = document.getElementById("led-desc").value.trim();
     const amt = Math.max(0, Number(document.getElementById("led-amt").value || 0));
+    const payMethod = document.getElementById("led-pay-method")?.value === "transferencia"
+      ? "transferencia"
+      : "efectivo";
     const catEl = document.getElementById("led-cat");
-    const category = type === "loss" ? (catEl ? catEl.value : (state.activeLossTab && state.activeLossTab !== "TODAS" ? state.activeLossTab : "Mercadería")) : "Ventas";
+    const category = type === "loss"
+      ? (catEl ? catEl.value : (state.activeLossTab && state.activeLossTab !== "TODAS" ? state.activeLossTab : "Mercadería"))
+      : "Ventas";
     if (!desc || !amt) return;
+
     const now = new Date();
     const isoDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    state.ledger.unshift({
-      id: Date.now(),
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       type,
       category,
       desc,
       amt,
+      payMethod,
+      cashAmount: payMethod === "efectivo" ? amt : 0,
+      transfAmount: payMethod === "transferencia" ? amt : 0,
       date: isoDate,
       createdAt: now.getTime(),
       time: now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
-    });
+    };
+
+    state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
+    state.ledger.unshift(entry);
     document.getElementById("led-desc").value = "";
     document.getElementById("led-amt").value = "";
+
+    try {
+      if (typeof window.fbSaveLedgerEntry === "function") {
+        await window.fbSaveLedgerEntry(entry);
+      } else if (typeof window.fbAddLedger === "function") {
+        await window.fbAddLedger(entry);
+      }
+    } catch (err) {
+      console.error("Error guardando movimiento en Firebase:", err);
+    }
+
     saveState();
     renderLedger();
     toast("Movimiento cargado");
@@ -1849,25 +1871,26 @@ function addLossTabPrompt() {
     document.getElementById("sum-loss").textContent = fmt(loss);
     document.getElementById("sum-net").textContent = fmt(sales - loss);
     // --- NUEVO: Resumen por Efectivo, Transferencia y Viajes Delivery ---
-    const salesEntries = periodFiltered.filter(x => x.type === "sale");
-    let totalCash = 0;
+  let totalCash = 0;
     let totalTransf = 0;
     let deliveryTrips = 0;
 
-    salesEntries.forEach(x => {
+    periodFiltered.forEach(x => {
+      const sign = x.type === "loss" ? -1 : 1;
+      const amt = Number(x.amt) || 0;
+
       if (x.payMethod === "mixto") {
-        totalCash += Number(x.cashAmount) || 0;
-        totalTransf += Number(x.transfAmount) || 0;
-      } else if (x.payMethod === "transferencia") {
-        totalTransf += Number(x.amt) || 0;
+        totalCash += sign * (Number(x.cashAmount) || 0);
+        totalTransf += sign * (Number(x.transfAmount) || 0);
+} else if (x.payMethod === "transferencia" || x.payMethod === "transfer") {        totalTransf += sign * amt;
       } else {
-        totalCash += Number(x.amt) || 0;
+        totalCash += sign * amt;
       }
-      if (x.isDelivery === true || (x.desc && x.desc.toLowerCase().includes("envío"))) {
+
+      if (x.type === "sale" && (x.isDelivery === true || (x.desc && x.desc.toLowerCase().includes("envío")))) {
         deliveryTrips += 1;
       }
     });
-
     let extraStats = document.getElementById("ledger-extra-stats");
     if (!extraStats) {
       extraStats = document.createElement("div");
