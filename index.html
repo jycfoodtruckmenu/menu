@@ -4182,10 +4182,6 @@ const amtSafe = Number(total) || 0;
   } else if (cashSafe === 0 && transfSafe === 0 && amtSafe > 0) {
     cashSafe = amtSafe;
   }
-
-  const nowLedger = new Date();
-  const localDate = `${nowLedger.getFullYear()}-${String(nowLedger.getMonth() + 1).padStart(2, "0")}-${String(nowLedger.getDate()).padStart(2, "0")}`;
-
   state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
   const ledgerEntry = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
