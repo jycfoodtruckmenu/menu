@@ -1493,7 +1493,24 @@ function submitOrder(e) {
     time: hora,
   };
   state.ledger.unshift(movimientoCaja);
-
+const payMethodLedger = state.pay === "transfer" ? "transferencia" : state.pay === "mixed" ? "mixto" : "efectivo";
+  const nowLedger = new Date();
+  const entryWeb = {
+    ...movimientoCaja,
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    category: "Ventas",
+    payMethod: payMethodLedger,
+    cashAmount: payMethodLedger === "efectivo" ? total : 0,
+    transfAmount: payMethodLedger === "transferencia" ? total : 0,
+    isDelivery: state.mode === "delivery",
+    date: `${nowLedger.getFullYear()}-${String(nowLedger.getMonth() + 1).padStart(2, "0")}-${String(nowLedger.getDate()).padStart(2, "0")}`,
+    createdAt: Date.now()
+  };
+  movimientoCaja.id = entryWeb.id;
+  state.ledger[0] = entryWeb;
+  if (typeof window.fbSaveLedgerEntry === "function") {
+    window.fbSaveLedgerEntry(entryWeb).catch((err) => console.error("Error guardando venta web en Firebase:", err));
+  }
   if (!state.orders) state.orders = [];
   const nuevoPedido = {
     id: Date.now(),
