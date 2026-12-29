@@ -3825,7 +3825,7 @@ function handleFastSearchInput() {
     }
   }
 
-  if (!q) {
+if (!q) {
     resultsBox.innerHTML = "";
     return;
   }
@@ -3839,14 +3839,25 @@ function handleFastSearchInput() {
   }).slice(0, 8);
 
   if (!matches.length) {
-    resultsBox.innerHTML = `<span style="color:#9ca3af;font-size:11.5px;">Sin coincidencias para "${String(input.value).replace(/</g, "<")}".</span>`;
+    const safeQuery = String(input.value || "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+    resultsBox.innerHTML = `<span style="color:#9ca3af;font-size:11.5px;">Sin coincidencias para "${safeQuery}".</span>`;
     return;
   }
 
   resultsBox.innerHTML = matches.map(p => {
     const price = Number(p.price || 0);
-    const safeName = String(p.name || "").replace(/"/g, """);
-    return `<button type="button" class="btn-secondary" style="font-size:11.5px;padding:4px 8px;" onclick="pickFastProduct('${String(p.id)}', '${safeName}', ${price})">${String(p.name)} · $${price.toLocaleString("es-AR")}</button>`;
+    const safeId = String(p.id ?? "").replace(/'/g, "'");
+    const safeName = String(p.name || "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """)
+      .replace(/'/g, "'");
+    return `<button type="button" class="btn-secondary" style="font-size:11.5px;padding:4px 8px;" onclick="pickFastProduct('${safeId}', '${safeName}', ${price})">${safeName} · $${price.toLocaleString("es-AR")}</button>`;
   }).join("");
 }
 
@@ -3881,7 +3892,6 @@ function addFastHalfToOrder() {
     qty
   });
 }
-
 function startFastOrderVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const input = document.getElementById("fast-prod-search");
