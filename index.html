@@ -3764,7 +3764,181 @@ const esc = (v) => String(v ?? "")
 
   totalSpan.textContent = total.toLocaleString("es-AR");
 }
+function getFastCatalog() {
+  if (typeof state !== "undefined" && Array.isArray(state.products)) return state.products;
+  if (Array.isArray(window.PRODUCTS)) return window.PRODUCTS;
+  return [];
+}
 
+function normFastText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9/+\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function fastInitials(name) {
+  return normFastText(name)
+    .split(" ")
+    .filter(Boolean)
+    .map(w => w[0])
+    .join("");
+}
+
+function initFastOrderExtras() {
+  const catalog = getFastCatalog();
+  const pizzas = catalog.filter(p => /pizza|fugazzetta|napolitana|prosciutto|calabresa|roquefort|muzzarella|mozzarella/i.test(String(p.name || "") + " " + String(p.category || "")));
+  const pool = pizzas.length >= 2 ? pizzas : catalog;
+  const selA = document.getElementById("fast-half-a");
+  const selB = document.getElementById("fast-half-b");
+
+  if (selA && selB && pool.length) {
+    const opts = pool.map(p => `<option value="${String(p.id)}">${String(p.name)} ($${Number(p.price || 0).toLocaleString("es-AR")})</option>`).join("");
+    selA.innerHTML = opts;
+    selB.innerHTML = opts;
+    if (pool.length > 1) selB.selectedIndex = 1;
+  }
+
+  const modeSelect = document.getElementById("fast-order-mode");
+  if (modeSelect && !modeSelect.dataset.fastUiBound) {
+    modeSelect.dataset.fastUiBound = "1";
+    modeSelect.addEventListener("change", () => updateFastOrderUI());
+  }
+}
+
+function handleFastSearchInput() {
+  const input = document.getElementById("fast-prod-search");
+  const resultsBox = document.getElementById("fast-search-results");
+  const halfWrap = document.getElementById("fast-half-wrap");
+  if (!input || !resultsBox) return;
+
+  const q = normFastText(input.value);
+  if (halfWrap) {
+    const wantsHalf = /\b(1\/2|mitad|media)\b/.test(q);
+    halfWrap.style.display = wantsHalf ? "flex" : "none";
+    if (wantsHalf) {
+      initFastOrderExtras();
+      updateFastHalfPreview();
+    }
+  }
+
+  if (!q) {
+    resultsBox.innerHTML = "";
+    return;
+  }
+
+  const catalog = getFastCatalog();
+  const matches = catalog.filter(p => {
+    const name = normFastText(p.name);
+    const cat = normFastText(p.category);
+    const initials = fastInitials(p.name);
+    return name.includes(q) || cat.includes(q) || initials.startsWith(q.replace(/\s+/g, ""));
+  }).slice(0, 8);
+
+  if (!matches.length) {
+    resultsBox.innerHTML = `<span style="color:#9ca3af;font-size:11.5px;">Sin coincidencias para "${String(input.value).replace(/</g, "<")}".</span>`;
+    return;
+  }
+
+  resultsBox.innerHTML = matches.map(p => {
+    const price = Number(p.price || 0);
+    const safeName = String(p.name || "").replace(/"/g, """);
+    return `<button type="button" class="btn-secondary" style="font-size:11.5px;padding:4px 8px;" onclick="pickFastProduct('${String(p.id)}', '${safeName}', ${price})">${String(p.name)} · $${price.toLocaleString("es-AR")}</button>`;
+  }).join("");
+}
+
+function pickFastProduct(id, name, price) {
+  const select = document.getElementById("fast-prod-select");
+  if (select) select.value = String(id);
+  const qty = Math.max(1, parseInt(document.getElementById("fast-prod-qty")?.value, 10) || 1);
+  addProdToFastOrder({ id, name, price, qty });
+}
+
+function updateFastHalfPreview() {
+  const catalog = getFastCatalog();
+  const a = catalog.find(p => String(p.id) === String(document.getElementById("fast-half-a")?.value));
+  const b = catalog.find(p => String(p.id) === String(document.getElementById("fast-half-b")?.value));
+  const halfWrap = document.getElementById("fast-half-wrap");
+  if (!a || !b || !halfWrap) return;
+  const avg = Math.round(((Number(a.price) || 0) + (Number(b.price) || 0)) / 2);
+  halfWrap.title = `Promedio 1/2 y 1/2: $${avg.toLocaleString("es-AR")}`;
+}
+
+function addFastHalfToOrder() {
+  const catalog = getFastCatalog();
+  const a = catalog.find(p => String(p.id) === String(document.getElementById("fast-half-a")?.value));
+  const b = catalog.find(p => String(p.id) === String(document.getElementById("fast-half-b")?.value));
+  if (!a || !b) return;
+  const price = Math.round(((Number(a.price) || 0) + (Number(b.price) || 0)) / 2);
+  const qty = Math.max(1, parseInt(document.getElementById("fast-prod-qty")?.value, 10) || 1);
+  addProdToFastOrder({
+    id: `half:${a.id}:${b.id}`,
+    name: `1/2 ${a.name} + 1/2 ${b.name}`,
+    price,
+    qty
+  });
+}
+
+function startFastOrderVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("fast-prod-search");
+  if (!SR) {
+    alert("Este navegador no soporta dictado por voz. Escribí el producto en el buscador.");
+    return;
+  }
+
+  const rec = new SR();
+  rec.lang = "es-AR";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  const btn = document.getElementById("fast-voice-order-btn");
+  if (btn) btn.textContent = "🔴 Escuchando...";
+
+  rec.onresult = (event) => {
+    const transcript = event.results?.[0]?.[0]?.transcript || "";
+    if (input) input.value = transcript;
+    const norm = normFastText(transcript);
+    const catalog = getFastCatalog();
+
+    // Intento rápido de "mitad X mitad Y" o "media X media Y"
+    const halfMatch = norm.match(/(?:mitad|media|1\/2)\s+(.+?)\s+(?:y\s+)?(?:mitad|media|1\/2)\s+(.+)/);
+    if (halfMatch) {
+      const findBest = (term) => catalog.find(p => normFastText(p.name).includes(term.trim()));
+      const a = findBest(halfMatch[1]);
+      const b = findBest(halfMatch[2]);
+      if (a && b) {
+        const price = Math.round(((Number(a.price) || 0) + (Number(b.price) || 0)) / 2);
+        addProdToFastOrder({
+          id: `half:${a.id}:${b.id}`,
+          name: `1/2 ${a.name} + 1/2 ${b.name}`,
+          price,
+          qty: 1
+        });
+        return;
+      }
+    }
+
+    handleFastSearchInput();
+    const match = catalog.find(p => norm.includes(normFastText(p.name)) || normFastText(p.name).includes(norm));
+    if (match) {
+      const qty = Math.max(1, parseInt(document.getElementById("fast-prod-qty")?.value, 10) || 1);
+      addProdToFastOrder({ id: match.id, name: match.name, price: Number(match.price) || 0, qty });
+    }
+  };
+
+  rec.onerror = () => {
+    if (btn) btn.textContent = "🎤 Voz";
+  };
+  rec.onend = () => {
+    if (btn) btn.textContent = "🎤 Voz";
+  };
+
+  rec.start();
+}
 function updateFastCoordsMap() {
   const input = document.getElementById("fast-client-coords")?.value.trim() || "";
   const wrap = document.getElementById("fast-map-preview-wrap");
