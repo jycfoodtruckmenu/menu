@@ -3428,12 +3428,17 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
     ? getEligibleCartSubtotal(cartItems)
     : Math.max(0, Number(subtotalAmount) || 0);
 
-  const pointsEarned = Math.floor(Math.max(0, baseAmount) * POINTS_RATE);
+const pointsEarned = Math.floor(Math.max(0, baseAmount) * POINTS_RATE);
   if (pointsEarned <= 0) return;
 
   const currentPoints = await syncAndGetPoints(cleanPhone);
   await saveClientPoints(cleanPhone, currentPoints + pointsEarned);
 }
+
+function renderPointsWidget(phone, points = 0, pointsToEarn = 0, totalAfter = points) {
+  const widget = document.getElementById("points-widget"); // verificá el ID real de tu contenedor
+  if (!widget) return;
+
   if (!phone) {
     widget.innerHTML = `
       <div style="font-size:12px;color:#fde047;font-weight:700;">⭐ Programa de Puntos J & C</div>
@@ -3452,12 +3457,13 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
         <div style="font-size:11px;color:#a1a1aa;margin-top:6px;margin-bottom:4px;">Elegí tu premio disponible:</div>
         <div style="display:flex;flex-direction:column;gap:5px;">
           ${affordable.map(p => {
-const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");return `
-  <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;display:flex;justify-content:space-between;align-items:center;" onclick="redeemPointsProduct('${safeProdId}')">
-    <span>🎁 ${escapeText(p.name)}</span>
-    <span>${Number(p.price).toLocaleString("es-AR")} PTS</span>
-  </button>
-`;
+            const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, """);
+            return `
+              <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;display:flex;justify-content:space-between;align-items:center;" onclick="redeemPointsProduct('${safeProdId}')">
+                <span>🎁 ${escapeText(p.name)}</span>
+                <span>${Number(p.price).toLocaleString("es-AR")} PTS</span>
+              </button>
+            `;
           }).join("")}
         </div>
       `;
@@ -3465,13 +3471,14 @@ const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").repl
     widget.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
-          <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${escapeText(phone.slice(-4))}): ${points} PTS</div>
+          <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${escapeText(String(phone).slice(-4))}): ${points} PTS</div>
           <div style="font-size:11px;color:#d4d4d8;">Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong></div>
         </div>
       </div>
       ${prizesHtml}
     `;
   }
+}
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "cust-phone") {
     document.querySelectorAll("#cust-phone").forEach(el => {
