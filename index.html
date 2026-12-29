@@ -3541,11 +3541,15 @@ async function redeemPointsProduct(prodId) {
       costPts: costPts
     });
 
-    if (typeof saveState === "function") saveState();
-    if (typeof window.renderCart === "function") window.renderCart();
-if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
-    redeemingPoints = false;
-  }
+if (typeof saveState === "function") saveState();
+  if (typeof window.renderCart === "function") window.renderCart();
+  if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
+} catch (err) {
+  console.error("Error canjeando puntos:", err);
+  if (typeof toast === "function") toast("No se pudo completar el canje.");
+} finally {
+  redeemingPoints = false;
+}
 }
 // Módulo de Carga Rápida para el Dueño
 function startVoiceDictation(inputId, isNumeric = false) {
