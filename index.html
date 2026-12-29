@@ -965,8 +965,7 @@ function reproducirSonidoCarrito() {
       const p = state.products.find(x => x.id === id);
       if (!p || p.available === false) return;
       const optTxt = optVal ? ` (${optVal})` : "";
-      const garlicTxt = withGarlic ? " (con ajo)" : " (sin ajo)";
-      const label = `${p.name}${optTxt}${garlicTxt}`;
+const garlicTxt = withGarlic ? " (con ajo)" : "";      const label = `${p.name}${optTxt}${garlicTxt}`;
       const key = `${id}_${optVal || "default"}_${withGarlic ? "g" : "n"}`;
       const ex = state.cart.find(i => i.key === key);
       if (ex) ex.qty += 1;
