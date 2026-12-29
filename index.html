@@ -4127,29 +4127,64 @@ state.orders = Array.isArray(state.orders) ? state.orders : [];
   const nowLedger = new Date();
   const localDate = `${nowLedger.getFullYear()}-${String(nowLedger.getMonth() + 1).padStart(2, "0")}-${String(nowLedger.getDate()).padStart(2, "0")}`;
 
+const amtSafe = Number(total) || 0;
+  const normalizedPayMethod =
+    payMethod === "transferencia" || payMethod === "mixto" ? payMethod : "efectivo";
+  let cashSafe = Number(cashAmount) || 0;
+  let transfSafe = Number(transfAmount) || 0;
+
+  if (normalizedPayMethod === "efectivo") {
+    cashSafe = amtSafe;
+    transfSafe = 0;
+  } else if (normalizedPayMethod === "transferencia") {
+    cashSafe = 0;
+    transfSafe = amtSafe;
+  } else if (cashSafe === 0 && transfSafe === 0 && amtSafe > 0) {
+    cashSafe = amtSafe;
+  }
+
+  const nowLedger = new Date();
+  const localDate = `${nowLedger.getFullYear()}-${String(nowLedger.getMonth() + 1).padStart(2, "0")}-${String(nowLedger.getDate()).padStart(2, "0")}`;
+
   state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
-  state.ledger.unshift({
-    id: Date.now() + 1,
+  const ledgerEntry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     type: "sale",
     category: "Ventas",
     desc: `Venta Rápida: ${name} (${itemsText})${notes ? " - Nota: " + notes : ""} [${payLabel}]`,
-    amt: total,
-    payMethod,
-    cashAmount,
-    transfAmount,
+    amt: amtSafe,
+    payMethod: normalizedPayMethod,
+    cashAmount: cashSafe,
+    transfAmount: transfSafe,
     isDelivery: mode === "delivery",
     date: localDate,
     createdAt: Date.now(),
     time: nowLedger.toLocaleTimeString("es-AR")
-  });
-  if (typeof saveState === "function") saveState();
+  };
 
+  state.ledger.unshift(ledgerEntry);
+
+  try {
+    if (typeof window.fbSaveLedgerEntry === "function") {
+      await window.fbSaveLedgerEntry(ledgerEntry);
+    } else if (typeof window.fbSaveLedger === "function") {
+      await window.fbSaveLedger(state.ledger);
+    } else if (typeof saveState === "function") {
+      saveState();
+    }
+} catch (err) {
+    console.error("Error guardando movimiento en Firebase:", err);
+    if (typeof saveState === "function") saveState();
+  }
+
+  if (typeof saveState === "function") saveState();
   if (typeof renderOrdersPanels === "function") renderOrdersPanels();
   if (typeof renderLedger === "function") renderLedger();
   if (typeof renderAdmin === "function") renderAdmin();
 
   window._fastOrderItems = [];
   if (typeof updateFastOrderUI === "function") updateFastOrderUI();
+
   const fastNameEl = document.getElementById("fast-client-name");
   const fastPhoneEl = document.getElementById("fast-client-phone");
   const fastCoordsEl = document.getElementById("fast-client-coords");
@@ -4232,7 +4267,7 @@ function nuevoPedidoDesdeCero() {
     localStorage.removeItem('cart');
     localStorage.removeItem('jc_cart');
   } catch (e) {
-    console.warn("No se pudo limpiar localStorage:", e);
+    console.warn('No se pudo limpiar localStorage:', e);
   }
   if (typeof saveState === 'function') saveState();
 
@@ -4252,7 +4287,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-  <!-- Modal: Recuperar carrito al recargar -->
+<!-- Modal: Recuperar carrito al recargar -->
 <div id="recover-cart-modal" class="modal-backdrop hidden">
   <div class="modal-card" style="text-align: center;">
     <h3 style="color: var(--gold); font-size: 19px; font-weight: 900; margin-bottom: 8px;">
