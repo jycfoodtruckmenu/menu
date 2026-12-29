@@ -3401,6 +3401,8 @@ async function saveClientPoints(phone, newPoints) {
   try {
     if (typeof window.fbSavePoints === "function") {
       await window.fbSavePoints(cleanPhone, cleanPts);
+    } else {
+      console.warn("fbSavePoints no está definido; guardado solo en local.");
     }
   } catch (err) {
     console.warn("Guardado solo en local:", err);
