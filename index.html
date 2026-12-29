@@ -3422,8 +3422,7 @@ async function saveClientPoints(phone, newPoints) {
 // =========================================================
 // SISTEMA DE FIDELIZACIÓN (5.5% SIN TOPES) + CARGA RÁPIDA + ZONAS
 // =========================================================
-const POINTS_RATE = 0.055; // 5.5% del valor de los productos (excluye bebidas y envío)
-
+const POINTS_RATE = (typeof POINTS_RATE === "number") ? POINTS_RATE : 0.055;
 function getCleanClientPhone() {
   const phoneInput = document.getElementById("cust-phone");
   if (!phoneInput) return null;
