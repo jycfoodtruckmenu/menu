@@ -3352,77 +3352,11 @@ if (document.readyState === "loading") {
 } else {
   injectBackButtons();
 }
-
 // =========================================================
 // SISTEMA DE FIDELIZACIÓN (5.5% SIN TOPES) + CARGA RÁPIDA + ZONAS
 // =========================================================
-const POINTS_RATE = 0.055; // 5.5% del valor de los productos (excluye bebidas y envío)
+const POINTS_RATE = (typeof POINTS_RATE === "number") ? POINTS_RATE : 0.055; // 5.5% del valor de los productos (excluye bebidas y envío)
 
-function getCleanClientPhone() {
-  const phoneInput = document.getElementById("cust-phone");
-  if (!phoneInput) return null;
-  const digits = String(phoneInput.value || "").replace(/\D/g, "");
-  return digits.length >= 7 ? digits : null;
-}
-
-function getEligibleCartSubtotal(cartItems) {
-  return (Array.isArray(cartItems) ? cartItems : []).reduce((sum, item) => {
-    const isBeverage = (item.ids || []).some(id => {
-      const p = (typeof CATALOG !== "undefined") ? CATALOG.find(x => x.id === id) : null;
-      return p && p.cat === "Bebidas";
-    });
-    if (isBeverage) return sum;
-    const price = Math.max(0, Number(item.price) || 0);
-    const qty = Math.max(0, Number(item.qty) || 0);
-    return sum + price * qty;
-  }, 0);
-}
-async function syncAndGetPoints(phone) {
-  const cleanPhone = String(phone || "").replace(/\D/g, "");
-  if (!cleanPhone) return 0;
-
-  const storageKey = `jc_points_${cleanPhone}`;
-  const localPts = Math.max(0, Math.floor(Number(localStorage.getItem(storageKey) || 0)));
-
-  try {
-    if (typeof window.fbGetPoints === "function") {
-      const rawFb = await window.fbGetPoints(cleanPhone);
-      if (rawFb !== null && rawFb !== undefined && rawFb !== "") {
-        const fbPts = Math.max(0, Math.floor(Number(rawFb) || 0));
-        const resolvedPts = Math.max(fbPts, localPts);
-        localStorage.setItem(storageKey, String(resolvedPts));
-        return resolvedPts;
-      }
-    }
-  } catch (err) {
-    console.warn("No se pudo leer puntos de Firebase, usando local:", err);
-  }
-  return localPts;
-}
-
-async function saveClientPoints(phone, newPoints) {
-  const cleanPhone = String(phone || "").replace(/\D/g, "");
-  if (!cleanPhone) return;
-
-  const cleanPts = Math.max(0, Math.floor(Number(newPoints) || 0));
-  const storageKey = `jc_points_${cleanPhone}`;
-  localStorage.setItem(storageKey, String(cleanPts));
-
-  try {
-    if (typeof window.fbSavePoints === "function") {
-      await window.fbSavePoints(cleanPhone, cleanPts);
-    } else {
-      console.warn("fbSavePoints no está definido; guardado solo en local.");
-    }
-  } catch (err) {
-    console.warn("Guardado solo en local:", err);
-  }
-}
-
-// =========================================================
-// SISTEMA DE FIDELIZACIÓN (5.5% SIN TOPES) + CARGA RÁPIDA + ZONAS
-// =========================================================
-const POINTS_RATE = (typeof POINTS_RATE === "number") ? POINTS_RATE : 0.055;
 function getCleanClientPhone() {
   const phoneInput = document.getElementById("cust-phone");
   if (!phoneInput) return null;
@@ -3448,16 +3382,17 @@ async function syncAndGetPoints(phone) {
   if (!cleanPhone) return 0;
 
   const storageKey = `jc_points_${cleanPhone}`;
-  const localPts = Math.max(0, Math.floor(Number(localStorage.getItem(storageKey) || 0)));
+  const localRaw = localStorage.getItem(storageKey);
+  const hasLocal = localRaw !== null && localRaw !== "";
+  const localPts = hasLocal ? Math.max(0, Math.floor(Number(localRaw) || 0)) : 0;
 
   try {
     if (typeof window.fbGetPoints === "function") {
       const rawFb = await window.fbGetPoints(cleanPhone);
       if (rawFb !== null && rawFb !== undefined && rawFb !== "") {
         const fbPts = Math.max(0, Math.floor(Number(rawFb) || 0));
-        const resolvedPts = Math.max(fbPts, localPts);
-        localStorage.setItem(storageKey, String(resolvedPts));
-        return resolvedPts;
+        localStorage.setItem(storageKey, String(fbPts));
+        return fbPts;
       }
     }
   } catch (err) {
@@ -3500,64 +3435,66 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
   const currentPoints = await syncAndGetPoints(cleanPhone);
   await saveClientPoints(cleanPhone, currentPoints + pointsEarned);
 }
-
-    if (!phone) {
-      widget.innerHTML = `
-        <div style="font-size:12px;color:#fde047;font-weight:700;">⭐ Programa de Puntos J & C</div>
-        <div style="font-size:11px;color:#d4d4d8;margin-top:3px;">
-          Ingresá tu teléfono arriba para ver tu saldo. Con este pedido sumás <strong style="color:#34d399;">+${pointsToEarn} PTS</strong>.
+  if (!phone) {
+    widget.innerHTML = `
+      <div style="font-size:12px;color:#fde047;font-weight:700;">⭐ Programa de Puntos J & C</div>
+      <div style="font-size:11px;color:#d4d4d8;margin-top:3px;">
+        Ingresá tu teléfono arriba para ver tu saldo. Con este pedido sumás <strong style="color:#34d399;">+${pointsToEarn} PTS</strong>.
+      </div>
+    `;
+  } else {
+    const custName = escapeText((document.getElementById("cust-name")?.value || "").trim());
+    const affordable = (state.products || []).filter(p =>
+      !p.soldOut && p.available !== false && Number(p.price) > 0 && points >= Number(p.price)
+    );
+    const prizesHtml = !affordable.length
+      ? `<div style="font-size:11px;color:#a1a1aa;margin-top:4px;">Sumá más puntos para canjear un producto.</div>`
+      : `
+        <div style="font-size:11px;color:#a1a1aa;margin-top:6px;margin-bottom:4px;">Elegí tu premio disponible:</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${affordable.map(p => {
+            const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, """);
+            return `
+              <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;display:flex;justify-content:space-between;align-items:center;" onclick="redeemPointsProduct('${safeProdId}')">
+                <span>🎁 ${escapeText(p.name)}</span>
+                <span>${Number(p.price).toLocaleString("es-AR")} PTS</span>
+              </button>
+            `;
+          }).join("")}
         </div>
       `;
-    } else {
-      const custName = escapeText((document.getElementById("cust-name")?.value || "").trim());
-      const affordable = (state.products || []).filter(p =>
-        !p.soldOut && p.available !== false && Number(p.price) > 0 && points >= Number(p.price)
-      );
-      const prizesHtml = !affordable.length
-        ? `<div style="font-size:11px;color:#a1a1aa;margin-top:4px;">Sumá más puntos para canjear un producto.</div>`
-        : `
-          <div style="font-size:11px;color:#a1a1aa;margin-top:6px;margin-bottom:4px;">Elegí tu premio disponible:</div>
-          <div style="display:flex;flex-direction:column;gap:5px;">
-            ${affordable.map(p => {
-            const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-              return `
-                <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;display:flex;justify-content:space-between;align-items:center;" onclick="redeemPointsProduct('${safeProdId}')">
-                  <span>🎁 ${escapeText(p.name)}</span>
-                  <span>${Number(p.price).toLocaleString("es-AR")} PTS</span>
-                </button>
-              `;
-            }).join("")}
-          </div>
-        `;
 
-      widget.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div>
-            <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${escapeText(phone.slice(-4))}): ${points} PTS</div>
-            <div style="font-size:11px;color:#d4d4d8;">Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong></div>
-          </div>
+    widget.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${escapeText(phone.slice(-4))}): ${points} PTS</div>
+          <div style="font-size:11px;color:#d4d4d8;">Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong></div>
         </div>
-        ${prizesHtml}
-      `;
-    }
-  });
-}
-
+      </div>
+      ${prizesHtml}
+    `;
+  }
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "cust-phone") {
     document.querySelectorAll("#cust-phone").forEach(el => {
       if (el !== e.target) el.value = e.target.value;
     });
-    renderPointsWidget();
+    if (typeof renderPointsWidget === "function") renderPointsWidget();
   }
 });
 
-const _origRenderCartForPoints = typeof renderCart === "function" ? renderCart : null;
-if (_origRenderCartForPoints) {
-  window.renderCart = function() {
-    _origRenderCartForPoints.apply(this, arguments);
-    renderPointsWidget();
+const _origRenderCartForPoints = typeof window.renderCart === "function"
+  ? window.renderCart
+  : (typeof renderCart === "function" ? renderCart : null);
+
+if (_origRenderCartForPoints && !_origRenderCartForPoints._jcPointsWrapped) {
+  const wrappedRenderCart = function() {
+    const res = _origRenderCartForPoints.apply(this, arguments);
+    if (typeof renderPointsWidget === "function") renderPointsWidget();
+    return res;
   };
+  wrappedRenderCart._jcPointsWrapped = true;
+  window.renderCart = wrappedRenderCart;
 }
 
 let redeemingPoints = false;
@@ -3606,13 +3543,11 @@ async function redeemPointsProduct(prodId) {
     });
 
     if (typeof saveState === "function") saveState();
-    if (typeof renderCart === "function") renderCart();
-    if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
-  } finally {
+    if (typeof window.renderCart === "function") window.renderCart();
+if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
     redeemingPoints = false;
   }
 }
-
 // Módulo de Carga Rápida para el Dueño
 function startVoiceDictation(inputId, isNumeric = false) {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
