@@ -3840,10 +3840,10 @@ if (!q) {
 
   if (!matches.length) {
     const safeQuery = String(input.value || "")
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
+   .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
     resultsBox.innerHTML = `<span style="color:#9ca3af;font-size:11.5px;">Sin coincidencias para "${safeQuery}".</span>`;
     return;
   }
