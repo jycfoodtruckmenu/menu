@@ -1556,7 +1556,16 @@ const payMethodLedger = state.pay === "transfer" ? "transferencia" : state.pay =
       toast("Pedido guardado local; revisá conexión con el panel.");
     });
   }
+const cleanPhone = String(phone || "").replace(/\D/g, "");
+const eligibleSubtotal = typeof getEligibleCartSubtotal === "function"
+  ? getEligibleCartSubtotal(state.cart)
+  : total;
 
+if (cleanPhone.length >= 7 && typeof addPointsForOrder === "function") {
+  addPointsForOrder(eligibleSubtotal, cleanPhone, false).catch((err) => {
+    console.error("Error sumando puntos al cliente:", err);
+  });
+}
 
 
   state.cart = [];
