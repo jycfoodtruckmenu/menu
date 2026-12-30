@@ -3379,6 +3379,7 @@ function getEligibleCartSubtotal(cartItems) {
       const p = (typeof CATALOG !== "undefined") ? CATALOG.find(x => x.id === id) : null;
       return p && p.cat === "Bebidas";
     });
+    if (item?.isReward) return sum;
     if (isBeverage) return sum;
     const price = Math.max(0, Number(item.price) || 0);
     const qty = Math.max(0, Number(item.qty) || 0);
@@ -3437,17 +3438,91 @@ async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
   const baseAmount = cartItems.length
     ? getEligibleCartSubtotal(cartItems)
     : Math.max(0, Number(subtotalAmount) || 0);
-
-const pointsEarned = Math.floor(Math.max(0, baseAmount) * POINTS_RATE);
+  const rate = typeof POINTS_RATE === "number" ? POINTS_RATE : 0.055;
+  const pointsEarned = Math.floor(Math.max(0, baseAmount) * rate);
   if (pointsEarned <= 0) return;
 
   const currentPoints = await syncAndGetPoints(cleanPhone);
   await saveClientPoints(cleanPhone, currentPoints + pointsEarned);
 }
 
-function renderPointsWidget(phone, points = 0, pointsToEarn = 0, totalAfter = points) {
-  const widget = document.getElementById("points-widget"); // verificá el ID real de tu contenedor
+async function refreshPointsWidget() {
+  const widget = document.getElementById("points-widget");
   if (!widget) return;
+
+  const phone = typeof getCleanClientPhone === "function" ? getCleanClientPhone() : null;
+  const cartItems = Array.isArray(state?.cart) ? state.cart : [];
+  const eligibleSub = typeof getEligibleCartSubtotal === "function"
+    ? getEligibleCartSubtotal(cartItems)
+    : 0;
+  const rate = typeof POINTS_RATE === "number" ? POINTS_RATE : 0.055;
+  const pointsToEarn = Math.floor(Math.max(0, eligibleSub) * rate);
+
+  if (!phone) {
+    renderPointsWidget(null, 0, pointsToEarn, 0);
+    return;
+  }
+
+  const currentPts = typeof syncAndGetPoints === "function"
+    ? await syncAndGetPoints(phone)
+    : 0;
+  renderPointsWidget(phone, currentPts, pointsToEarn, currentPts + pointsToEarn);
+}
+
+async function addPointsForOrder(subtotalAmount, phone, ignorePoints = false) {
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  if (ignorePoints || !cleanPhone) return;
+
+  const cartItems = (typeof state !== "undefined" && Array.isArray(state.cart)) ? state.cart : [];
+  const baseAmount = cartItems.length
+    ? getEligibleCartSubtotal(cartItems)
+    : Math.max(0, Number(subtotalAmount) || 0);
+
+  const rate = typeof POINTS_RATE === "number" ? POINTS_RATE : 0.055;
+  const pointsEarned = Math.floor(Math.max(0, baseAmount) * rate);
+  if (pointsEarned <= 0) return;
+
+  const currentPoints = await syncAndGetPoints(cleanPhone);
+  await saveClientPoints(cleanPhone, currentPoints + pointsEarned);
+}
+
+async function refreshPointsWidget() {
+  const widget = document.getElementById("points-widget");
+  if (!widget) return;
+
+  const phone = typeof getCleanClientPhone === "function" ? getCleanClientPhone() : null;
+  const cartItems = Array.isArray(state?.cart) ? state.cart : [];
+  const eligibleSub = typeof getEligibleCartSubtotal === "function"
+    ? getEligibleCartSubtotal(cartItems)
+    : 0;
+  const rate = typeof POINTS_RATE === "number" ? POINTS_RATE : 0.055;
+  const pointsToEarn = Math.floor(Math.max(0, eligibleSub) * rate);
+
+  if (!phone) {
+    renderPointsWidget(null, 0, pointsToEarn, 0);
+    return;
+  }
+
+  const currentPts = typeof syncAndGetPoints === "function"
+    ? await syncAndGetPoints(phone)
+    : 0;
+  renderPointsWidget(phone, currentPts, pointsToEarn, currentPts + pointsToEarn);
+}
+
+function renderPointsWidget(phone, points = 0, pointsToEarn = 0, totalAfter = points) {
+  const widget = document.getElementById("points-widget");
+  if (!widget) return;
+
+  const esc = (val) => {
+    if (typeof escapeText === "function") return escapeText(val);
+    if (typeof escapeHtml === "function") return escapeHtml(val);
+    return String(val ?? "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """)
+      .replace(/'/g, "'");
+  };
 
   if (!phone) {
     widget.innerHTML = `
@@ -3457,7 +3532,7 @@ function renderPointsWidget(phone, points = 0, pointsToEarn = 0, totalAfter = po
       </div>
     `;
   } else {
-    const custName = escapeText((document.getElementById("cust-name")?.value || "").trim());
+    const custName = esc((document.getElementById("cust-name")?.value || "").trim());
     const affordable = (state.products || []).filter(p =>
       !p.soldOut && p.available !== false && Number(p.price) > 0 && points >= Number(p.price)
     );
@@ -3467,9 +3542,10 @@ function renderPointsWidget(phone, points = 0, pointsToEarn = 0, totalAfter = po
         <div style="font-size:11px;color:#a1a1aa;margin-top:6px;margin-bottom:4px;">Elegí tu premio disponible:</div>
         <div style="display:flex;flex-direction:column;gap:5px;">
           ${affordable.map(p => {
-const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");            return `
+            const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, """);
+            return `
               <button type="button" class="btn-gold" style="padding:6px 10px;font-size:11.5px;width:100%;display:flex;justify-content:space-between;align-items:center;" onclick="redeemPointsProduct('${safeProdId}')">
-                <span>🎁 ${escapeText(p.name)}</span>
+                <span>🎁 ${esc(p.name)}</span>
                 <span>${Number(p.price).toLocaleString("es-AR")} PTS</span>
               </button>
             `;
@@ -3480,7 +3556,7 @@ const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").repl
     widget.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
-          <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${escapeText(String(phone).slice(-4))}): ${points} PTS</div>
+          <div style="font-size:12px;color:#fde047;font-weight:800;">⭐ Tus Puntos (${custName ? custName + " - " : ""}${esc(String(phone).slice(-4))}): ${points} PTS</div>
           <div style="font-size:11px;color:#d4d4d8;">Ganás <strong>+${pointsToEarn} PTS</strong> hoy · Quedás con <strong>${totalAfter} PTS</strong></div>
         </div>
       </div>
@@ -3488,12 +3564,13 @@ const safeProdId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'").repl
     `;
   }
 }
+
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "cust-phone") {
     document.querySelectorAll("#cust-phone").forEach(el => {
       if (el !== e.target) el.value = e.target.value;
     });
-    if (typeof renderPointsWidget === "function") renderPointsWidget();
+    if (typeof refreshPointsWidget === "function") refreshPointsWidget();
   }
 });
 
@@ -3502,9 +3579,40 @@ const _origRenderCartForPoints = typeof window.renderCart === "function"
   : (typeof renderCart === "function" ? renderCart : null);
 
 if (_origRenderCartForPoints && !_origRenderCartForPoints._jcPointsWrapped) {
-  const wrappedRenderCart = function() {
+  const wrappedRenderCart = function () {
     const res = _origRenderCartForPoints.apply(this, arguments);
-    if (typeof renderPointsWidget === "function") renderPointsWidget();
+    if (typeof refreshPointsWidget === "function") refreshPointsWidget();
+    return res;
+  };
+  wrappedRenderCart._jcPointsWrapped = true;
+  window.renderCart = wrappedRenderCart;
+     }
+}
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.id === "cust-phone") {
+    document.querySelectorAll("#cust-phone").forEach(el => {
+      if (el !== e.target) el.value = e.target.value;
+    });
+    if (typeof refreshPointsWidget === "function") {
+      refreshPointsWidget();
+    } else if (typeof renderPointsWidget === "function") {
+      renderPointsWidget();
+    }
+  }
+});
+
+const _origRenderCartForPoints = typeof window.renderCart === "function"
+  ? window.renderCart
+  : (typeof renderCart === "function" ? renderCart : null);
+
+if (_origRenderCartForPoints && !_origRenderCartForPoints._jcPointsWrapped) {
+  const wrappedRenderCart = function () {
+    const res = _origRenderCartForPoints.apply(this, arguments);
+    if (typeof refreshPointsWidget === "function") {
+      refreshPointsWidget();
+    } else if (typeof renderPointsWidget === "function") {
+      renderPointsWidget();
+    }
     return res;
   };
   wrappedRenderCart._jcPointsWrapped = true;
@@ -3556,15 +3664,15 @@ async function redeemPointsProduct(prodId) {
       costPts: costPts
     });
 
-if (typeof saveState === "function") saveState();
-  if (typeof window.renderCart === "function") window.renderCart();
-  if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
-} catch (err) {
-  console.error("Error canjeando puntos:", err);
-  if (typeof toast === "function") toast("No se pudo completar el canje.");
-} finally {
-  redeemingPoints = false;
-}
+    if (typeof saveState === "function") saveState();
+    if (typeof window.renderCart === "function") window.renderCart();
+    if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
+  } catch (err) {
+    console.error("Error canjeando puntos:", err);
+    if (typeof toast === "function") toast("No se pudo completar el canje.");
+  } finally {
+    redeemingPoints = false;
+  }
 }
 // Módulo de Carga Rápida para el Dueño
 function startVoiceDictation(inputId, isNumeric = false) {
