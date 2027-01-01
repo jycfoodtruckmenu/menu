@@ -3581,12 +3581,17 @@ const _origRenderCartForPoints = typeof window.renderCart === "function"
 if (_origRenderCartForPoints && !_origRenderCartForPoints._jcPointsWrapped) {
   const wrappedRenderCart = function () {
     const res = _origRenderCartForPoints.apply(this, arguments);
-    if (typeof refreshPointsWidget === "function") refreshPointsWidget();
+    if (typeof refreshPointsWidget === "function") {
+      refreshPointsWidget();
+    } else if (typeof renderPointsWidget === "function") {
+      renderPointsWidget();
+    }
     return res;
   };
   wrappedRenderCart._jcPointsWrapped = true;
   window.renderCart = wrappedRenderCart;
-     }
+}
+
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "cust-phone") {
     document.querySelectorAll("#cust-phone").forEach(el => {
@@ -3599,24 +3604,6 @@ document.addEventListener("input", (e) => {
     }
   }
 });
-
-const _origRenderCartForPoints = typeof window.renderCart === "function"
-  ? window.renderCart
-  : (typeof renderCart === "function" ? renderCart : null);
-
-if (_origRenderCartForPoints && !_origRenderCartForPoints._jcPointsWrapped) {
-  const wrappedRenderCart = function () {
-    const res = _origRenderCartForPoints.apply(this, arguments);
-    if (typeof refreshPointsWidget === "function") {
-      refreshPointsWidget();
-    } else if (typeof renderPointsWidget === "function") {
-      renderPointsWidget();
-    }
-    return res;
-  };
-  wrappedRenderCart._jcPointsWrapped = true;
-  window.renderCart = wrappedRenderCart;
-}
 
 let redeemingPoints = false;
 
@@ -3648,11 +3635,10 @@ async function redeemPointsProduct(prodId) {
       alert(`Necesitás ${costPts.toLocaleString("es-AR")} PTS para canjear ${prod.name}.`);
       return;
     }
-
     // Descuenta solo los puntos de ese producto y guarda en Firebase
     await saveClientPoints(phone, currentPts - costPts);
 
-    // Lo agrega al carrito a $0 y guarda cuánto costó en puntos
+   // Lo agrega al carrito a $0 y guarda cuánto costó en puntos
     state.cart = Array.isArray(state.cart) ? state.cart : [];
     state.cart.push({
       key: `reward_${prod.id}_${Date.now()}`,
@@ -3665,6 +3651,7 @@ async function redeemPointsProduct(prodId) {
 
     if (typeof saveState === "function") saveState();
     if (typeof window.renderCart === "function") window.renderCart();
+    if (typeof refreshPointsWidget === "function") refreshPointsWidget();
     if (typeof toast === "function") toast(`¡Canjeaste ${prod.name} por ${costPts.toLocaleString("es-AR")} PTS!`);
   } catch (err) {
     console.error("Error canjeando puntos:", err);
