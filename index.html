@@ -576,7 +576,13 @@
     window.fbUpdateOrder = function(orderId, patchData) {
       return update(ref(db, `orders/${orderId}`), patchData);
     };
-
+window.fbSetTransferPaid = function (orderId, paid) {
+  const isPaid = Boolean(paid);
+  return window.fbUpdateOrder(orderId, {
+    paid: isPaid,
+    paymentStatus: isPaid ? "paid" : "unpaid"
+  });
+};
     window.fbWatchOrders = function(callback) {
       return onValue(ref(db, "orders"), (snap) => {
         const val = snap.val() || {};
