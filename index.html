@@ -1568,28 +1568,28 @@ if (cleanPhone.length >= 7 && typeof addPointsForOrder === "function") {
   });
 }
 
+state.cart = [];
+saveState();
 
-  state.cart = [];
-  saveState();
+if (typeof renderCart === "function") renderCart();
+if (typeof renderMenu === "function") renderMenu();
+if (typeof renderOrdersPanels === "function") renderOrdersPanels();
+if (typeof renderClientStatus === "function") renderClientStatus();
 
-  if (typeof renderCart === "function") renderCart();
-  if (typeof renderMenu === "function") renderMenu();
-  if (typeof renderOrdersPanels === "function") renderOrdersPanels();
-  if (typeof renderClientStatus === "function") renderClientStatus();
-
-  ["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
-    const m = document.getElementById(id);
-    if (m) {
-      m.classList.add("hidden");
-      m.style.setProperty("display", "none", "important");
-    }
-  });  const orderTrackerBox = document.getElementById("client-order-tracker");
-  if (orderTrackerBox) {
-    orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
-    orderTrackerBox.classList.remove("hidden");
-    orderTrackerBox.style.display = "block";
+["mobile-cart-modal", "delivery-step-modal", "payment-step-modal"].forEach((id) => {
+  const m = document.getElementById(id);
+  if (m) {
+    m.classList.add("hidden");
+    m.style.setProperty("display", "none", "important");
   }
+});
 
+const orderTrackerBox = document.getElementById("client-order-tracker");
+if (orderTrackerBox) {
+  orderTrackerBox.innerHTML = renderOrderTrackerCard(nuevoPedido);
+  orderTrackerBox.classList.remove("hidden");
+  orderTrackerBox.style.display = "block";
+}
   if (orderTrackerBox) {
     orderTrackerBox.classList.remove("hidden");
     orderTrackerBox.style.display = "block";
